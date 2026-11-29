@@ -1,7 +1,7 @@
 'use client';
 
 import { Play } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 const messages = {
   en: {
@@ -35,11 +35,41 @@ type RunResponse = {
 };
 
 type Locale = keyof typeof messages;
+type Highlight = Awaited<ReturnType<typeof import('../lib/runnable-xgo-highlight').highlightRunnableXGo>>;
 
 export function RunnableXGo({ initialSource, locale }: { initialSource: string; locale: Locale }) {
   const sourceId = useId();
   const message = messages[locale];
   const [source, setSource] = useState(initialSource);
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState<{ source: string; tokens: Highlight }>();
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const mirror = useRef<HTMLPreElement>(null);
+  const tokens = highlight?.source === source ? highlight.tokens : undefined;
+
+  function syncScroll() {
+    if (mirror.current && textarea.current) {
+      mirror.current.scrollTop = textarea.current.scrollTop;
+      mirror.current.scrollLeft = textarea.current.scrollLeft;
+    }
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    let current = true;
+    void import('../lib/runnable-xgo-highlight')
+      .then(({ highlightRunnableXGo }) => current ? highlightRunnableXGo(source) : undefined)
+      .then((tokens) => {
+        if (current && tokens) setHighlight({ source, tokens });
+      })
+      .catch(() => {
+        // The textarea continues to display plain source if highlighting fails.
+      });
+    return () => { current = false; };
+  }, [open, source]);
+
+  useLayoutEffect(syncScroll, [tokens]);
+
   const [output, setOutput] = useState('');
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -71,21 +101,32 @@ export function RunnableXGo({ initialSource, locale }: { initialSource: string; 
   }
 
   return (
-    <details className="runnable-xgo not-prose">
+    <details className="runnable-xgo not-prose" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>{message.summary}</summary>
       <div className="runnable-xgo__panel">
         <label htmlFor={sourceId}>{message.editor}</label>
-        <textarea
-          id={sourceId}
-          value={source}
-          onChange={(event) => setSource(event.target.value)}
-          rows={Math.min(Math.max(initialSource.split('\n').length + 1, 4), 15)}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoComplete="off"
-          wrap="off"
-          dir="ltr"
-        />
+        <div className="runnable-xgo__editor" data-highlighted={tokens ? true : undefined}>
+          {tokens && (
+            <pre className="runnable-xgo__highlight" ref={mirror} aria-hidden="true" tabIndex={-1}>
+              {tokens.map(({ content, color }, index) => (
+                <span key={index} data-syntax={color}>{content}</span>
+              ))}{'\n'}
+            </pre>
+          )}
+          <textarea
+            id={sourceId}
+            ref={textarea}
+            value={source}
+            onChange={(event) => setSource(event.target.value)}
+            onScroll={syncScroll}
+            rows={Math.min(Math.max(initialSource.split('\n').length + 1, 4), 15)}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoComplete="off"
+            wrap="off"
+            dir="ltr"
+          />
+        </div>
         <div className="runnable-xgo__actions">
           <button type="button" onClick={run} aria-disabled={!canRun}>
             <Play aria-hidden="true" size={14} />
