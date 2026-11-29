@@ -5,14 +5,19 @@
   "icon": "XGoMark",
   "pages": [
     "index",
+    "concepts/why-xgo",
+    "xgo-from-scratch",
+    "xgo-for-go-developers",
     "getting-started",
+    "interoperability",
     "tutorials",
     "reference",
-    "interoperability",
+    "(class-frameworks)",
     "toolchain",
-    "concepts",
-    "contributing",
-    "ecosystem",
-    "examples"
+    "(examples-and-ecosystem)",
+    "versions",
+    "resources",
+    "ai",
+    "contributing"
   ]
 }

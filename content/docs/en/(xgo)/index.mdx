@@ -1,34 +1,63 @@
 ---
-title: XGo Documentation
-description: Install XGo, write your first program, and learn its language features.
+title: XGo Overview
+sidebarTitle: Overview
+description: XGo is a programming language built on Go. You can start with one line and grow it into a package where Go and XGo files call each other.
+full: true
 ---
 
 import { Cpu, Terminal, Gamepad2 } from 'lucide-react';
 import { XBuilderLogo } from '@/components/xgo-logo';
 
-XGo is a programming language that reads like plain English. Its design brings existing code and libraries from C/C++, Go, Python, and JavaScript/TypeScript into a common software engineering ecosystem.
+XGo is a programming language that reads like plain English. But it's also incredibly powerful — it lets you leverage assets from C/C++, Go, Python, and JavaScript/TypeScript, creating a unified software engineering ecosystem.
 
-```text
-XGo := C * Go * Python * JavaScript + Scratch
-```
+<Callout type="idea">
+  **XGo := C * Go * Python * JavaScript + Scratch**
+</Callout>
 
 Our vision is to **enable everyone to become a builder of the world**.
 
+## Key features of XGo
+
+- **Calls that read like instructions.** In a statement such as `println "Hello world"`, the action comes first and its argument follows. [Commands and function calls](/docs/reference/function-calls)
+- **A small syntax to learn.** XGo recommends a compact, Turing-complete subset for everyday programs. [Mini Specification](/docs/reference/mini-specification)
+- **Compatibility with Go.** Import Go packages directly and let Go and XGo files call each other in the same package. [Go and XGo together](/docs/interoperability/go)
+- **Access to other ecosystems through LLGo.** Call C, C++, and Python libraries, or build WebAssembly for a JavaScript host. [Library bindings](/docs/llgo/interoperability) · [JavaScript hosts](/docs/llgo/reference/webassembly)
+- **One language across domains.** Specific Domain Friendliness (SDF) gives a game its sprites and events while keeping XGo syntax. [Classfiles](/docs/toolchain/classfiles) · [Domain text literals](/docs/reference/domain-text-literals)
+
+<div id="learning-path" className="scroll-m-28" />
+
+## Choose your starting point
+
+**New to programming?** Count seeds for a planting tray and predict what your first program will print. [XGo for New Programmers](/docs/xgo-from-scratch)
+
+**Already write Go?** Compare two versions of the same program and see which parts carry over unchanged. [XGo for Go Developers](/docs/xgo-for-go-developers)
+
+You can write your first XGo program before learning Go. [Try a greeting in your browser](/docs/getting-started/hello-world#run-it-in-your-browser) or [run it locally](/docs/getting-started/hello-world#run-it-locally).
+
+[How these languages fit into XGo](/docs/concepts/why-xgo#what-the-language-aims-to-connect)
+
 <Cards>
-  <Card title="Start here" href="/docs/getting-started/installation" description="Install XGo and run your first program." />
-  <Card title="Follow the tutorial" href="/docs/tutorials/first-program" description="Write a greeting, then define and call functions." />
-  <Card title="Read the reference" href="/docs/reference/language" description="Find syntax guides and the upstream specifications." />
+  <Card title="Language tour" href="/docs/tutorials/language-tour" description="Start with a one-line program, call a Go package, and see how a sprite responds to an event." />
+  <Card title="XGo by Example" href="/docs/tutorials/by-example" description="Pick a language feature, run a short program, and compare its output." />
+  <Card title="From Go to XGo" href="/docs/interoperability/go" description="Use an existing Go function, test a mixed package, and build a Go consumer." />
+  <Card title="Language reference" href="/docs/reference/language" description="Look up syntax, types, built-ins, and the rules behind an example." />
 </Cards>
 
-## From a first program to a large project
+<div id="from-a-first-program-to-a-large-project" className="scroll-m-28" />
 
-A beginner can write a complete program in one line, `echo "Hello world"`. The same command-style calls appear in [SPX games](/docs/spx), where children familiar with Scratch can make sprites move and respond to events. In STEM education, students can start with those familiar ideas and learn a language they can later use at work.
+## Who XGo is for [#how-to-guides]
 
-For software engineers, XGo builds on Go's support for large projects. You can import existing Go packages and [write Go and XGo files in the same package](/docs/interoperability/go). Data scientists and engineers can work in the same language, using [LLGo](/docs/llgo/interoperability) to call C/C++ and Python libraries.
+Your first program can be as small as `println "Hello world"`. In a game, you can express the same idea in a sprite’s own vocabulary. When an SPX sprite starts, its `onStart` handler can use `say "Hello XGo"` to greet the player. XGo calls this *Specific Domain Friendliness*.
 
-XGo calls its approach to specialized work *Specific Domain Friendliness*. For example, a game framework can give each sprite its own [classfile](/docs/toolchain/classfiles), so a game author can write the sprite's behavior directly in XGo. See [XGo versus Go](/docs/concepts/xgo-and-go) for more on the language's design.
+The [How-to guides](/docs/tutorials/how-to) follow the three areas XGo was designed for.
+
+- **Engineering.** Use Go code you already maintain and test what you build around it. [Reuse a Go package](/docs/interoperability/go#how-to-use-an-existing-go-package-in-xgo), [test a JSON endpoint](/docs/yap), or [handle a shell command that fails](/docs/ecosystem/gsh).
+- **STEM education.** Give learners a visible result for each change they make. [Build a collision-scoring game](/docs/spx/tutorials/score-game), move a sprite with the keyboard, and watch the score when two sprites touch.
+- **Data science.** Keep a familiar Python library in a calculation you can share with a Go team. [Analyze measurements with LLGo and Python](/docs/llgo/tutorials/analyze-measurements), then change one reading and check the mean.
 
 ## Ecosystem projects
+
+Each card opens the documentation for that project. For web applications, command-line tools, and other class frameworks, browse the [ecosystem directory](/docs/ecosystem).
 
 <Cards>
   <Card icon={<Cpu />} title="LLGo" href="/docs/llgo" description="Compile and run Go programs with LLVM." />
@@ -37,25 +66,23 @@ XGo calls its approach to specialized work *Specific Domain Friendliness*. For e
   <Card icon={<Gamepad2 />} title="SPX" href="/docs/spx" description="Create sprites, handle events, and run games locally." />
 </Cards>
 
-## Learning path
+<div id="go-further" className="scroll-m-28" />
 
-1. [Install XGo](/docs/getting-started/installation).
-2. Run [your first program](/docs/getting-started/hello-world).
-3. [Declare variables and format a greeting](/docs/tutorials/first-program).
-4. [Define functions](/docs/tutorials/functions).
-5. [Choose a branch and loop over a slice](/docs/tutorials/control-flow).
-6. [Handle conversion errors](/docs/tutorials/error-handling).
-7. Work with [strings, collections, and structs](/docs/reference/types).
-8. [Use Go packages and mixed Go/XGo code](/docs/interoperability/go).
+## XGo documentation directory
 
-You can also try the external [Playground](/docs/toolchain/playground) or [REPL](/docs/toolchain/repl).
-
-## Go further
-
-- Find build, test, formatting, and project configuration commands in the [command-line reference](/docs/toolchain/command-reference).
-- [Work through the example programs](/docs/examples/overview), including templates, data queries, native libraries, and classfiles.
-- [Explore the XGo ecosystem](/docs/ecosystem) for LLGo, iXGo, XBuilder, SPX, and class framework guides.
-- Practice [collection queries](/docs/tutorials/process-collections), [exact arithmetic](/docs/tutorials/exact-arithmetic), [custom iterators](/docs/tutorials/structs-and-methods), and [multi-file projects](/docs/tutorials/organize-projects).
+| Section | Where to begin |
+| --- | --- |
+| [Getting started](/docs/getting-started/installation) | [Install XGo](/docs/getting-started/installation) · [Hello World](/docs/getting-started/hello-world) · [Playground](/docs/toolchain/playground) |
+| [From Go to XGo](/docs/interoperability/go) | [Compare the languages](/docs/concepts/xgo-and-go) · [Go resources for XGo users](/docs/interoperability/go-resources) |
+| [Tutorials](/docs/tutorials/language-tour) | [Nine lessons in order](/docs/tutorials/first-program) · [How-to guides](/docs/tutorials/how-to) · [XGo by Example](/docs/tutorials/by-example) |
+| [Language reference](/docs/reference/language) | [Mini specification](/docs/reference/mini-specification) · [Full specification](/docs/reference/full-specification) |
+| [Classfiles and frameworks](/docs/toolchain/classfiles) | [Match filenames with gox.mod](/docs/toolchain/gox-mod) · [Build a class framework](/docs/toolchain/build-a-class-framework) |
+| [Tools and project guides](/docs/toolchain/command-reference) | [Test a package](/docs/toolchain/test-package) · [Debug and profile](/docs/toolchain/debug-and-profile) |
+| [Ecosystem](/docs/ecosystem) | [Explore frameworks and tools](/docs/ecosystem) · [Browse demos](/docs/examples/overview) |
+| [Versions and migration](/docs/versions) | Check the source revision and migrate an older project. |
+| [Troubleshooting and resources](/docs/resources) | Diagnose an error or find a syntax reminder. |
+| [AI and coding agents](/docs/ai) | Find a page, fetch its Markdown, or download the full documentation. |
+| [Contributing](/docs/contributing) | Report a problem or propose a change to a page. |
 
 ## About this edition
 

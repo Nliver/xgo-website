@@ -6,14 +6,14 @@
 
 This repository contains the tutorials, language reference, and website for
 [XGo](https://github.com/goplus/xgo), a Go-compatible programming language.
-The project's goal is to make these guides available in multiple languages.
-The current edition is in English.
+Read the [English edition](content/docs/en) or the [Simplified Chinese edition](content/docs/zh-CN).
 
 ## Read the docs
 
-- **New to XGo?** [Install XGo](content/docs/%28xgo%29/getting-started/installation.mdx) and [run your first program](content/docs/%28xgo%29/getting-started/hello-world.mdx).
-- **Looking up syntax?** Browse the [language reference](content/docs/%28xgo%29/reference/language.mdx) or look up [strings, slices, maps, and structs](content/docs/%28xgo%29/reference/types.mdx).
-- **Coming from Go?** [Build a project with Go and XGo](content/docs/%28xgo%29/interoperability/go.mdx).
+- **New to XGo?** [Install XGo](content/docs/en/%28xgo%29/getting-started/installation.mdx) and [run your first program](content/docs/en/%28xgo%29/getting-started/hello-world.mdx).
+- **Looking up syntax?** Browse the [language reference](content/docs/en/%28xgo%29/reference/language.mdx) or look up [strings, slices, maps, and structs](content/docs/en/%28xgo%29/reference/types.mdx).
+- **Coming from Go?** [Build a project with Go and XGo](content/docs/en/%28xgo%29/interoperability/go.mdx).
+- **Learning by doing?** Choose a task in the [How-to guides](content/docs/en/%28xgo%29/tutorials/how-to/index.mdx).
 
 ## Run locally
 

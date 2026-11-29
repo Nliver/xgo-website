@@ -1,0 +1,32 @@
+---
+title: 版本与迁移
+description: 辨认当前使用的 XGo 修订，在切换工具链前核对 Go 版本要求。
+---
+
+先查看发行说明中与项目相关的变更，再核对准备使用的 XGo 修订对 Go 的版本要求。[发行说明](/zh-CN/docs/versions/changelog) · [Go 版本兼容性](/zh-CN/docs/versions/compatibility)
+
+## 在已有项目中试用新版本
+
+1. 记录原先可用的 XGo 和 Go 版本、项目 `go.mod` 选择的编译后端，以及使用的类框架版本。
+2. 在项目副本中按[安装指南](/zh-CN/docs/getting-started/installation)构建目标 CLI。在用来测试的终端里再次运行 `xgo version`。
+3. 从模块目录执行项目原有的测试和构建流程。使用 Go 后端的包可以先运行 `xgo test .` 和 `xgo build .`。SPX 游戏还要用[配套运行时](/zh-CN/docs/spx)启动游戏，触发一次精灵事件。
+4. 对照原版本的结果，再决定是否升级 CI 工具链。报告差异时附上两个修订号、模块文件、执行命令和第一条诊断信息。
+
+## 迁移 Go+ 项目及其类框架
+
+本版文档使用的源码修订仍能识别 `.gop` 源文件、类框架中的 `gop.mod`、`gop` 版本指令，以及依赖行末尾的 `//gop:class` 标记。项目和 CI 都使用 XGo 工具链后，可以更新这些名称。
+
+- 将 `hello.gop` 等普通源文件改名为 `hello.xgo`。保留 `daily_workflow.gox` 和 `inventory_step.gox` 等类文件的专用后缀。
+- 如果你维护类框架，将其 `gop.mod` 改名为 `gox.mod`，并将 `gop 1.7` 改为 `xgo 1.7`。保留 `project` 和 `class` 声明。
+- 在应用模块的 `go.mod` 中，将框架依赖所在 `require` 行的 `//gop:class` 改为 `//xgo:class`。核对改名结果时使用原模块路径和依赖版本。
+
+如果使用[类框架教程](/zh-CN/docs/toolchain/build-a-class-framework)中的 `framework` 和 `app` 两个本地模块，请在 `go.work` 中保留两个模块。如果当前是两个独立模块，在它们的上级目录执行一次 `go work init ./framework ./app` 来创建工作区。
+
+以包含 `echo "Ready"` 的 `app/hello/hello.gop` 为例，在原目录将它改名为 `hello.xgo`，再完成上面两项类框架调整。修改前后都从工作区根目录运行两个应用。
+
+```sh
+(cd app/hello && xgo run .)
+(cd app && xgo run .)
+```
+
+第一条命令输出 `Ready`。第二条逐行输出 `Daily workflow` 和 `Check inventory`。这样可以在同一工作区核对普通程序和类框架的文件匹配。

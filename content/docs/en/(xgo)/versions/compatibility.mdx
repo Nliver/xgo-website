@@ -1,0 +1,24 @@
+---
+title: Go version compatibility
+description: Check which Go version the XGo compiler module and command-line tools require.
+---
+
+## Check your active toolchain
+
+Run these commands in the same terminal you use to build your project. The first reports the active XGo binary and platform. The second reports the Go toolchain selected in that directory.
+
+```sh
+xgo version
+go version
+```
+
+| Source | XGo revision | Root module requires | CLI source build requires |
+| --- | --- | --- | --- |
+| [v1.8.0 release](https://github.com/goplus/xgo/releases/tag/v1.8.0) | `3d66b34ec90d` | Go 1.26.0 | Go 1.27.0 |
+| [Source used by this edition](https://github.com/goplus/xgo/tree/c70869bd8cc9936c9fa2f3023566662c8963c49a) | `c70869bd8cc9` | Go 1.26.0 | Go 1.27.0 |
+
+The CLI has its own `cmd/go.mod`. Use its Go requirement when building the command from source. A binary built from the second revision can report a pseudo-version ending in `c70869bd8cc9`.
+
+Use the root module column when checking a dependency on the compiler library. Use the CLI column when building XGo from source. For older releases, inspect the module files at the release tag. For example, v1.7.5 builds the CLI from the root module, which declares Go 1.24.0 and suggests the Go 1.24.2 toolchain. [v1.7.5 go.mod](https://github.com/goplus/xgo/blob/3ff3773e23384febe1098e07fc8d23c93d5adeaf/go.mod)
+
+For LLGo, TinyGo, or a class framework, check that project’s toolchain and runtime requirements before upgrading. [Installation](/docs/getting-started/installation) · [Upgrade checklist](/docs/versions#try-an-upgrade-on-an-existing-project)

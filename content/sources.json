@@ -114,7 +114,35 @@
       "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "applicableVersion": "source-snapshot"
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "doc/docs.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo",
+        "doc/spec-mini.md",
+        "doc/fncall.md",
+        "doc/classfile.md",
+        "doc/domian-text-lit.md"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/wasm-proposal.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/gojs_loader.go"
+        }
+      ]
     },
     "content/docs/en/(xgo)/getting-started/installation.mdx": {
       "sourcePath": "doc/docs.md",
@@ -241,6 +269,36 @@
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot"
     },
+    "content/docs/en/(xgo)/contributing/index.mdx": {
+      "sourcePath": "doc/contributing.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "CODE_OF_CONDUCT.md",
+        "LICENSE"
+      ],
+      "sourceCheckedAt": "2026-11-29"
+    },
+    "content/docs/en/(xgo)/contributing/code-of-conduct.mdx": {
+      "sourcePath": "CODE_OF_CONDUCT.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
+    "content/docs/en/(xgo)/contributing/security.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
     "content/docs/zh-CN/(xgo)/getting-started/hello-world.mdx": {
       "sourcePath": "doc/docs.md",
       "contentType": "tutorial",
@@ -267,6 +325,70 @@
       "applicableVersion": "source-snapshot",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/index.mdx",
+      "translationReviewStatus": "pending",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "doc/docs.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo",
+        "doc/spec-mini.md",
+        "doc/fncall.md",
+        "doc/classfile.md",
+        "doc/domian-text-lit.md"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/wasm-proposal.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/gojs_loader.go"
+        }
+      ]
+    },
+    "content/docs/zh-CN/(xgo)/contributing/index.mdx": {
+      "sourcePath": "doc/contributing.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "CODE_OF_CONDUCT.md",
+        "LICENSE"
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/contributing/index.mdx",
+      "translationReviewStatus": "pending",
+      "sourceCheckedAt": "2026-11-29"
+    },
+    "content/docs/zh-CN/(xgo)/contributing/code-of-conduct.mdx": {
+      "sourcePath": "CODE_OF_CONDUCT.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/contributing/code-of-conduct.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/contributing/security.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/contributing/security.mdx",
       "translationReviewStatus": "pending"
     },
     "content/docs/zh-CN/(xgo)/interoperability/go.mdx": {
@@ -7343,6 +7465,100 @@
         }
       ]
     },
+    "content/docs/en/(xgo)/versions/index.mdx": {
+      "sourcePath": "cmd/go.mod",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "go.mod",
+        "cmd/xgo/version_cmd.gox",
+        "doc/go.mod.md",
+        "doc/gox.mod.md",
+        "tool/gengo.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/xgo",
+          "commit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgo",
+          "commit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+          "path": "cmd/go.mod"
+        },
+        {
+          "repository": "goplus/mod",
+          "commit": "52a2adddcda8be72e6677015bff8083a6f64e34f",
+          "path": "workspace.go"
+        },
+        {
+          "repository": "goplus/mod",
+          "commit": "52a2adddcda8be72e6677015bff8083a6f64e34f",
+          "path": "classes.go"
+        },
+        {
+          "repository": "goplus/mod",
+          "commit": "52a2adddcda8be72e6677015bff8083a6f64e34f",
+          "path": "goxmod/modfile.go"
+        },
+        {
+          "repository": "goplus/mod",
+          "commit": "52a2adddcda8be72e6677015bff8083a6f64e34f",
+          "path": "gomod/gomod.go"
+        }
+      ]
+    },
+    "content/docs/en/(xgo)/versions/changelog.mdx": {
+      "sourcePath": "go.mod",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.8.0",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "sourceCommit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+      "additionalSourcePaths": [
+        "cmd/go.mod",
+        "cmd/internal/gopfmt/fmt.go",
+        "cl/_testspx/autolambda/Kai.spx",
+        "cl/_testspx/autolambda/out.go"
+      ]
+    },
+    "content/docs/en/(xgo)/versions/compatibility.mdx": {
+      "sourcePath": "cmd/go.mod",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "go.mod",
+        "cmd/xgo/version_cmd.gox"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/xgo",
+          "commit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgo",
+          "commit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+          "path": "cmd/go.mod"
+        },
+        {
+          "repository": "goplus/xgo",
+          "commit": "3ff3773e23384febe1098e07fc8d23c93d5adeaf",
+          "path": "go.mod"
+        }
+      ]
+    },
     "content/docs/zh-CN/(xgo)/tutorials/language-tour.mdx": {
       "sourcePath": "README.md",
       "contentType": "tutorial",
@@ -7363,6 +7579,106 @@
           "path": "tutorial/00-Hello/Calf.spx"
         }
       ]
+    },
+    "content/docs/zh-CN/(xgo)/versions/index.mdx": {
+      "sourcePath": "cmd/go.mod",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "go.mod",
+        "cmd/xgo/version_cmd.gox",
+        "doc/go.mod.md",
+        "doc/gox.mod.md",
+        "tool/gengo.go"
+      ],
+      "translationOf": "content/docs/en/(xgo)/versions/index.mdx",
+      "translationReviewStatus": "pending",
+      "externalSources": [
+        {
+          "repository": "goplus/xgo",
+          "commit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgo",
+          "commit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+          "path": "cmd/go.mod"
+        },
+        {
+          "repository": "goplus/mod",
+          "commit": "52a2adddcda8be72e6677015bff8083a6f64e34f",
+          "path": "workspace.go"
+        },
+        {
+          "repository": "goplus/mod",
+          "commit": "52a2adddcda8be72e6677015bff8083a6f64e34f",
+          "path": "classes.go"
+        },
+        {
+          "repository": "goplus/mod",
+          "commit": "52a2adddcda8be72e6677015bff8083a6f64e34f",
+          "path": "goxmod/modfile.go"
+        },
+        {
+          "repository": "goplus/mod",
+          "commit": "52a2adddcda8be72e6677015bff8083a6f64e34f",
+          "path": "gomod/gomod.go"
+        }
+      ]
+    },
+    "content/docs/zh-CN/(xgo)/versions/changelog.mdx": {
+      "sourcePath": "go.mod",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.8.0",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "sourceCommit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+      "additionalSourcePaths": [
+        "cmd/go.mod",
+        "cmd/internal/gopfmt/fmt.go",
+        "cl/_testspx/autolambda/Kai.spx",
+        "cl/_testspx/autolambda/out.go"
+      ],
+      "translationOf": "content/docs/en/(xgo)/versions/changelog.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/versions/compatibility.mdx": {
+      "sourcePath": "cmd/go.mod",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "go.mod",
+        "cmd/xgo/version_cmd.gox"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/xgo",
+          "commit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgo",
+          "commit": "3d66b34ec90d22e8bf4c622103af9e2bf37dcd4f",
+          "path": "cmd/go.mod"
+        },
+        {
+          "repository": "goplus/xgo",
+          "commit": "3ff3773e23384febe1098e07fc8d23c93d5adeaf",
+          "path": "go.mod"
+        }
+      ],
+      "translationOf": "content/docs/en/(xgo)/versions/compatibility.mdx",
+      "translationReviewStatus": "pending"
     },
     "content/docs/en/spx/tutorials/score-game.mdx": {
       "sourcePath": "tutorial/02-Dragon/Dragon.spx",
@@ -8900,30 +9216,403 @@
         }
       ]
     },
-    "content/docs/en/(xgo)/contributing.mdx": {
-      "sourcePath": "doc/contributing.md",
+    "content/docs/en/(xgo)/concepts/why-xgo.mdx": {
+      "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
       "additionalSourcePaths": [
-        "CODE_OF_CONDUCT.md"
+        "doc/gox.mod.md",
+        "doc/classfile.md",
+        "doc/docs.md",
+        "doc/xgo-vs-go.md",
+        "demo/mixgo/README.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo",
+        "demo/_llgo/statistics/statistics.xgo",
+        "doc/fncall.md",
+        "doc/spec-mini.md",
+        "doc/domian-text-lit.md"
       ],
-      "sourceCheckedAt": "2026-11-27"
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "gox.mod"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/index.json"
+        },
+        {
+          "repository": "goplus/yap",
+          "commit": "1caa1d123c9ab24ffec95d0d8cbb472d6c87862d",
+          "path": "classfile_v2.go"
+        },
+        {
+          "repository": "goplus/yap",
+          "commit": "1caa1d123c9ab24ffec95d0d8cbb472d6c87862d",
+          "path": "demo/classfile2_hello/get.yap"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/_readme/llgo_call_py/call_py.go"
+        }
+      ]
     },
-    "content/docs/zh-CN/(xgo)/contributing.mdx": {
-      "sourcePath": "doc/contributing.md",
+    "content/docs/zh-CN/(xgo)/concepts/why-xgo.mdx": {
+      "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "additionalSourcePaths": [
-        "CODE_OF_CONDUCT.md"
-      ],
       "locale": "zh-CN",
-      "translationOf": "content/docs/en/(xgo)/contributing.mdx",
+      "translationOf": "content/docs/en/(xgo)/concepts/why-xgo.mdx",
       "translationReviewStatus": "pending",
-      "sourceCheckedAt": "2026-11-27"
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "doc/gox.mod.md",
+        "doc/classfile.md",
+        "doc/docs.md",
+        "doc/xgo-vs-go.md",
+        "demo/mixgo/README.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo",
+        "demo/_llgo/statistics/statistics.xgo",
+        "doc/fncall.md",
+        "doc/spec-mini.md",
+        "doc/domian-text-lit.md"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "gox.mod"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/index.json"
+        },
+        {
+          "repository": "goplus/yap",
+          "commit": "1caa1d123c9ab24ffec95d0d8cbb472d6c87862d",
+          "path": "classfile_v2.go"
+        },
+        {
+          "repository": "goplus/yap",
+          "commit": "1caa1d123c9ab24ffec95d0d8cbb472d6c87862d",
+          "path": "demo/classfile2_hello/get.yap"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/_readme/llgo_call_py/call_py.go"
+        }
+      ]
+    },
+    "content/docs/en/(xgo)/xgo-from-scratch.mdx": {
+      "sourcePath": "doc/docs.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "README.md",
+        "doc/fncall.md",
+        "doc/spec-mini.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo",
+        "tool/build_install_run.go"
+      ]
+    },
+    "content/docs/en/(xgo)/xgo-for-go-developers.mdx": {
+      "sourcePath": "doc/docs.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "doc/fncall.md",
+        "doc/slice.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo",
+        "README.md",
+        "demo/sliceliteral/sliceliteral.xgo",
+        "demo/mixgo/xgo_autogen.go"
+      ]
+    },
+    "content/docs/zh-CN/(xgo)/xgo-from-scratch.mdx": {
+      "sourcePath": "doc/docs.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "README.md",
+        "doc/fncall.md",
+        "doc/spec-mini.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo",
+        "tool/build_install_run.go"
+      ],
+      "translationOf": "content/docs/en/(xgo)/xgo-from-scratch.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/xgo-for-go-developers.mdx": {
+      "sourcePath": "doc/docs.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "doc/fncall.md",
+        "doc/slice.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo",
+        "README.md",
+        "demo/sliceliteral/sliceliteral.xgo",
+        "demo/mixgo/xgo_autogen.go"
+      ],
+      "translationOf": "content/docs/en/(xgo)/xgo-for-go-developers.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/(xgo)/resources/index.mdx": {
+      "sourcePath": "cmd/internal/run/run.go",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "demo/mixgo/README.md",
+        "cmd/go.mod",
+        "doc/gox.mod.md",
+        "doc/fncall.md",
+        "doc/for.md",
+        "doc/slice.md",
+        "doc/string.md",
+        "doc/domian-text-lit.md"
+      ]
+    },
+    "content/docs/en/(xgo)/resources/faq.mdx": {
+      "sourcePath": "doc/docs.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "README.md",
+        "doc/spec-mini.md",
+        "doc/spec.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo"
+      ]
+    },
+    "content/docs/en/(xgo)/resources/troubleshooting.mdx": {
+      "sourcePath": "cmd/internal/run/run.go",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "demo/mixgo/README.md",
+        "go.mod",
+        "cmd/go.mod",
+        "doc/gox.mod.md"
+      ]
+    },
+    "content/docs/en/(xgo)/resources/cheatsheet.mdx": {
+      "sourcePath": "doc/fncall.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "doc/string.md",
+        "doc/slice.md",
+        "doc/for.md"
+      ]
+    },
+    "content/docs/en/(xgo)/resources/glossary.mdx": {
+      "sourcePath": "doc/classfile.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "doc/domian-text-lit.md",
+        "doc/fncall.md",
+        "demo/mixgo/xgo_autogen.go"
+      ]
+    },
+    "content/docs/zh-CN/(xgo)/resources/index.mdx": {
+      "sourcePath": "cmd/internal/run/run.go",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "demo/mixgo/README.md",
+        "cmd/go.mod",
+        "doc/gox.mod.md",
+        "doc/fncall.md",
+        "doc/for.md",
+        "doc/slice.md",
+        "doc/string.md",
+        "doc/domian-text-lit.md"
+      ],
+      "translationOf": "content/docs/en/(xgo)/resources/index.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/resources/faq.mdx": {
+      "sourcePath": "doc/docs.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "README.md",
+        "doc/spec-mini.md",
+        "doc/spec.md",
+        "demo/mixgo/a.go",
+        "demo/mixgo/b.xgo"
+      ],
+      "translationOf": "content/docs/en/(xgo)/resources/faq.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/resources/troubleshooting.mdx": {
+      "sourcePath": "cmd/internal/run/run.go",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "demo/mixgo/README.md",
+        "go.mod",
+        "cmd/go.mod",
+        "doc/gox.mod.md"
+      ],
+      "translationOf": "content/docs/en/(xgo)/resources/troubleshooting.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/resources/cheatsheet.mdx": {
+      "sourcePath": "doc/fncall.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "doc/string.md",
+        "doc/slice.md",
+        "doc/for.md"
+      ],
+      "translationOf": "content/docs/en/(xgo)/resources/cheatsheet.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/resources/glossary.mdx": {
+      "sourcePath": "doc/classfile.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "doc/domian-text-lit.md",
+        "doc/fncall.md",
+        "demo/mixgo/xgo_autogen.go"
+      ],
+      "translationOf": "content/docs/en/(xgo)/resources/glossary.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/(xgo)/ai.mdx": {
+      "sourceRepository": "Nliver/xgo-website",
+      "sourceCommit": "a09f62148d2744c6cf62fc8bbe38a03b8ee43491",
+      "sourcePath": "lib/source.ts",
+      "additionalSourcePaths": [
+        "next.config.mjs",
+        "proxy.ts",
+        "app/llms.txt/route.ts",
+        "app/llms-full.txt/route.ts",
+        "app/llms.mdx/[...path]/route.ts"
+      ],
+      "contentType": "guide",
+      "sourceStatus": "original",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
+    "content/docs/zh-CN/(xgo)/ai.mdx": {
+      "sourceRepository": "Nliver/xgo-website",
+      "sourceCommit": "a09f62148d2744c6cf62fc8bbe38a03b8ee43491",
+      "sourcePath": "lib/source.ts",
+      "additionalSourcePaths": [
+        "next.config.mjs",
+        "proxy.ts",
+        "app/llms.txt/route.ts",
+        "app/llms-full.txt/route.ts",
+        "app/llms.mdx/[...path]/route.ts"
+      ],
+      "contentType": "guide",
+      "sourceStatus": "original",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/ai.mdx",
+      "translationReviewStatus": "pending"
     }
   },
   "sourceLicense": "Apache-2.0",

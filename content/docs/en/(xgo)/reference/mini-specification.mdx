@@ -5,7 +5,7 @@ description: "XGo mini specification reference from the upstream repository."
 
 XGo has a recommended best practice syntax set, which we call the XGo Mini Specification. It is simple but Turing-complete and can elegantly implement any business requirements.
 
-`TODO` marks material left unfinished in the upstream specification.
+Where upstream leaves a section open, this edition links to an existing guide or identifies the open question.
 
 ## Run the Mini Specification grammar
 
@@ -131,7 +131,7 @@ Some identifiers are [predeclared](#predeclared-identifiers).
 
 ### Keywords
 
-The following keywords are reserved and may not be used as identifiers (TODO: some keywords are allowed as identifiers).
+The list below contains the upstream keywords. The upstream specification leaves exceptions for identifier positions open.
 
 ```xgo
 break        default      func         interface    select
@@ -194,7 +194,7 @@ A floating-point literal is a decimal or hexadecimal representation of a [floati
 
 A decimal floating-point literal consists of an integer part (decimal digits), a decimal point, a fractional part (decimal digits), and an exponent part (e or E followed by an optional sign and decimal digits). One of the integer part or the fractional part may be elided; one of the decimal point or the exponent part may be elided. An exponent value exp scales the mantissa (integer and fractional part) by 10exp.
 
-A hexadecimal floating-point literal consists of a 0x or 0X prefix, an integer part (hexadecimal digits), a radix point, a fractional part (hexadecimal digits), and an exponent part (p or P followed by an optional sign and decimal digits). One of the integer part or the fractional part may be elided; the radix point may be elided as well, but the exponent part is required. (This syntax matches the one given in IEEE 754-2008 §5.12.3.) An exponent value exp scales the mantissa (integer and fractional part) by 2exp.
+A hexadecimal floating-point literal consists of a 0x or 0X prefix, an integer part (hexadecimal digits), a radix point, a fractional part (hexadecimal digits), and an exponent part (p or P followed by an optional sign and decimal digits). One of the integer part or the fractional part may be elided; the radix point may be elided as well, but the exponent part is required. (This syntax matches the one given in IEEE 754-2008 `5.12.3.) An exponent value exp scales the mantissa (integer and fractional part) by 2exp.
 
 For readability, an underscore character _ may appear after a base prefix or between successive digits; such underscores do not change the literal value.
 
@@ -390,7 +390,7 @@ If the source code represents a character as two code points, such as a combinin
 
 ### Special literals
 
-TODO
+`nil` is the predeclared zero value for pointer, function, interface, slice, map, and channel types. `iota` is the predeclared constant used to number entries in a constant declaration. See [the Go rules for iota](https://go.dev/ref/spec#Iota) and [the XGo zero value](#the-zero-value).
 
 ```xgo
 nil
@@ -449,8 +449,11 @@ TypeName  = identifier | QualifiedIdent .
 TypeArgs  = "[" TypeList [ "," ] "]" .
 TypeList  = Type { "," Type } .
 TypeLit   = ArrayType | TupleType | PointerType | FunctionType | InterfaceType |
-            SliceType | MapType . // TODO: check this
+            SliceType | MapType .
 ```
+
+This grammar is the subset shown upstream. For channels and structs, see [Channel types](/docs/reference/full-specification#channel-types) and [Struct types](/docs/reference/full-specification#struct-types).
+
 The language [predeclares](#predeclared-identifiers) certain type names. Others are introduced with [type declarations](#type-declarations). _Composite types_—array, tuple, pointer, function, interface, slice, map—may be constructed using type literals.
 
 Predeclared types and defined types are called _named types_. An alias denotes a named type if the type given in the alias declaration is a named type.
@@ -497,12 +500,8 @@ uintptr  // an unsigned integer large enough to store the uninterpreted bits of 
 ```
 To avoid portability issues all numeric types are defined types and thus distinct except _byte_, which is an [alias](#alias-declarations) for _uint8_, and _rune_, which is an alias for _int32_. Explicit conversions are required when different numeric types are mixed in an expression or assignment. For instance, _int32_ and _int_ are not the same type even though they may have the same size on a particular architecture.
 
-TODO:
+See [Exact arithmetic](/docs/tutorials/exact-arithmetic) for `bigint` and `bigrat` literals and division examples. The upstream Mini Specification leaves their complete numeric rules open.
 
-```xgo
-bigint  // TODO
-bigrat  // TODO
-```
 ### String types
 
 A _string type_ represents the set of string values. A string value is a (possibly empty) sequence of bytes. The number of bytes is called the length of the string and is never negative. Strings are immutable: once created, it is impossible to change the contents of a string. The predeclared string type is `string`; it is a defined type.
@@ -872,7 +871,7 @@ Any type that implements an `Error()` method returning a string satisfies the `e
 
 ### Classes
 
-TODO (classfile)
+See the [Classfile specification](/docs/toolchain/classfile-specification) for syntax, generated types and method receivers.
 
 
 ## Properties of types and values
@@ -1261,7 +1260,7 @@ process                                     // all parameters optional
 
 ### Built-in functions
 
-TODO
+See [Built-in functions](#built-in-functions-1) for the shared language rules and [Built-ins](/docs/reference/builtins) for the XGo function and method catalog.
 
 ### Operators
 
@@ -1323,7 +1322,7 @@ _Arithmetic operators_ apply to numeric values and yield a result of the same ty
 <<   left shift             integer << integer >= 0
 >>   right shift            integer >> integer >= 0
 ```
-TODO
+For the shared operator rules, see [Go arithmetic operators](https://go.dev/ref/spec#Arithmetic_operators). For XGo extensions, see [exact arithmetic](/docs/tutorials/exact-arithmetic) and [operator overloading](/docs/reference/overloads#overload-binary-operators).
 
 #### Comparison operators
 
@@ -1430,11 +1429,11 @@ In all non-constant conversions involving floating-point or complex values, if t
 
 ##### Conversions to and from a string type
 
-TODO
+See [Go’s string conversion rules](https://go.dev/ref/spec#Conversions_to_and_from_a_string_type) for conversions involving integers, byte slices and rune slices.
 
 ##### Conversions from slice to array or array pointer
 
-TODO
+See [Go’s slice conversion rules](https://go.dev/ref/spec#Conversions_from_slice_to_array_or_array_pointer) for length requirements and whether the result shares the backing array.
 
 ### Constant expressions
 
@@ -1531,7 +1530,7 @@ Short variable declarations may appear only inside functions. In some contexts s
 
 ### Slice literals
 
-TODO
+Use square brackets around the list of elements. See [Slices](/docs/reference/slices) for literal forms and element type inference.
 
 ```xgo
 [expression1, ...]
@@ -1560,7 +1559,7 @@ echo a
 ```
 ### Map literals
 
-TODO
+Use braces around the key and value entries. See [Maps](/docs/reference/maps) for literal forms and key and value type inference.
 
 ```xgo
 {key1: value1, ...}
@@ -1833,7 +1832,7 @@ Prior to [Go 1.22], iterations share one set of variables instead of having thei
 ```
 #### For statements with range clause
 
-TODO
+See the [Go `range` clause](https://go.dev/ref/spec#For_range) for the shared rules and [For loops](/docs/reference/for-loops) for XGo iteration with `for … in`.
 
 ### Switch statements
 
@@ -2133,7 +2132,7 @@ func f() (result int) {
 ```
 ### Terminating statements
 
-TODO
+See [Go’s terminating statement rules](https://go.dev/ref/spec#Terminating_statements) for when execution cannot continue past a statement and when a function with results must end in such a statement.
 
 
 ## Built-in functions
@@ -2383,14 +2382,12 @@ func protect(g func()) {
 	g()
 }
 ```
-### TODO
+<a id="todo" />
 
-```xgo
-print
-printf
-println
-...
-```
+### Printing and formatting
+
+See [Standard output](/docs/reference/builtins#standard-output) for `print`, `printf` and `println`.
+
 ## Blocks
 
 A _block_ is a possibly empty sequence of declarations and statements within matching brace brackets.
@@ -2462,7 +2459,7 @@ Zero value:
 
 Functions:
 	append cap clear close complex copy delete echo imag len
-	make max min new panic print printf println real recover // TODO(xsw): more
+	make max min new panic print printf println real recover
 ```
 ### Exported identifiers
 
@@ -2731,11 +2728,8 @@ import _ "lib/math"
 ```
 ### An example package
 
-Here is a complete XGo package that implements XXX.
+See [Run and build a multi-file project](/docs/tutorials/organize-projects) for a complete module and [Go interoperability](/docs/interoperability/go) for a package with both Go and XGo sources.
 
-```xgo
-TODO
-```
 ## Program initialization and execution
 
 ### The zero value
@@ -2748,7 +2742,7 @@ These two simple declarations are equivalent:
 var i int
 var i int = 0
 ```
-TODO
+See [Go’s zero value rules](https://go.dev/ref/spec#The_zero_value) for shared types.
 
 ### Package initialization
 
@@ -2793,7 +2787,7 @@ the initialization order is `d`, `b`, `c`, `a`. Note that the order of subexpres
 
 Dependency analysis is performed per package; only references referring to variables, functions, and (non-interface) methods declared in the current package are considered. If other, hidden, data dependencies exists between variables, the initialization order between those variables is unspecified.
 
-For instance, given the declarations (TODO: use classfile instead of method)
+In the following example, the call through an interface hides a dependency.
 
 ```xgo
 var x = I(T{}).ab()   // x has an undetected, hidden dependency on a and b
@@ -2940,7 +2934,7 @@ A struct or array type has size zero if it contains no fields (or elements, resp
 
 ### Language versions
 
-TODO
+The upstream Mini Specification does not define how its rules map to numbered XGo releases. See [Versions and migration](/docs/versions) for this edition’s source revision and Go requirements.
 
 ### Type unification rules
 
