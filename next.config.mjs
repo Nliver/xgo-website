@@ -32,12 +32,16 @@ const config = {
     ]);
   },
   async rewrites() {
-    return pageRoutes.flatMap((base) =>
-      ['md', 'txt'].flatMap((extension) => [
-        { source: `${base}.${extension}`, destination: `/llms.mdx${base}.md` },
-        { source: `${base}/:path+.${extension}`, destination: `/llms.mdx${base}/:path+.md` },
+    return [
+      { source: '/AGENTS.md', destination: '/llms.mdx/docs/ai.md' },
+      ...pageRoutes.flatMap((base) => [
+        { source: `${base}/:path*/llms-full.txt`, destination: `/llms.mdx${base}/:path*/llms-full.txt` },
+        ...['md', 'txt'].flatMap((extension) => [
+          { source: `${base}.${extension}`, destination: `/llms.mdx${base}.md` },
+          { source: `${base}/:path+.${extension}`, destination: `/llms.mdx${base}/:path+.md` },
+        ]),
       ]),
-    );
+    ];
   },
 };
 
