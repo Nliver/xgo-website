@@ -772,21 +772,28 @@ echo a  // Output: [100 2 3] - a is not affected
 ```
 ### 4. Slice of Slices Sharing
 
-```xgo
-// Careful with slice of slices
-matrix := []
+Appending the same row twice makes the entries share one underlying array. Separate row literals allocate independent arrays.
+
+```xgo title="slice-rows.xgo"
+var matrix [][]int
 row := [1, 2, 3]
 
 matrix <- row
-matrix <- row  // Both rows reference the same underlying array!
+matrix <- row
 
 row[0] = 100
-echo matrix  // Output: [[100 2 3] [100 2 3]] - both rows are modified!
+echo matrix
 
-// Better approach - create independent rows
-matrix := []
-matrix <- [1, 2, 3]
-matrix <- [1, 2, 3]  // Each row is independent
+var independent [][]int
+independent <- [1, 2, 3]
+independent <- [1, 2, 3]
+independent[0][0] = 100
+echo independent
+```
+
+```text
+[[100 2 3] [100 2 3]]
+[[100 2 3] [1 2 3]]
 ```
 ### 5. Modifying During Iteration
 

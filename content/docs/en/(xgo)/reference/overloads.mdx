@@ -149,11 +149,48 @@ var e = 10 * a
 ```
 ### Overload Types
 
-TODO
+Go libraries can provide several named types under one XGo name. In this example, the Go types `Var__0` and `Var__1` both appear as `Var` in XGo. An explicit type argument selects the variant whose constraint accepts it. `Var[int]` selects `Var__0[int]` and `Var[M]` selects `Var__1[M]`.
 
 ### Overload Typecast
 
-TODO
+The companion Go functions `XGox_Var_Cast__0` and `XGox_Var_Cast__1` let XGo use `Var(int)` and `Var(M)` as constructors. Here `int` and `M` are type arguments. The constructors return pointers to the selected Go types, while `Var[int]` and `Var[M]` in declarations name value types.
+
+Put both files in an empty directory. Run `xgo mod init example.com/casts`, then `xgo run .`.
+
+```go title="variants.go"
+package main
+
+type M = map[string]any
+
+type Var__0[T int] struct{ Value T }
+type Var__1[T map[string]any] struct{ Value T }
+
+func XGox_Var_Cast__0[T int]() *Var__0[T] {
+    return new(Var__0[T])
+}
+
+func XGox_Var_Cast__1[T map[string]any]() *Var__1[T] {
+    return new(Var__1[T])
+}
+```
+
+```xgo title="casts.xgo"
+import "fmt"
+
+var scalar Var[int]
+var record Var[M]
+fmt.Printf("%T %T\n", scalar, record)
+fmt.Printf("%T %T\n", Var(int), Var(M))
+```
+
+```text
+main.Var__0[int] main.Var__1[map[string]interface {}]
+*main.Var__0[int] *main.Var__1[map[string]interface {}]
+```
+
+For the ordinary named-type conversion hooks `T_Cast` and `T_Init`, see [Type and library protocols](/docs/toolchain/tooling-conventions#type-and-library-protocols).
+
+Add `var unsupported Var[bool]` to `casts.xgo` and run `xgo go -t .` to check the constraints. The compiler rejects `bool` because neither variant accepts it. Remove the declaration to run the example again.
 
 ---
 

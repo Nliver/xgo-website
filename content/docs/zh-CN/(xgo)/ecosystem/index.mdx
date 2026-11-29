@@ -17,9 +17,23 @@ import { Cpu, Gamepad2, Network, Server, SquareTerminal, Terminal } from 'lucide
   <Card title="Cobra xcmd" icon={<SquareTerminal />} href="/zh-CN/docs/cobra" description="创建带命名选项的命令行工具。" />
 </Cards>
 
-## 类框架和其他工具
+## 编辑器与工具
+
+- [在 Visual Studio Code 中编辑 XGo](/zh-CN/docs/toolchain/vscode)。编辑器集成使用 [xgols 语言服务器](https://github.com/goplus/xgols)。
+- 可以试用 [Zed](https://github.com/goplus/zed-xgo) 和 [GoLand](https://github.com/goplus/goland-xgo) 的实验性扩展。安装前请查看扩展的环境要求。
+- 如果需要在浏览器中集成编辑器，参阅 [xgolsw](https://github.com/goplus/xgolsw)。它通过 WebAssembly 为单个 XGo 项目提供语言服务。
+- 本地调试见[调试 XGo 程序并分析性能](/zh-CN/docs/toolchain/debug-and-profile)。有关 XGo 调试器项目，参阅 [xgodlv](https://github.com/goplus/xgodlv)。
+- 在 GitHub Actions 中配置 Go 和 XGo 工具链，参阅 [setup-xgo](https://github.com/goplus/setup-xgo)。
+
+<div id="类框架和其他工具" className="scroll-m-28" />
+
+## 库与语言集成
 
 - [GSH](/zh-CN/docs/ecosystem/gsh) 演示如何从 XGo 运行 shell 命令并捕获输出。
-- [HTML 查询](/zh-CN/docs/ecosystem/hdq) 演示如何用内置 DQL 替换 HDQ 查询。
+- [DQL](/zh-CN/docs/reference/dql) 介绍已迁入 XGo 标准库的查询语言。另见 [DQL 包 API](https://pkg.go.dev/github.com/goplus/xgo/dql) 和 [HDQ 迁移示例](/zh-CN/docs/ecosystem/hdq)。
+- [运行伪代码程序](/zh-CN/docs/examples/data-and-text#运行伪代码程序) 使用 XGo 附带的 GCSE 伪代码示例。[pseudo 项目](https://github.com/goplus/pseudo)维护一套独立实现。
+- [构建类框架](/zh-CN/docs/toolchain/build-a-class-framework) 演示怎样使用 `go.mod` 和 XGo 类文件搭建项目。如果你找到了[旧版类文件项目模板](https://github.com/goplus/classfile-project-template)，可以从这篇指南开始。
 
-这些框架使用的语言机制见[类文件指南](/zh-CN/docs/toolchain/classfiles)。
+## Go+ 教程资料
+
+[按例学习 XGo](/zh-CN/docs/tutorials/by-example) 提供适用于当前工具链的短程序。早期案例可查阅 [XGo Tutorials](https://github.com/goplus/tutorial) 和 [Go+ by Tutorials](https://github.com/goplus/gopbyexample)。

@@ -3,7 +3,7 @@ title: "Full specification"
 description: "XGo full specification reference from the upstream repository."
 ---
 
-The upstream Full Specification is a work in progress. `TODO` marks material left unfinished upstream. For the recommended syntax set, read the [Mini Specification](/docs/reference/mini-specification).
+The upstream Full Specification is still in progress. The sections below link to shared Go rules and point to practice guides where upstream leaves details open. For the recommended syntax set, read the [Mini Specification](/docs/reference/mini-specification).
 
 ## Comments
 
@@ -15,6 +15,8 @@ See [Comments](/docs/reference/mini-specification#comments).
 See [Integer literals](/docs/reference/mini-specification#integer-literals) and the following literal forms.
 
 ### String literals
+
+See [String literals](/docs/reference/mini-specification#string-literals) and [String interpolation](/docs/reference/strings).
 
 ### Composite literals
 
@@ -64,18 +66,20 @@ if (x == T{a,b,c}[i]) { … }
 ```
 #### C style string literals
 
-TODO
+The upstream specification leaves this section open. The [LLGo C walkthrough](/docs/llgo/interoperability#calling-c) shows the supported toolchain and a complete C call.
 
 ```xgo
 c"Hello, world!\n"
 ```
+
 #### Python string literals
 
-TODO
+The upstream specification leaves this section open. The [LLGo Python walkthrough](/docs/llgo/interoperability#calling-python) shows the supported toolchain and a complete Python call.
 
 ```xgo
 py"Hello, world!\n"
 ```
+
 ## Types
 
 ### Boolean types
@@ -99,11 +103,8 @@ import "c"
 ```
 #### Python string types
 
-```xgo
-import "py"
+The upstream document leaves the Python string type open. The LLGo walkthrough shows [how to pass a literal to Python](/docs/llgo/interoperability#calling-python) at the documented LLGo revision.
 
-*py.Object  // TODO: *py.String?
-```
 ### Array types
 
 See [Array types](/docs/reference/mini-specification#array-types).
@@ -284,7 +285,7 @@ See [Function types](/docs/reference/mini-specification#function-types).
 
 ### Interface types
 
-TODO
+See [Interface types](/docs/reference/mini-specification#interface-types) for the syntax and type rules.
 
 #### Builtin interfaces
 
@@ -318,8 +319,7 @@ Slice, map, and function types are not comparable and cannot be used with `compa
 
 ### Channel types
 
-TODO
-
+Write `chan T` for a channel that sends and receives values of type `T`, `chan<- T` for a send-only channel, and `<-chan T` for a receive-only channel. See the [Go channel type rules](https://go.dev/ref/spec#Channel_types) and the [channel tutorial](/docs/tutorials/concurrency).
 
 ## Expressions
 
@@ -379,18 +379,17 @@ See [Address operators](/docs/reference/mini-specification#address-operators).
 
 ### Send/Receive operator
 
-TODO
+For channels, `ch <- value` sends one value. `<-ch` receives a value, and `value, ok := <-ch` also reports whether the value came from a successful send. After a closed channel is drained, a receive returns its element type’s zero value and `false`. Sending multiple values at once, as in `ch <- 1, 2`, is a compile error. See [Go send statements](https://go.dev/ref/spec#Send_statements) and the [Go receive operator](https://go.dev/ref/spec#Receive_operator).
+
+XGo also uses `<-` in statements that [append elements to a slice](/docs/reference/slices#appending-elements).
 
 ### Conversions
 
-See [Conversions](/docs/reference/mini-specification#conversions).
-
-TODO
-
+See [Conversions](/docs/reference/mini-specification#conversions) and the [Go conversion rules](https://go.dev/ref/spec#Conversions). For XGo library hooks, see [Type and library protocols](/docs/toolchain/tooling-conventions#type-and-library-protocols) and [Overload Typecast](/docs/reference/overloads#overload-typecast).
 
 ## Statements
 
-TODO
+See [Statements](/docs/reference/mini-specification#statements) for the recommended syntax. The [Go specification’s statement section](https://go.dev/ref/spec#Statements) provides the shared Go rules.
 
 ## Built-in functions
 
@@ -400,10 +399,10 @@ See [Appending to and copying slices](/docs/reference/mini-specification#appendi
 
 ### Clear
 
-TODO
+See [Clear](/docs/reference/mini-specification#clear) for maps and slices.
 
 ### Close
 
-TODO
+See [Channel Operations](/docs/reference/builtins#channel-operations) and the [Go close rules](https://go.dev/ref/spec#Close).
 
 ### Manipulating complex numbers

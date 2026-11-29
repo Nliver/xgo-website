@@ -1,0 +1,13 @@
+{
+  "title": "How-to guides",
+  "pages": [
+    "---Engineering---",
+    "[Reuse a Go package](/docs/interoperability/go#how-to-use-an-existing-go-package-in-xgo)",
+    "[Test a JSON endpoint](/docs/yap#create-a-yap-project)",
+    "[Run a shell command](/docs/ecosystem/gsh#run-a-script)",
+    "---STEM education---",
+    "[Score a collision](/docs/spx/tutorials/score-game#prepare-the-game-project)",
+    "---Data science---",
+    "[Analyze measurements](/docs/llgo/tutorials/analyze-measurements#prepare-the-module)"
+  ]
+}

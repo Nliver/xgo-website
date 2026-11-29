@@ -51,21 +51,30 @@ function remarkRunnableXGo() {
     const legacyMatch = normalizedPath.match(/(?:^|\/)content\/docs\/(.+?)(?:\.(en|zh-CN))?\.mdx$/);
     const locale = directoryMatch?.[1] ?? legacyMatch?.[2] ?? 'en';
     const contentPath = directoryMatch?.[2] ?? `${legacyMatch?.[1] ?? ''}.mdx`;
-    if (!/(?:^|\/)\(xgo\)\/(?:tutorials\/[^/]+|getting-started\/hello-world|interoperability\/go)\.mdx$/.test(`/${contentPath}`)) return;
-    const sourceBlocks: { index: number; name: string; code: string }[] = [];
+    const byExample = contentPath.startsWith('(xgo)/tutorials/by-example/');
+    if (!byExample && !/(?:^|\/)\(xgo\)\/(?:tutorials\/[^/]+|getting-started\/hello-world|interoperability\/go|xgo-from-scratch|xgo-for-go-developers)\.mdx$/.test(`/${contentPath}`)) return;
+    const sourceBlocks: { index: number; name: string; code: string; eligible: boolean }[] = [];
     const inserts: { index: number; node: Root['children'][number] }[] = [];
 
     for (const [index, node] of tree.children.entries()) {
+      if (node.type === 'heading') {
+        const label = node.children.length === 1 ? node.children[0] : undefined;
+        const filenameHeading = (label?.type === 'text' || label?.type === 'inlineCode') && /\.(?:go|xgo)$/.test(label.value);
+        if (!filenameHeading) sourceBlocks.length = 0;
+      }
       if (node.type !== 'code') continue;
       if (node.lang === 'xgo' || node.lang === 'go') {
-        const { attributes: { title } } = parseCodeBlockAttributes(node.meta ?? '', ['title']);
-        if (typeof title === 'string' && /^[a-z0-9-]+\.(?:go|xgo)$/.test(title)) {
-          sourceBlocks.push({ index, name: title, code: node.value });
-        }
+        const { attributes } = parseCodeBlockAttributes(node.meta ?? '', ['title', 'verify', 'noRun', 'localOnly', 'playground']);
+        const { title } = attributes;
+        const eligible = typeof title === 'string' && /^[a-z0-9-]+\.(?:go|xgo)$/.test(title)
+          && !('verify' in attributes || 'noRun' in attributes || 'localOnly' in attributes)
+          && (!byExample || 'playground' in attributes);
+        sourceBlocks.push({ index, name: typeof title === 'string' ? title : '', code: node.value, eligible });
       }
       if (node.lang !== 'text' || sourceBlocks.length === 0) continue;
       const sources = sourceBlocks.splice(0);
-      if (!sources.some(({ name }) => name.endsWith('.xgo'))) continue;
+      if (sources.some(({ eligible }) => !eligible) || !sources.some(({ name }) => name.endsWith('.xgo'))) continue;
+      if (new Set(sources.map(({ name }) => name)).size !== sources.length) continue;
       const initialSource = sources.length === 1
         ? sources[0].code
         : sources.map(({ name, code }) => `-- ${name} --\n${code}`).join('\n');

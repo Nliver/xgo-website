@@ -1,23 +1,26 @@
 {
   "title": "语言参考",
   "pages": [
+    "---语言指南---",
     "language",
     "types",
-    "mini-specification",
-    "full-specification",
-    "builtins",
     "strings",
     "slices",
     "maps",
+    "structs-and-tuples",
     "functions-and-closures",
     "function-calls",
     "for-loops",
-    "overloads",
     "enums",
-    "domain-text-literals",
-    "structs-and-tuples",
+    "overloads",
     "template-receiver-method",
+    "---领域记法与查询---",
+    "domain-text-literals",
     "dql",
-    "tpl"
+    "tpl",
+    "---内建函数与规范---",
+    "builtins",
+    "mini-specification",
+    "full-specification"
   ]
 }

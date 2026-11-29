@@ -772,21 +772,28 @@ echo a  // Output: [100 2 3] - a is not affected
 ```
 ### 4. 嵌套切片共享底层数据
 
-```xgo
-// Careful with slice of slices
-matrix := []
+将同一个切片追加两次时，两个行条目共享同一个底层数组。用不同的行字面量可以让它们各用一个数组。
+
+```xgo title="slice-rows.xgo"
+var matrix [][]int
 row := [1, 2, 3]
 
 matrix <- row
-matrix <- row  // Both rows reference the same underlying array!
+matrix <- row
 
 row[0] = 100
-echo matrix  // Output: [[100 2 3] [100 2 3]] - both rows are modified!
+echo matrix
 
-// Better approach - create independent rows
-matrix := []
-matrix <- [1, 2, 3]
-matrix <- [1, 2, 3]  // Each row is independent
+var independent [][]int
+independent <- [1, 2, 3]
+independent <- [1, 2, 3]
+independent[0][0] = 100
+echo independent
+```
+
+```text
+[[100 2 3] [100 2 3]]
+[[100 2 3] [1 2 3]]
 ```
 ### 5. 在遍历期间修改切片
 

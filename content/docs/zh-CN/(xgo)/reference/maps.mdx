@@ -13,13 +13,26 @@ description: XGo 上游参考文档中的映射类型。
 
 用花括号 `{}` 可以创建映射。
 
-```xgo
-a := {"Hello": 1, "xsw": 3}     // map[string]int
-b := {"Hello": 1, "xsw": 3.4}   // map[string]float64
-c := {"Hello": 1, "xsw": "XGo"} // map[string]any
-e := {1: "one", 2: "two"}       // map[int]string
-d := {}                         // map[string]any
+```xgo title="map-inference.xgo"
+numbers := {"one": 1, "two": 2}
+fractions := {"one": 1, "half": 0.5}
+mixed := {"one": 1, "half": "one half"}
+labels := {1: "one", 2: "two"}
+empty := {}
+
+echo type(numbers), type(fractions)
+echo type(mixed)
+echo type(labels)
+echo type(empty)
 ```
+
+```text
+map[string]int map[string]float64
+map[string]interface {}
+map[int]string
+map[string]interface {}
+```
+
 #### 自动类型推断
 
 使用 `:=` 且没有显式类型声明时，编译器根据字面量的写法及其值推断完整类型 `map[KeyType]ValueType`。
@@ -28,8 +41,8 @@ d := {}                         // map[string]any
 
 键类型 `KeyType` 和值类型 `ValueType` 分别按同一套规则推断。
 
-1. **相同类型**：所有元素类型相同时使用该类型。
-2. **混合类型**：元素类型不同时可推断为 `any`。
+1. **相同类型**：键的类型一致时使用该类型，值的类型一致时也使用该类型。
+2. **混合类型**：能推断出共同类型时，XGo 使用该类型。例如混用无类型数字常量 `1` 和 `3.4` 会推断为 `float64`，混用整数和字符串则推断为 `any`。
 3. **空映射** `{}`：默认推断为 `map[string]any`，可容纳不同类型的值。
 
 也可以显式声明映射类型来覆盖自动推断。

@@ -96,6 +96,53 @@ Line 3
 Line 8
 ```
 
+
+## 筛选需要检查的传感器读数
+
+先打印标为 `check` 的读数对应的传感器，再修改条件，找出标为 `ok` 的读数。使用 [XGo 安装指南](/zh-CN/docs/getting-started/installation)中的工具链和默认 Go 编译后端。
+
+创建一个空模块。
+
+```sh
+mkdir json-readings
+cd json-readings
+xgo mod init example.com/json-readings
+```
+
+将程序保存为 `readings.xgo`。`json` 领域文本字面量解析内嵌的 JSON，`!` 在解析返回错误时触发 panic。查询逐项查看 `readings` 的子项，只保留 `status` 等于 `"check"` 的项，再打印每项的 `sensor` 字段。
+
+```xgo title="readings.xgo" verify="xgo mod tidy && xgo run ."
+doc := json`{
+    "readings": [
+        {"sensor": "window", "status": "check"},
+        {"sensor": "outdoor", "status": "ok"},
+        {"sensor": "hall", "status": "check"}
+    ]
+}`!
+
+for reading in doc.readings.*@($status == "check") {
+    println reading.$sensor
+}
+```
+
+下载生成代码所需的依赖，再运行程序。
+
+```sh
+xgo mod tidy
+xgo run .
+```
+
+使用本站对应的 XGo 源码版本时，`go.mod` 会记录 `github.com/goplus/xgo v0.0.0-20261124021609-c70869bd8cc9`。程序按数组中的顺序打印符合条件的传感器。
+
+```text
+window
+hall
+```
+
+将 `$status == "check"` 改为 `$status == "ok"`，再次运行 `xgo run .`。这次输出为 `outdoor`。
+
+筛选语法见 [DQL 查询参考](/zh-CN/docs/reference/dql)，`json` 字面量见[领域文本字面量](/zh-CN/docs/reference/domain-text-literals#json)。
+
 ## 从 HTML 中提取链接
 
 在 `demo/dql-links` 中运行。

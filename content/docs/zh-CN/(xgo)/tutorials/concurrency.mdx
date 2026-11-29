@@ -76,3 +76,5 @@ Error: missing report
 `select` 执行一个已经就绪的分支。如果两个接收操作均未就绪，就执行 `default`。如果没有 `default`，`select` 会等待其中一个分支就绪。在此示例中，`showUpdate` 每次运行时最多只有一个通道中有值，因此输出顺序是确定的。
 
 关于遍历通道和其他值的更多信息，请参阅[for 语句参考](/zh-CN/docs/reference/for-loops#可迭代表达式)。
+
+要把前面学过的写法用在一个完整程序中，可以[做一个读取文件的命令行工具](/zh-CN/docs/examples/readings-cli)。

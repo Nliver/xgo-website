@@ -15,6 +15,8 @@ cd greeting
 xgo mod init example.com/greeting
 ```
 
+## 运行和构建包
+
 把下面两个文件保存到 `go.mod` 所在目录。
 
 ### main.xgo
@@ -43,9 +45,7 @@ func greet(name string) string {
 
 程序从 `main.xgo` 中的顶层语句开始执行。两个文件同属 `main` 包，所以第一个文件可以直接调用 `greet`。第二个文件把 Go 标准库中的 `strings` 包导入为 `strop`。
 
-## 运行和构建包
-
-在线示例运行这两个文件时使用默认参数，输出 `Hello, WORLD`。要传入 `Ada` 这样的名字，请在终端执行下面的命令。
+在本地终端运行以下命令。第一次调用使用默认名称，第二次传入 `Ada`。
 
 命令中的点表示当前目录下的包。点之后的参数会传给程序。`os.Args[0]` 是程序名，因此第一个用户参数是 `os.Args[1]`。
 
@@ -76,7 +76,7 @@ xgo build -o greet .
 
 如果系统支持 `env -S`，在另一个目录中将下面代码保存为 `hello.xgo`。首行指定用 `xgo run` 运行脚本。
 
-```xgo title="hello.xgo"
+```xgo title="hello.xgo" localOnly
 #!/usr/bin/env -S xgo run
 
 echo "Hello, XGo"
@@ -94,3 +94,7 @@ Hello, XGo
 如果项目同时包含 Go 源文件，参见 [Go 互操作](/zh-CN/docs/interoperability/go)。
 
 格式化、代码生成和测试相关命令见 [命令行参考](/zh-CN/docs/toolchain/command-reference)。
+
+用同样的包结构[编写读取数据文件的命令行工具](/zh-CN/docs/examples/readings-cli)。
+
+下一课学习[在 goroutine 之间传递值](/zh-CN/docs/tutorials/concurrency)。

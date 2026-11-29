@@ -1,7 +1,8 @@
 {
-  "title": "示例",
+  "title": "演示程序",
   "pages": [
     "overview",
+    "readings-cli",
     "core-language",
     "mixed-go-generics",
     "data-and-text",

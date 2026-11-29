@@ -17,9 +17,23 @@ import { Cpu, Gamepad2, Network, Server, SquareTerminal, Terminal } from 'lucide
   <Card title="Cobra xcmd" icon={<SquareTerminal />} href="/docs/cobra" description="Create a command-line tool with a named flag." />
 </Cards>
 
-## Class frameworks and tools
+## Editors and tools
+
+- [Set up Visual Studio Code](/docs/toolchain/vscode) for local XGo projects. Editor integrations use the [xgols language server](https://github.com/goplus/xgols).
+- Try the experimental extensions for [Zed](https://github.com/goplus/zed-xgo) or [GoLand](https://github.com/goplus/goland-xgo). Check the extension's prerequisites before installing.
+- For browser-based editor integration, see [xgolsw](https://github.com/goplus/xgolsw), the WebAssembly language server for a single XGo project.
+- For local debugging, follow [Debug and profile an XGo program](/docs/toolchain/debug-and-profile). See [xgodlv](https://github.com/goplus/xgodlv) for the XGo debugger project.
+- To set up the Go and XGo toolchains in GitHub Actions, see [setup-xgo](https://github.com/goplus/setup-xgo).
+
+<div id="class-frameworks-and-tools" className="scroll-m-28" />
+
+## Libraries and language integrations
 
 - [GSH](/docs/ecosystem/gsh) runs a shell command and captures its output from XGo.
-- [HTML queries](/docs/ecosystem/hdq) show how to replace an HDQ query with built-in DQL.
+- [DQL](/docs/reference/dql) covers the query language that moved into the XGo standard library. See the [DQL package API](https://pkg.go.dev/github.com/goplus/xgo/dql) and the [HDQ migration example](/docs/ecosystem/hdq).
+- [Run a pseudocode program](/docs/examples/data-and-text#run-a-pseudocode-program) exercises the GCSE pseudocode example shipped with XGo. The [pseudo project](https://github.com/goplus/pseudo) maintains a separate implementation.
+- [Build a class framework](/docs/toolchain/build-a-class-framework) walks through a working project with `go.mod` and XGo classfiles. If you found the [older classfile project template](https://github.com/goplus/classfile-project-template), start with this walkthrough.
 
-See the [classfile guide](/docs/toolchain/classfiles) for the language mechanism these class frameworks use.
+## Go+ tutorial collections
+
+[XGo by Example](/docs/tutorials/by-example) offers short programs for the current toolchain. For the earlier collections, see [XGo Tutorials](https://github.com/goplus/tutorial) and [Go+ by Tutorials](https://github.com/goplus/gopbyexample).

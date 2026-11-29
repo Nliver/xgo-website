@@ -1,6 +1,8 @@
 {
   "title": "教程",
   "pages": [
+    "language-tour",
+    "---循序学习 XGo---",
     "first-program",
     "functions",
     "control-flow",
@@ -9,6 +11,8 @@
     "exact-arithmetic",
     "structs-and-methods",
     "organize-projects",
-    "concurrency"
+    "concurrency",
+    "how-to",
+    "by-example"
   ]
 }

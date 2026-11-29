@@ -3,7 +3,7 @@ title: 完整规范
 description: XGo 上游仓库的完整语言规范。
 ---
 
-上游的完整规范仍在编写中。`TODO` 表示上游尚未完成的内容。推荐使用的语法集合见[精简规范](/zh-CN/docs/reference/mini-specification)。
+上游的完整规范仍在编写中。下文链接共用的 Go 规则，上游未定稿的章节指向对应工具链的用例。推荐使用的语法集合见[精简规范](/zh-CN/docs/reference/mini-specification)。
 
 ## 注释
 
@@ -15,6 +15,8 @@ description: XGo 上游仓库的完整语言规范。
 参见[整数字面量](/zh-CN/docs/reference/mini-specification#整数字面量)以及下列其他形式的字面量。
 
 ### 字符串字面量
+
+参见[字符串字面量](/zh-CN/docs/reference/mini-specification#字符串字面量)和[字符串插值](/zh-CN/docs/reference/strings)。
 
 ### 复合字面量
 
@@ -64,18 +66,20 @@ if (x == T{a,b,c}[i]) { … }
 ```
 #### C 风格字符串字面量
 
-TODO
+上游规范尚未补齐此节。可在 [LLGo 调用 C 教程](/zh-CN/docs/llgo/interoperability#调用-c)查阅适用的工具链和完整调用。
 
 ```xgo
 c"Hello, world!\n"
 ```
+
 #### Python 字符串字面量
 
-TODO
+上游规范尚未补齐此节。可在 [LLGo 调用 Python 教程](/zh-CN/docs/llgo/interoperability#调用-python)查阅适用的工具链和完整调用。
 
 ```xgo
 py"Hello, world!\n"
 ```
+
 ## 类型
 
 ### 布尔类型
@@ -99,11 +103,8 @@ import "c"
 ```
 #### Python 字符串类型
 
-```xgo
-import "py"
+上游文档尚未确定 Python 字符串类型。可在 [LLGo 调用 Python 教程](/zh-CN/docs/llgo/interoperability#调用-python)查阅该 LLGo 版本如何将字面量传给 Python。
 
-*py.Object  // TODO: *py.String?
-```
 ### 数组类型
 
 见[数组类型](/zh-CN/docs/reference/mini-specification#数组类型)。
@@ -284,7 +285,7 @@ type Coord (a int, b int)
 
 ### 接口类型
 
-TODO
+语法与类型规则见[接口类型](/zh-CN/docs/reference/mini-specification#接口类型)。
 
 #### 内置接口
 
@@ -318,8 +319,7 @@ func Find[T comparable](slice []T, value T) int {
 
 ### 通道类型
 
-TODO
-
+`chan T` 可以发送和接收 `T` 类型的值，`chan<- T` 只能发送，`<-chan T` 只能接收。参见 [Go 的通道类型规则](https://go.dev/ref/spec#Channel_types)与[通道教程](/zh-CN/docs/tutorials/concurrency)。
 
 ## 表达式
 
@@ -379,18 +379,17 @@ var (
 
 ### 发送与接收运算符
 
-TODO
+对通道使用 `ch <- value` 发送一个值，使用 `<-ch` 接收一个值。`value, ok := <-ch` 还会报告这个值是否来自一次成功的发送。从已关闭且已读空的通道接收时，会得到元素类型的零值与 `false`。试图用 `ch <- 1, 2` 一次发送多个值会导致编译错误。参见 [Go 的发送语句](https://go.dev/ref/spec#Send_statements)和[接收运算符](https://go.dev/ref/spec#Receive_operator)。
+
+XGo 也在[向切片追加元素](/zh-CN/docs/reference/slices#追加元素)的语句中使用 `<-`。
 
 ### 转换
 
-见[转换](/zh-CN/docs/reference/mini-specification#类型转换)。
-
-TODO
-
+参见[类型转换](/zh-CN/docs/reference/mini-specification#类型转换)和 [Go 的转换规则](https://go.dev/ref/spec#Conversions)。XGo 库支持的转换见[类型与库协议](/zh-CN/docs/toolchain/tooling-conventions#类型和库协议)和[重载类型转换](/zh-CN/docs/reference/overloads#类型转换重载)。
 
 ## 语句
 
-TODO
+推荐语法见[语句](/zh-CN/docs/reference/mini-specification#语句)。共同遵循的 Go 规则见 [Go 规范的语句章节](https://go.dev/ref/spec#Statements)。
 
 ## 内置函数
 
@@ -400,10 +399,10 @@ TODO
 
 ### clear
 
-TODO
+映射与切片的清空规则见精简规范中的 [clear](/zh-CN/docs/reference/mini-specification#clear)。
 
 ### close
 
-TODO
+参见[通道操作](/zh-CN/docs/reference/builtins#通道操作)和 [Go 的 close 规则](https://go.dev/ref/spec#Close)。
 
 ### 复数操作
