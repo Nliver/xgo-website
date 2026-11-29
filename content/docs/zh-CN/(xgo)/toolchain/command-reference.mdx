@@ -17,6 +17,8 @@ description: 查找运行、构建、测试、格式化和检查 XGo 项目的�
 
 [多文件项目教程](/zh-CN/docs/tutorials/organize-projects)提供完整的运行和构建示例。[测试类文件示例](/zh-CN/docs/examples/mixed-go-generics#运行测试类文件)演示如何运行命名子测试，[测试覆盖率](/zh-CN/docs/toolchain/code-coverage)讲解如何生成覆盖率报告。
 
+普通源文件中的测试示例见[测试 Go 与 XGo 混合包](/zh-CN/docs/toolchain/test-package)。
+
 构建选项放在包或源文件参数之前。使用默认的 Go 后端时，`xgo build -tags debug .` 启用 `debug` 构建标签，`xgo test -run TestGreeting .` 用正则表达式筛选测试。按导入路径运行包时，`xgo run` 默认在包目录中执行，可用 `-nc` 保持当前工作目录。帮助中列出的旧选项 `-prof` 仍未实现。
 
 ## 格式化源码和生成 Go 代码

@@ -1,4 +1,4 @@
 {
   "title": "教程",
-  "pages": ["from-go", "native-library", "bindings", "python", "webassembly"]
+  "pages": ["from-go", "native-library", "bindings", "python", "analyze-measurements", "webassembly"]
 }

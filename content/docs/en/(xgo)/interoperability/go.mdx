@@ -68,3 +68,88 @@ Hello, world
 ```
 
 Use [the language reference](/docs/reference/language) to find the upstream specifications and focused syntax guides.
+
+## How to use an existing Go package in XGo
+
+Build a library in which an XGo function calls a Go helper. Start in an empty directory with the standard Go backend and the toolchain from the [installation guide](/docs/getting-started/installation).
+
+```sh
+mkdir greeting
+cd greeting
+xgo mod init example.com/greeting
+```
+
+Save `names.go`. The helper reuses the standard library's `strings.TrimSpace`.
+
+```go title="names.go" verify="xgo mod tidy && xgo test ."
+package greeting
+
+import "strings"
+
+func cleanName(name string) string {
+    return strings.TrimSpace(name)
+}
+```
+
+Save `greet.xgo` in the same directory. The two files declare the same package, so `Greet` can call the unexported Go helper directly. The uppercase name `Greet` makes it available to another package.
+
+```xgo title="greet.xgo" verify="xgo mod tidy && xgo test ."
+package greeting
+
+func Greet(name string) string {
+    name = cleanName(name)
+    return "Hello, ${name}"
+}
+```
+
+Resolve the dependencies introduced by the XGo code and check that the package compiles.
+
+```sh
+xgo mod tidy
+xgo test .
+```
+
+Go reports `[no test files]` until you add the test. Continue with [Test a mixed Go and XGo package](/docs/toolchain/test-package) to check that the greeting trims the spaces around the name. Return to the `greeting` directory after restoring the passing test.
+
+## Use the generated package from Go
+
+Regenerate the Go files and run the library tests with Go. Then create a separate Go module next to `greeting` and point its import at the local library.
+
+```sh
+xgo go .
+go mod tidy
+go test ./...
+cd ..
+mkdir app
+cd app
+go mod init example.com/app
+go mod edit -require=example.com/greeting@v0.0.0 -replace=example.com/greeting=../greeting
+```
+
+Save `main.go` in `app` and build and run it with Go.
+
+```go title="main.go" verify="go mod tidy && go build . && go run ."
+package main
+
+import (
+    "fmt"
+
+    "example.com/greeting"
+)
+
+func main() {
+    fmt.Println(greeting.Greet("  Ada  "))
+}
+```
+
+```sh
+go mod tidy
+go build .
+go run .
+```
+
+```text
+Hello, Ada
+```
+
+The application builds from `names.go` and `xgo_autogen.go` in the library. The generated interpolation in this example imports `github.com/qiniu/x/stringutil`, so the library's module files still matter. After editing `greet.xgo` or `greet_test.xgo`, run `xgo go .` again in `greeting` before testing with Go. See [Go documentation for XGo projects](/docs/interoperability/go-resources) for module management and library APIs.
