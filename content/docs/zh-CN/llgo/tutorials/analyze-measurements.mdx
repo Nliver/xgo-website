@@ -5,9 +5,9 @@ description: 将 XGo 程序生成 Go 源码，再用 LLGo 调用 Python 的 stat
 
 从五个测量值出发，在 XGo 程序中用 Python 标准库的 `statistics.mean` 函数计算算术平均值。先用 XGo 生成 Go 包，再用 LLGo 编译程序，并通过嵌入的 CPython 解释器运行它。
 
-请在 Unix shell 中完成练习。需要[安装 XGo](/zh-CN/docs/getting-started/installation) 和 [LLGo v1.0.10](/zh-CN/docs/llgo/getting-started/installation)，并准备 CPython 3.12 或更新版本、对应的开发库和 `pkg-config`。
-
 ## 准备模块
+
+请在 Unix shell 中完成练习。需要[安装 XGo](/zh-CN/docs/getting-started/installation) 和 [LLGo v1.0.10](/zh-CN/docs/llgo/getting-started/installation)，并准备 CPython 3.12 或更新版本、对应的开发库和 `pkg-config`。
 
 检查 Python 解释器和开发库的主版本和次版本是否一致。如果 `pkg-config` 找不到 `python3-embed`，按[从 Go 调用 Python](/zh-CN/docs/llgo/tutorials/python#调用-python-标准库)中的步骤配置环境。
 

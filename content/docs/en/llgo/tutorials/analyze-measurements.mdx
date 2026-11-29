@@ -5,9 +5,9 @@ description: Generate Go source from an XGo program and use LLGo to calculate a 
 
 Start with five measurements and use Python's standard-library `statistics.mean` function to calculate their arithmetic mean from an XGo program. You will use XGo to generate a Go package and LLGo to build and run it with an embedded CPython interpreter.
 
-Use a Unix shell with [XGo installed](/docs/getting-started/installation), [LLGo v1.0.10 installed](/docs/llgo/getting-started/installation), and CPython 3.12 or newer with its development libraries and `pkg-config`.
-
 ## Prepare the module
+
+Use a Unix shell with [XGo installed](/docs/getting-started/installation), [LLGo v1.0.10 installed](/docs/llgo/getting-started/installation), and CPython 3.12 or newer with its development libraries and `pkg-config`.
 
 Check that the Python interpreter and the development library report the same major and minor version. If `pkg-config` cannot find `python3-embed`, follow the setup steps in [Call Python from Go](/docs/llgo/tutorials/python#call-pythons-standard-library).
 
