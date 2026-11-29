@@ -212,6 +212,16 @@ describe('site navigation and metadata', () => {
     expect(html).toMatch(new RegExp(`<h1[^>]*>${whyTitle}</h1>`));
   });
 
+  it.each(['en', 'zh-CN'] as const)('renders the Overview section links in the desktop contents in %s', async (locale) => {
+    const overview = source.getPage([], locale)!;
+    const html = await renderPage(await DocsPage(pageProps(locale)), overview.url, DocsLayout);
+    const toc = html.split('id="nd-toc"')[1]?.split('</aside>')[0];
+    expect(toc).toBeDefined();
+    for (const { url } of overview.data.toc) {
+      expect(toc).toContain('href="' + url + '"');
+    }
+  });
+
   it.each([
     ['en', 'xgo-documentation-directory'],
     ['zh-CN', 'xgo-文档目录'],
