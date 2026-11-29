@@ -10,7 +10,7 @@ import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    schema: pageSchema,
+    schema: pageSchema.extend({ sidebarTitle: pageSchema.shape.title.optional() }),
     lastModified: true,
     postprocess: {
       includeProcessedMarkdown: {
@@ -39,6 +39,15 @@ export const source = loader({
     : getDocsUrl(slugs, locale),
   i18n,
   source: docs.toFumadocsSource(),
+  pageTree: {
+    transformers: [{
+      file(node, path) {
+        const file = path ? this.storage.read(path) : undefined;
+        const sidebarTitle = file?.format === 'page' ? file.data.sidebarTitle : undefined;
+        return sidebarTitle ? { ...node, name: sidebarTitle } : node;
+      },
+    }],
+  },
   icon(name) {
     if (name === 'XGoMark') return createElement(XGoMark);
     if (name === 'XBuilderMark') return createElement(XBuilderMark);

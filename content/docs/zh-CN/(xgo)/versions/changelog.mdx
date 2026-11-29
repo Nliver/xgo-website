@@ -1,0 +1,16 @@
+---
+title: XGo 发行说明
+description: 查看 XGo v1.8.0 中影响源码、类框架和升级流程的变更。
+---
+
+本页列出与当前文档版本相关的变更。完整变更清单和贡献者名单以对应标签的发行说明为准。[全部 XGo 发行版](https://github.com/goplus/xgo/releases)。
+
+## XGo v1.8.0
+
+- **类框架语法。** 框架可以用 autolambda 指令，让命令把代码块用作最后一个参数。格式化工具会从框架的 gox.mod 读取该设置。[类框架配置](/zh-CN/docs/toolchain/gox-mod)。
+- **格式化。** XGo 格式化工具默认跳过 Go 文件。混合包中的 Go 源文件可用 gofmt 格式化。[XGo 代码风格](/zh-CN/docs/toolchain/code-style)。
+- **工具链要求。** 根模块要求 Go 1.26.0，从源码构建 CLI 要求 Go 1.27.0。根模块还撤回了 XGo v1.7.6。[Go 版本兼容性](/zh-CN/docs/versions/compatibility)。
+
+[v1.8.0 官方发行说明](https://github.com/goplus/xgo/releases/tag/v1.8.0) · [对照 v1.7.5 与 v1.8.0](https://github.com/goplus/xgo/compare/v1.7.5...v1.8.0)
+
+升级现有项目时，请先用目标工具链构建项目并运行测试，再修改 CI。[升级现有项目](/zh-CN/docs/versions#在已有项目中试用新版本)。

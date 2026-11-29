@@ -5,7 +5,7 @@ description: "来自上游仓库的 XGo 精简规范参考。"
 
 XGo 推荐采用一套符合最佳实践的语法，称为 XGo 精简规范。这套语法简洁且图灵完备，可以简明地实现任意业务需求。
 
-`TODO` 表示上游规范尚未完成的内容。
+上游留白的章节在本站链接已有专题，或注明仍待确认的问题。
 
 ## 运行精简规范的语法检查器
 
@@ -131,7 +131,7 @@ ThisVariableIsExported
 
 ### 关键字
 
-以下关键字保留，不能用作标识符（`TODO`：某些关键字可以用作标识符）。
+下表列出上游规范中的关键字。哪些关键字在特定位置仍可作为标识符，上游规范尚未说明。
 
 ```xgo
 break        default      func         interface    select
@@ -390,7 +390,7 @@ interpreted_string_lit = `"` { unicode_value | byte_value } `"` .
 
 ### 特殊字面量
 
-TODO
+`nil` 是指针、函数、接口、切片、映射与通道类型预声明的零值。`iota` 是在常量声明中为各项编号的预声明常量。详见 [Go 的 iota 规则](https://go.dev/ref/spec#Iota)与 [XGo 的零值](#零值)。
 
 ```xgo
 nil
@@ -449,8 +449,11 @@ TypeName  = identifier | QualifiedIdent .
 TypeArgs  = "[" TypeList [ "," ] "]" .
 TypeList  = Type { "," Type } .
 TypeLit   = ArrayType | TupleType | PointerType | FunctionType | InterfaceType |
-            SliceType | MapType . // TODO: check this
+            SliceType | MapType .
 ```
+
+这段文法是上游列出的形式。通道和结构体见完整规范的[通道类型](/zh-CN/docs/reference/full-specification#通道类型)与[结构体类型](/zh-CN/docs/reference/full-specification#结构体类型)。
+
 语言[预声明](#预声明标识符)了一些类型名，其他类型名通过[类型声明](#类型声明)引入。数组、元组、指针、函数、接口、切片和映射等_复合类型_可用类型字面量构造。
 
 预声明类型和定义类型统称为_命名类型_。如果别名声明中给出的类型是命名类型，则该别名也指代命名类型。
@@ -497,12 +500,8 @@ uintptr  // an unsigned integer large enough to store the uninterpreted bits of 
 ```
 为避免可移植性问题，所有数值类型均为互不相同的定义类型，`byte` 和 `rune` 除外。`byte` 是 `uint8` 的[别名](#别名声明)，`rune` 是 `int32` 的别名。在表达式或赋值中混用不同的数值类型时，必须显式转换。例如，`int32` 和 `int` 在某种架构上即使大小相同，也属于不同的类型。
 
-TODO:
+`bigint` 和 `bigrat` 的字面量及除法实例见[精确运算](/zh-CN/docs/tutorials/exact-arithmetic)。上游精简规范尚未补齐这两种类型的完整数值规则。
 
-```xgo
-bigint  // TODO
-bigrat  // TODO
-```
 ### 字符串类型
 
 _字符串类型_表示字符串值的集合。一个字符串值由零个或多个字节组成。字符串的长度是字节数，始终为非负数。字符串不可变，创建后无法修改其中的内容。预声明字符串类型为 `string`，它是定义类型。
@@ -872,7 +871,7 @@ func Read(f *File, b []byte) (n int, err error)
 
 ### 类
 
-TODO（类文件）
+类文件语法、生成的类型和方法接收者见[类文件规范](/zh-CN/docs/toolchain/classfile-specification)。
 
 
 ## 类型和值的属性
@@ -1261,7 +1260,7 @@ process                                     // all parameters optional
 
 ### 内置函数
 
-TODO
+共用规则见[内置函数](#内置函数-1)，XGo 函数和方法目录见[内置功能参考](/zh-CN/docs/reference/builtins)。
 
 ### 运算符
 
@@ -1323,7 +1322,7 @@ _算术运算符_作用于数值，结果与第一个操作数类型相同。四
 <<   left shift             integer << integer >= 0
 >>   right shift            integer >> integer >= 0
 ```
-TODO
+共用规则见 [Go 的算术运算符](https://go.dev/ref/spec#Arithmetic_operators)。XGo 的扩展见[精确运算](/zh-CN/docs/tutorials/exact-arithmetic)和[运算符重载](/zh-CN/docs/reference/overloads#二元运算符重载)。
 
 #### 比较运算符
 
@@ -1430,11 +1429,11 @@ string(65.0)             // illegal: 65.0 is not an integer constant
 
 ##### 字符串类型与其他类型之间的转换
 
-TODO
+涉及整数、字节切片和 rune 切片的转换见 [Go 的字符串转换规则](https://go.dev/ref/spec#Conversions_to_and_from_a_string_type)。
 
 ##### 从切片转换为数组或数组指针
 
-TODO
+长度要求以及转换结果是否共享底层数组见 [Go 的切片转换规则](https://go.dev/ref/spec#Conversions_from_slice_to_array_or_array_pointer)。
 
 ### 常量表达式
 
@@ -1531,7 +1530,7 @@ x, y, x := 1, 2, 3                        // illegal: x repeated on left side of
 
 ### 切片字面量
 
-TODO
+用方括号括起元素列表。字面量形式及元素类型推断见[切片](/zh-CN/docs/reference/slices)。
 
 ```xgo
 [expression1, ...]
@@ -1560,7 +1559,7 @@ echo a
 ```
 ### 映射字面量
 
-TODO
+用花括号括起键值项。字面量形式及键和值的类型推断见[映射](/zh-CN/docs/reference/maps)。
 
 ```xgo
 {key1: value1, ...}
@@ -1833,7 +1832,7 @@ for _, p := range prints {
 ```
 #### 带 `range` 子句的 `for` 语句
 
-TODO
+共用规则见 [Go 的 `range` 子句](https://go.dev/ref/spec#For_range)，XGo 的 `for … in` 迭代见[循环参考](/zh-CN/docs/reference/for-loops)。
 
 ### `switch` 语句
 
@@ -2133,7 +2132,7 @@ func f() (result int) {
 ```
 ### 终止语句
 
-TODO
+哪些语句执行后无法继续，以及有返回值的函数何时须以此类语句结尾，见 [Go 的终止语句规则](https://go.dev/ref/spec#Terminating_statements)。
 
 
 ## 内置函数
@@ -2383,14 +2382,12 @@ func protect(g func()) {
 	g()
 }
 ```
-### TODO
+<a id="todo" />
 
-```xgo
-print
-printf
-println
-...
-```
+### 打印与格式化
+
+`print`、`printf` 和 `println` 的用法见[标准输出](/zh-CN/docs/reference/builtins#标准输出)。
+
 ## 代码块
 
 *块*是成对花括号围住的一组声明和语句，可以为空。
@@ -2462,7 +2459,7 @@ Zero value:
 
 Functions:
 	append cap clear close complex copy delete echo imag len
-	make max min new panic print printf println real recover // TODO(xsw): more
+	make max min new panic print printf println real recover
 ```
 ### 导出标识符
 
@@ -2731,11 +2728,8 @@ import _ "lib/math"
 ```
 ### 包示例
 
-下面给出一个实现 XXX 的完整 XGo 包。
+完整模块见[运行并构建多文件项目](/zh-CN/docs/tutorials/organize-projects)，含 Go 和 XGo 源码的混合包见 [Go 互操作](/zh-CN/docs/interoperability/go)。
 
-```xgo
-TODO
-```
 ## 程序初始化与执行
 
 ### 零值
@@ -2748,7 +2742,7 @@ TODO
 var i int
 var i int = 0
 ```
-TODO
+共用类型的完整规则见 [Go 的零值规则](https://go.dev/ref/spec#The_zero_value)。
 
 ### 包初始化
 
@@ -2793,7 +2787,7 @@ func f() int {
 
 每个包独立分析依赖。只考虑对当前包声明的变量、函数及非接口方法的引用。如果变量之间还存在分析不可见的数据依赖，这些变量之间的初始化先后顺序没有规定。
 
-例如，考虑以下声明（`TODO`：改用类文件演示，替换这里的方法示例）。
+在下面的示例中，通过接口发起的调用隐藏了一项依赖。
 
 ```xgo
 var x = I(T{}).ab()   // x has an undetected, hidden dependency on a and b
@@ -2940,7 +2934,7 @@ complex128                           16
 
 ### 语言版本
 
-TODO
+上游精简规范尚未定义各项规则与 XGo 发行版的对应关系。本站采用的源码修订和 Go 要求见[版本与迁移](/zh-CN/docs/versions)。
 
 ### 类型统一规则
 

@@ -1,34 +1,63 @@
 ---
-title: XGo 文档
-description: 安装 XGo，编写第一个程序，并学习它的语言特性。
+title: XGo 概览
+sidebarTitle: 概览
+description: XGo 是一门以 Go 为基础的编程语言。你可以从一行程序开始，逐步把它扩展为一个包，让 Go 和 XGo 文件中的函数相互调用。
+full: true
 ---
 
 import { Cpu, Terminal, Gamepad2 } from 'lucide-react';
 import { XBuilderLogo } from '@/components/xgo-logo';
 
-XGo 是一门读起来像日常英语的编程语言。它希望打通 C/C++、Go、Python 和 JavaScript/TypeScript 的软件生态，让开发者能在同一个工程中复用这些语言已有的代码和库。
+XGo 是一门读起来像日常英语的编程语言。它也有强大的工程能力，让你能在统一的软件工程生态中复用 C/C++、Go、Python 和 JavaScript/TypeScript 的已有成果。
 
-```text
-XGo := C * Go * Python * JavaScript + Scratch
-```
+<Callout type="idea">
+  **XGo := C * Go * Python * JavaScript + Scratch**
+</Callout>
 
-我们的愿景是**让每个人都能成为世界的构建者**。
+我们的愿景是**让每个人都能成为世界的建设者**。
+
+## XGo 的关键特性
+
+- **像指令一样写调用。** 在 `println "Hello world"` 这样的语句中，先写动作，再给出参数。[命令与函数调用](/zh-CN/docs/reference/function-calls)
+- **用精简的语法起步。** XGo 推荐用一套精简且图灵完备的语法编写日常程序。[精简规范](/zh-CN/docs/reference/mini-specification)
+- **兼容 Go。** 可以直接导入 Go 包，同一个包中的 Go 和 XGo 文件也可以互相调用函数。[Go 与 XGo 混合编程](/zh-CN/docs/interoperability/go)
+- **通过 LLGo 连接其他生态。** 可以调用 C、C++ 和 Python 库，也可以构建由 JavaScript 宿主加载的 WebAssembly 模块。[库绑定](/zh-CN/docs/llgo/interoperability) · [JavaScript 宿主](/zh-CN/docs/llgo/reference/webassembly)
+- **跨领域使用同一门语言。** 通过特定领域友好（SDF）设计，游戏可以用精灵和事件表达自己的逻辑，同时沿用 XGo 语法。[类文件](/zh-CN/docs/toolchain/classfiles) · [领域文本字面量](/zh-CN/docs/reference/domain-text-literals)
+
+<div id="学习路径" className="scroll-m-28" />
+
+## 从哪里开始
+
+**第一次学编程？** 算一算育苗盘需要的种子数，预测并验证第一个程序的结果。[零基础学习 XGo](/zh-CN/docs/xgo-from-scratch)
+
+**已经会写 Go？** 对照同一程序的两种写法，看看哪些 Go 知识可以直接沿用。[写给 Go 开发者的 XGo 入门](/zh-CN/docs/xgo-for-go-developers)
+
+第一次写 XGo 程序，无需先学 Go。你可以[在浏览器里运行一句问候语](/zh-CN/docs/getting-started/hello-world#在浏览器中运行)，也可以[在自己的电脑上运行](/zh-CN/docs/getting-started/hello-world#在本地运行)。
+
+[公式里的语言与 XGo 有什么关系？](/zh-CN/docs/concepts/why-xgo#xgo-希望连接哪些生态)
 
 <Cards>
-  <Card title="从这里开始" href="/zh-CN/docs/getting-started/installation" description="安装 XGo 并运行第一个程序。" />
-  <Card title="跟着教程学习" href="/zh-CN/docs/tutorials/first-program" description="编写打印问候语的程序，然后定义并调用函数。" />
-  <Card title="查阅语言参考" href="/zh-CN/docs/reference/language" description="查找语法说明和上游规范。" />
+  <Card title="语言导览" href="/zh-CN/docs/tutorials/language-tour" description="从一行程序开始，调用 Go 包，再看精灵如何响应事件。" />
+  <Card title="按例学习 XGo" href="/zh-CN/docs/tutorials/by-example" description="选择一个语言特性，运行短程序，对照它的输出。" />
+  <Card title="从 Go 到 XGo" href="/zh-CN/docs/interoperability/go" description="复用已有的 Go 函数，测试混合包，再从 Go 程序调用它。" />
+  <Card title="语言参考" href="/zh-CN/docs/reference/language" description="查找语法、类型和内建函数，核对示例背后的规则。" />
 </Cards>
 
-## 从第一个程序到大型项目
+<div id="从第一个程序到大型项目" className="scroll-m-28" />
 
-初学者只需一行 `echo "Hello world"` 就能写出一个完整的程序。在 [SPX 游戏](/zh-CN/docs/spx)中也可以这样调用函数。用过 Scratch 的孩子可以从熟悉的角色和事件入手，让角色移动或响应消息。在 STEM 教育中，学生可以从这些熟悉的概念起步，学到的语言将来也能用于实际工作。
+## XGo 适合谁 [#实作指南]
 
-对于软件工程师，XGo 沿用了 Go 支撑大型项目的工程基础。开发者可以直接导入已有的 Go 包，也可以[在同一个包中混合编写 Go 和 XGo 代码](/zh-CN/docs/interoperability/go)。数据科学家和工程师可以用同一种语言协作，通过 [LLGo](/zh-CN/docs/llgo/interoperability) 调用 C/C++ 和 Python 库。
+你的第一个程序可以只有一行 `println "Hello world"`。同样是打招呼，在游戏里可以用精灵的词汇来写。SPX 精灵启动时，在 `onStart` 事件处理函数中用 `say "Hello XGo"` 就能向玩家问好。XGo 把这种设计称为“特定领域友好”（Specific Domain Friendliness）。
 
-XGo 把面向特定领域提供便利的设计称为“领域友好”（Specific Domain Friendliness）。例如，游戏框架可以为每个角色提供一个[类文件](/zh-CN/docs/toolchain/classfiles)，让游戏作者直接用 XGo 描述角色的行为。更多设计背景见 [XGo 与 Go](/zh-CN/docs/concepts/xgo-and-go)。
+[实作指南](/zh-CN/docs/tutorials/how-to)按 XGo 重点面向的三个方向组织。
+
+- **工程开发**。沿用团队维护的 Go 代码，并测试基于它构建的新功能。可以从[复用 Go 包](/zh-CN/docs/interoperability/go#如何在-xgo-项目中复用已有的-go-包)、[测试 JSON 接口](/zh-CN/docs/yap)或[处理外部命令执行失败](/zh-CN/docs/ecosystem/gsh)开始。
+- **STEM 教育**。让学生每改一次代码就能看见效果。[制作碰撞得分游戏](/zh-CN/docs/spx/tutorials/score-game)，用键盘移动精灵，观察两个精灵相碰时的分数变化。
+- **数据科学**。保留熟悉的 Python 库，也方便与 Go 团队分享计算过程。[用 LLGo 和 Python 分析测量数据](/zh-CN/docs/llgo/tutorials/analyze-measurements)，修改一个读数，再核对平均值。
 
 ## 生态项目
+
+每张卡片都通向对应项目的文档。开发 Web 应用、编写命令行工具或查找其他类框架时，可以从[生态目录](/zh-CN/docs/ecosystem)开始。
 
 <Cards>
   <Card icon={<Cpu />} title="LLGo" href="/zh-CN/docs/llgo" description="用 LLVM 编译并运行 Go 程序。" />
@@ -37,24 +66,23 @@ XGo 把面向特定领域提供便利的设计称为“领域友好”（Specifi
   <Card icon={<Gamepad2 />} title="SPX" href="/zh-CN/docs/spx" description="创建精灵，编写事件并在本地运行游戏。" />
 </Cards>
 
-## 学习路径
+<div id="继续学习" className="scroll-m-28" />
 
-1. [安装 XGo](/zh-CN/docs/getting-started/installation)。
-2. 运行[第一个程序](/zh-CN/docs/getting-started/hello-world)。
-3. [声明变量并格式化问候语](/zh-CN/docs/tutorials/first-program)。
-4. [定义函数](/zh-CN/docs/tutorials/functions)。
-5. [选择分支并遍历切片](/zh-CN/docs/tutorials/control-flow)。
-6. [处理类型转换错误](/zh-CN/docs/tutorials/error-handling)。
-7. 使用[字符串、集合和结构体](/zh-CN/docs/reference/types)。
-8. [使用 Go 包并混合编写 Go/XGo 代码](/zh-CN/docs/interoperability/go)。
+## XGo 文档目录
 
-你也可以用 [Playground](/zh-CN/docs/toolchain/playground) 或 [REPL](/zh-CN/docs/toolchain/repl) 在浏览器里试用 XGo。
-
-## 继续学习
-
-[命令行参考](/zh-CN/docs/toolchain/command-reference)汇总了构建、测试、格式化和项目配置命令。
-
-练习[查询集合](/zh-CN/docs/tutorials/process-collections)、[精确计算](/zh-CN/docs/tutorials/exact-arithmetic)、[自定义迭代器](/zh-CN/docs/tutorials/structs-and-methods)和[编写多文件项目](/zh-CN/docs/tutorials/organize-projects)。[示例目录](/zh-CN/docs/examples/overview)和[生态项目指南](/zh-CN/docs/ecosystem)提供完整代码和各项目的运行条件。
+| 栏目 | 从哪里读起 |
+| --- | --- |
+| [开始使用](/zh-CN/docs/getting-started/installation) | [安装 XGo](/zh-CN/docs/getting-started/installation) · [第一个程序](/zh-CN/docs/getting-started/hello-world) · [在线运行环境](/zh-CN/docs/toolchain/playground) |
+| [从 Go 到 XGo](/zh-CN/docs/interoperability/go) | [两种语言的写法](/zh-CN/docs/concepts/xgo-and-go) · [Go 资料索引](/zh-CN/docs/interoperability/go-resources) |
+| [教程](/zh-CN/docs/tutorials/language-tour) | [从第一课循序学习](/zh-CN/docs/tutorials/first-program) · [实作指南](/zh-CN/docs/tutorials/how-to) · [按例学习](/zh-CN/docs/tutorials/by-example) |
+| [语言参考](/zh-CN/docs/reference/language) | [精简规范](/zh-CN/docs/reference/mini-specification) · [完整规范](/zh-CN/docs/reference/full-specification) |
+| [类文件与框架](/zh-CN/docs/toolchain/classfiles) | [用 gox.mod 匹配文件名](/zh-CN/docs/toolchain/gox-mod) · [编写类框架](/zh-CN/docs/toolchain/build-a-class-framework) |
+| [工具与工程实践](/zh-CN/docs/toolchain/command-reference) | [测试一个包](/zh-CN/docs/toolchain/test-package) · [调试与性能分析](/zh-CN/docs/toolchain/debug-and-profile) |
+| [生态系统](/zh-CN/docs/ecosystem) | [了解框架与工具](/zh-CN/docs/ecosystem) · [浏览演示程序](/zh-CN/docs/examples/overview) |
+| [版本与迁移](/zh-CN/docs/versions) | 核对工具链修订，迁移旧项目。 |
+| [答疑与资源](/zh-CN/docs/resources) | 按报错找到排查步骤，或查一条常用语法。 |
+| [AI 与编程助手](/zh-CN/docs/ai) | 查找页面，获取 Markdown 正文，或下载文档全文。 |
+| [贡献与反馈](/zh-CN/docs/contributing) | 报告问题或为具体页面提出修改。 |
 
 ## 关于本中文版
 

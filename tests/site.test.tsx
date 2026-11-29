@@ -153,7 +153,109 @@ describe('site navigation and metadata', () => {
     }
     const main = flattenTree(tabs[0].$folder!.children);
     expect(main.some((page) => page.url === `${docs}/getting-started/installation`)).toBe(true);
-    expect(main.some((page) => page.url.startsWith(`${docs}/spx`))).toBe(false);
+    const shortcuts = main.filter((page) => page.url.includes('#'));
+    expect(shortcuts.map((page) => page.url.split('#')[0])).toEqual([
+      docs + '/interoperability/go',
+      docs + '/yap',
+      docs + '/ecosystem/gsh',
+      docs + '/spx/tutorials/score-game',
+      docs + '/llgo/tutorials/analyze-measurements',
+    ]);
+    for (const { url } of shortcuts) {
+      const [target, hash] = url.split('#');
+      const page = source.getPages(locale).find((page) => page.url === target);
+      expect(page?.data.toc.some(({ url }) => decodeURIComponent(url) === '#' + hash), url).toBe(true);
+      expect(main.some((item) => !item.$ref && item.url === target), url).toBe(false);
+    }
+  });
+
+  it.each(['en', 'zh-CN'] as const)('renders project sidebars and pagination for How-to destinations in %s', async (locale) => {
+    const docs = locale === 'en' ? '/docs' : '/zh-CN/docs';
+    const cases = [
+      ['SPX', 'spx/tutorials/score-game', locale === 'en' ? 'spx/animation-audio' : 'spx/coordinate-systems', 'spx/examples/aircraft-war'],
+      ['LLGo', 'llgo/tutorials/analyze-measurements', 'llgo/tutorials/python', 'llgo/tutorials/webassembly'],
+      ['YAP', 'yap', undefined, undefined],
+    ] as const;
+    for (const [project, slug, previous, next] of cases) {
+      const path = docs + '/' + slug;
+      const html = await renderPage(await DocsPage(pageProps(locale, slug.split('/'))), path, DocsLayout);
+      const sidebar = html.split('id="nd-sidebar"')[1]?.split('</aside>')[0] ?? '';
+      const dialogs = [...sidebar.matchAll(/<button[^>]*aria-haspopup="dialog"[^>]*>([\s\S]*?)<\/button>/g)];
+      expect(dialogs.some(([, contents]) => contents.includes('>' + project + '<'))).toBe(true);
+      expect(sidebar).not.toContain('href="' + docs + '/tutorials/functions"');
+
+      const footer = html.split('</footer>')[1]?.split('</article>')[0] ?? '';
+      const links = [...footer.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+      expect(links).toEqual([previous, next].filter(Boolean).map((item) => docs + '/' + item));
+    }
+  });
+
+  it.each([
+    ['en', '/docs', 'Overview', 'Why XGo?', 'XGo Overview', 'Why XGo Exists'],
+    ['zh-CN', '/zh-CN/docs', '概览', '为什么设计 XGo', 'XGo 概览', 'XGo 的设计初衷'],
+  ] as const)('uses distinct navigation labels and article titles for the XGo entry in %s', async (
+    locale, docs, overviewLabel, whyLabel, overviewTitle, whyTitle,
+  ) => {
+    const tab = getLayoutTabs(getDocsPageTree(locale))[0];
+    const pages = flattenTree(tab.$folder!.children);
+    const whyPath = `${docs}/concepts/why-xgo`;
+    expect(pages.slice(0, 2).map(({ name, url }) => ({ name, url }))).toEqual([
+      { name: overviewLabel, url: docs },
+      { name: whyLabel, url: whyPath },
+    ]);
+    expect(pages.filter((page) => page.url === whyPath)).toHaveLength(1);
+
+    const [overview, why] = pages;
+    expect(source.getNodePage(overview, locale)?.data.title).toBe(overviewTitle);
+    expect(source.getNodePage(why, locale)?.data.title).toBe(whyTitle);
+    const html = await renderPage(await DocsPage(pageProps(locale, ['concepts', 'why-xgo'])), whyPath, DocsLayout);
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${whyTitle}</h1>`));
+  });
+
+  it.each([
+    ['en', 'xgo-documentation-directory'],
+    ['zh-CN', 'xgo-文档目录'],
+  ] as const)('keeps the overview directory in XGo sidebar order in %s', (locale, headingId) => {
+    const overview = source.getPage([], locale)!;
+    const Body = overview.data.body;
+    const html = renderSite(<Body components={getMDXComponents()} />, overview.url);
+    const directory = html.split('id="' + headingId + '"')[1]?.split('</table>')[0];
+    expect(directory).toBeDefined();
+    const destinations = [...(directory ?? '').matchAll(/<td\b[^>]*>\s*<a\b[^>]*href="([^"]+)"[^>]*>[\s\S]*?<\/td>[\s\S]*?<\/tr>/g)]
+      .map(([, url]) => url);
+
+    const xgo = getLayoutTabs(getDocsPageTree(locale)).find(tab => tab.url === overview.url)!;
+    // The overview and its three introductory pages precede the directory sections.
+    const introduction = new Set(['', '/concepts/why-xgo', '/xgo-from-scratch', '/xgo-for-go-developers']
+      .map(slug => overview.url + slug));
+    const sections = xgo.$folder!.children
+      .map(node => flattenTree([node])[0]?.url)
+      .filter(url => url && !introduction.has(url));
+    expect(destinations).toEqual(sections);
+  });
+
+  it.each([
+    ['en', [], [
+      ['learning-path', 'choose-your-starting-point'],
+      ['from-a-first-program-to-a-large-project', 'how-to-guides'],
+      ['go-further', 'xgo-documentation-directory'],
+    ]],
+    ['zh-CN', [], [
+      ['学习路径', '从哪里开始'],
+      ['从第一个程序到大型项目', '实作指南'],
+      ['继续学习', 'xgo-文档目录'],
+    ]],
+    ['en', ['ecosystem'], [['class-frameworks-and-tools', 'libraries-and-language-integrations']]],
+    ['zh-CN', ['ecosystem'], [['类框架和其他工具', '库与语言集成']]],
+  ] as const)('preserves legacy bookmarks in %s for %j', (locale, slugs, anchors) => {
+    const page = source.getPage([...slugs], locale)!;
+    const Body = page.data.body;
+    const html = renderSite(<Body components={getMDXComponents()} />, page.url);
+    for (const [legacy, current] of anchors) {
+      expect(html).toMatch(new RegExp(
+        '<div[^>]*id="' + legacy + '"[^>]*></div>\\s*<h2[^>]*id="' + current + '"',
+      ));
+    }
   });
 
   it('renders the actual home page with a visible program and working documentation links', async () => {
@@ -291,21 +393,47 @@ describe('actual documentation content and provenance', () => {
     expect(figures.find(block => block.includes('data-language="text"'))).not.toContain('<figcaption');
   });
 
+  it.each(['en', 'zh-CN'] as const)('offers an editable first example on each audience guide in %s', (locale) => {
+    for (const slug of ['xgo-from-scratch', 'xgo-for-go-developers']) {
+      const page = source.getPage([slug], locale)!;
+      const Body = page.data.body;
+      const html = renderSite(<Body components={getMDXComponents()} />, page.url);
+      expect(html.match(/<textarea\b/g)).toHaveLength(1);
+    }
+  });
+
   it.each(['en', 'zh-CN'] as const)('renders tutorial runners from the authored fences in %s', async (locale) => {
     const page = source.getPage(['tutorials', 'organize-projects'], locale)!;
     const Body = page.data.body;
     const html = renderSite(<Body components={getMDXComponents()} />, page.url);
-    expect(html.match(/<textarea\b/g)).toHaveLength(2);
+    expect(html.match(/<textarea\b/g)).toHaveLength(1);
     expect(html).toContain(locale === 'en' ? 'Try this example' : '在线运行示例');
     expect(html).toContain('-- main.xgo --');
     expect(html).toContain('-- greeting.xgo --');
     expect(html).toMatch(/<figcaption[^>]*>main\.xgo<\/figcaption>/);
     expect(html).toMatch(/<figcaption[^>]*>greeting\.xgo<\/figcaption>/);
-    expect(html).toContain('#!/usr/bin/env -S xgo run');
     const markdown = await page.data.getText('processed');
+    expect(markdown).toContain('#!/usr/bin/env -S xgo run');
     expect(markdown).toContain('```xgo');
     expect(markdown).not.toContain('RunnableXGo');
     expect(markdown).not.toContain('-- main.xgo --');
+  });
+
+  it.each(['en', 'zh-CN'] as const)('renders only Playground-compatible examples on %s tutorial pages', (locale) => {
+    const cases = [
+      { slugs: ['tutorials', 'by-example', 'methods-and-packages'], runners: 3, localExample: 'meter/meter.go' },
+      { slugs: ['tutorials', 'structs-and-methods'], runners: 3, localExample: 'iterator.xgo' },
+      { slugs: ['interoperability', 'go'], runners: 2, localExample: 'greet.xgo' },
+    ];
+    for (const { slugs, runners, localExample } of cases) {
+      const page = source.getPage(slugs, locale)!;
+      const Body = page.data.body;
+      const html = renderSite(<Body components={getMDXComponents()} />, page.url);
+      const editors = html.match(/<textarea\b[^>]*>[\s\S]*?<\/textarea>/g) ?? [];
+      expect(editors).toHaveLength(runners);
+      expect(html).toContain(localExample);
+      expect(editors.every(editor => !editor.includes(localExample))).toBe(true);
+    }
   });
 
   it.each(['en', 'zh-CN'] as const)('places the edit action below the article and its desktop contents in %s', async (locale) => {
@@ -435,6 +563,23 @@ describe('actual route responses', () => {
     expect(full.status).toBe(200);
     const fullText = await full.text();
     for (const page of source.getPages()) expect(fullText).toContain(`# ${page.data.title} (${page.url})`);
+  });
+
+  it('generates the section downloads advertised in the Markdown index', async () => {
+    const index = await (await getLlms()).text();
+    const downloads = [...index.matchAll(/\]\(([^)]+\/llms-full\.txt)\)/g)].map((match) => match[1]);
+    expect(downloads).toContain('/docs/llms-full.txt');
+    expect(downloads).toContain('/zh-CN/docs/llms-full.txt');
+    const params = await markdownParams();
+    for (const path of downloads) {
+      const sections = path.slice(1).split('/');
+      expect(params).toContainEqual({ path: sections });
+      const response = await getMarkdown(new Request('http://localhost' + path), {
+        params: Promise.resolve({ path: sections }),
+      });
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('Content-Type')).toContain('text/plain');
+    }
   });
 
   it('serves every generated Markdown route and returns 404 for missing content', async () => {
