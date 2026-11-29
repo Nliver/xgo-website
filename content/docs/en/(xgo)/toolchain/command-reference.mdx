@@ -17,6 +17,8 @@ Run `xgo help` to list commands available in your installation, or `xgo help mod
 
 See [Run and build a multi-file project](/docs/tutorials/organize-projects) for a complete program, [test classfiles](/docs/examples/mixed-go-generics#run-a-test-classfile) for named subtests, and [test coverage](/docs/toolchain/code-coverage) for coverage profiles.
 
+For a test in a regular source file, see [Test a mixed Go and XGo package](/docs/toolchain/test-package).
+
 Put build flags before the package or source file arguments. With the default Go backend, `xgo build -tags debug .` includes the `debug` build tag, and `xgo test -run TestGreeting .` selects tests by regular expression. With an import path, `xgo run` runs in the package directory by default. Use `-nc` to keep the current directory. The legacy `-prof` flag is present in the help output and remains unimplemented.
 
 ## Format source and generate Go

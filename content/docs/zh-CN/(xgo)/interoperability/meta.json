@@ -1,6 +1,8 @@
 {
-  "title": "互操作",
+  "title": "从 Go 到 XGo",
   "pages": [
-    "go"
+    "go",
+    "../concepts/xgo-and-go",
+    "go-resources"
   ]
 }
