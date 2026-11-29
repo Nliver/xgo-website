@@ -3,19 +3,15 @@ title: "XGo versus Go"
 description: "XGo xgo versus go reference from the upstream repository."
 ---
 
-What's the difference between XGo and Go?
+## Bring a Go package into XGo
 
-The goal of Go is to provide a way to easily build simple, reliable, and efficient software. It wants to be a better C.
+| What you already know | What changes in XGo | Try it |
+| --- | --- | --- |
+| Import paths and exported Go names | An XGo program can call the same Go function, including from top-level statements. | [Call a Go package](/docs/tutorials/language-tour) |
+| Calling a function with parentheses | In a statement such as `echo "Hello"`, the space separates the function name from its argument. | [Function calls](/docs/reference/function-calls) |
+| Organizing a package into files | Go and XGo files in one package can call each other's functions. Run the package with `xgo run .`. | [Build a mixed package](/docs/interoperability/go) |
 
-The goal of XGo is to achieve a natural fusion of engineering and low-code. It wants to be a better Python.
-
-The essence of low-code is non-professionals oriented. Today's mainstream programming language designers still take non-professionals as a niche group. But XGo take this group as vital, and they are a vital breakthrough in today's programming language revolution.
-
-The Python language appeared very early (1991), but its design idea is very far-sighted, and it is a rare non-professionals oriented programming language so far. There are quite a few languages that look relatively concise, such as Ruby and CoffeeScript, but they have many language magics so that people feel they are flexible and powerful, but not easy to master. They cannot be regarded as non-professionals oriented.
-
-Python is very popular today, but it's hard to call it an engineering language. Most people just take it as a tool for rapid prototyping.
-
-Is it possible to minimize the complexity of engineering and present it in a low-code form? XGo hopes to explore a new path at this point.
+The following sections describe the XGo project's design goals and its perspective on Go.
 
 ## Fundamental Differences in Design Philosophy
 

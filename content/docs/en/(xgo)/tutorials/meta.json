@@ -1,6 +1,8 @@
 {
   "title": "Tutorials",
   "pages": [
+    "language-tour",
+    "---Learn XGo step by step---",
     "first-program",
     "functions",
     "control-flow",
@@ -9,7 +11,8 @@
     "exact-arithmetic",
     "structs-and-methods",
     "organize-projects",
-    "concurrency"
+    "concurrency",
+    "how-to",
+    "by-example"
   ]
 }
-

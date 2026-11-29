@@ -1,23 +1,26 @@
 {
   "title": "Language reference",
   "pages": [
+    "---Language guide---",
     "language",
     "types",
-    "mini-specification",
-    "full-specification",
-    "builtins",
     "strings",
     "slices",
     "maps",
+    "structs-and-tuples",
     "functions-and-closures",
     "function-calls",
     "for-loops",
-    "overloads",
     "enums",
-    "domain-text-literals",
-    "structs-and-tuples",
+    "overloads",
     "template-receiver-method",
+    "---Domain notation and queries---",
+    "domain-text-literals",
     "dql",
-    "tpl"
+    "tpl",
+    "---Built-ins and specifications---",
+    "builtins",
+    "mini-specification",
+    "full-specification"
   ]
 }

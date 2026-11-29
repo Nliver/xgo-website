@@ -1,0 +1,48 @@
+---
+title: XGo 语言导览
+description: 输出问候语，调用 Go 函数，再看看精灵如何响应事件。
+---
+
+先输出一句问候，再用 Go 标准库改变显示的内容。[安装 XGo](/zh-CN/docs/getting-started/installation) 后，创建一个目录来存放导览中的两个文件。
+
+```sh
+mkdir tour
+cd tour
+xgo mod init example.org/tour
+```
+
+把下面这行保存为 `hello.xgo`，运行 `xgo run hello.xgo`。
+
+```xgo title="hello.xgo"
+echo "Hello, Calf"
+```
+
+```text
+Hello, Calf
+```
+
+## 调用 Go 包
+
+把第二段程序保存为 `tour.xgo`，运行 `xgo run tour.xgo`。外层的 `echo` 使用 XGo 命令式调用，传入的参数是 Go 函数 `strings.ToUpper` 的返回值。
+
+```xgo title="tour.xgo"
+import "strings"
+
+echo strings.ToUpper("calf")
+```
+
+```text
+CALF
+```
+
+## 让精灵说出问候语
+
+在 SPX 的 Hello 游戏里，`Calf.spx` 中的 `onStart` 事件处理函数会在精灵启动时调用 `say "Hello XGo"`，问候语随即出现在精灵旁边。打开 Hello 工程，改一句台词，再运行一次，具体步骤见 [SPX 的第一个游戏](/zh-CN/docs/spx)。
+
+## 下一步学什么
+
+- 按顺序学习九课，从编写问候语，到组织多文件项目，再到在 goroutine 之间传值。[开始第一课](/zh-CN/docs/tutorials/first-program)。
+- 有具体任务时，选一篇指南动手，例如复用 Go 包或制作会计分的游戏。[浏览实作指南](/zh-CN/docs/tutorials/how-to)。
+- 想单独练习一个语言特性，可以运行简短程序并对照预期输出。[打开按例学习 XGo](/zh-CN/docs/tutorials/by-example)。
+
+练习过函数、循环、集合和错误处理后，可以把它们用在同一个命令行工具里。这个工具读取文件、汇总其中的数字，并报告无效输入。[编写汇总本地数据文件的命令行工具](/zh-CN/docs/examples/readings-cli)。

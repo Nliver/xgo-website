@@ -425,9 +425,18 @@
     "content/docs/en/(xgo)/reference/full-specification.mdx": {
       "sourcePath": "doc/spec.md",
       "contentType": "reference",
-      "sourceStatus": "upstream-synced",
+      "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "applicableVersion": "source-snapshot"
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "doc/spec-mini.md",
+        "cl/compile_test.go",
+        "cl/stmt.go",
+        "cl/error_msg_test.go",
+        "demo/_llgo/chello/hello.xgo",
+        "demo/_llgo/pyhello/hello.xgo"
+      ]
     },
     "content/docs/en/(xgo)/reference/mini-specification.mdx": {
       "sourcePath": "doc/spec-mini.md",
@@ -461,17 +470,36 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-29",
       "additionalSourcePaths": [
-        "cl/stmt.go"
-      ]
+        "cl/stmt.go",
+        "cl/expr.go"
+      ],
+      "locale": "en"
     },
     "content/docs/en/(xgo)/reference/maps.mdx": {
       "sourcePath": "doc/map.md",
       "contentType": "reference",
-      "sourceStatus": "upstream-synced",
+      "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "applicableVersion": "source-snapshot"
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "cl/expr.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/gogen",
+          "commit": "e09a0fd9e8c77619db00af5c641ce98427a612cf",
+          "path": "ast.go"
+        },
+        {
+          "repository": "goplus/gogen",
+          "commit": "e09a0fd9e8c77619db00af5c641ce98427a612cf",
+          "path": "util_gengo.go"
+        }
+      ],
+      "locale": "en"
     },
     "content/docs/en/(xgo)/reference/functions-and-closures.mdx": {
       "sourcePath": "doc/func-closure.md",
@@ -524,9 +552,15 @@
     "content/docs/en/(xgo)/reference/overloads.mdx": {
       "sourcePath": "doc/overload.md",
       "contentType": "reference",
-      "sourceStatus": "upstream-synced",
+      "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "applicableVersion": "source-snapshot"
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "cl/compile_xgo_test.go",
+        "demo/typeparamscast/foo.go",
+        "demo/typeparamscast/typecast.xgo"
+      ]
     },
     "content/docs/en/(xgo)/reference/enums.mdx": {
       "sourcePath": "doc/enum.md",
@@ -541,11 +575,13 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-29",
       "additionalSourcePaths": [
         "tpl/tpl.go",
         "encoding/html/html.go",
-        "cl/expr.go"
+        "cl/expr.go",
+        "encoding/json/json.go",
+        "cl/_testxgo/domaintext-json/out.go"
       ]
     },
     "content/docs/en/(xgo)/reference/structs-and-tuples.mdx": {
@@ -648,9 +684,14 @@
     "content/docs/en/(xgo)/concepts/xgo-and-go.mdx": {
       "sourcePath": "doc/xgo-vs-go.md",
       "contentType": "guide",
-      "sourceStatus": "upstream-synced",
+      "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "applicableVersion": "source-snapshot"
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "README.md",
+        "demo/mixgo/README.md"
+      ]
     },
     "content/docs/en/llgo/interoperability.mdx": {
       "sourcePath": "README.md",
@@ -694,7 +735,8 @@
       "contentType": "example",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "applicableVersion": "source-snapshot"
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29"
     },
     "content/docs/en/(xgo)/examples/core-language.mdx": {
       "sourcePath": "demo/clsinit/Rect.gox",
@@ -765,12 +807,17 @@
         "demo/tpl-pseudo/gauss.pseudo",
         "demo/tpl-pseudo/pseudo.gox",
         "demo/tpl-vcalc/variant_calc.xgo",
-        "demo/fullspec/tpl-gen-ast/gen_calc_ast.xgo"
+        "demo/fullspec/tpl-gen-ast/gen_calc_ast.xgo",
+        "encoding/json/json.go",
+        "dql/maps/maps.go",
+        "cl/_testxgo/dql7/out.go",
+        "cmd/internal/mod/tidy.go"
       ],
       "contentType": "example",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "applicableVersion": "source-snapshot"
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29"
     },
     "content/docs/en/llgo/examples.mdx": {
       "sourcePath": "demo/_llgo/hello/hello.xgo",
@@ -974,7 +1021,12 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-26"
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "demo/dql-json/jq.xgo",
+        "dql/maps/maps.go",
+        "cl/_testxgo/dql7/out.go"
+      ]
     },
     "content/docs/en/(xgo)/reference/tpl.mdx": {
       "sourcePath": "tpl/README.md",
@@ -1003,8 +1055,23 @@
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
       "additionalSourcePaths": [
-        "doc/spec-mini.md"
-      ]
+        "doc/spec-mini.md",
+        "cl/builtin.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "107-Integers/integers.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "110-Booleans/boolean-2.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29"
     },
     "content/docs/zh-CN/(xgo)/tutorials/exact-arithmetic.mdx": {
       "sourcePath": "doc/docs.md",
@@ -1013,11 +1080,26 @@
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
       "additionalSourcePaths": [
-        "doc/spec-mini.md"
+        "doc/spec-mini.md",
+        "cl/builtin.go",
+        "cl/compile_test.go"
       ],
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/tutorials/exact-arithmetic.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "107-Integers/integers.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "110-Booleans/boolean-2.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29"
     },
     "content/docs/en/(xgo)/tutorials/process-collections.mdx": {
       "sourcePath": "doc/docs.md",
@@ -1055,8 +1137,17 @@
       "additionalSourcePaths": [
         "doc/spec.md",
         "doc/for.md",
-        "cl/expr.go"
-      ]
+        "cl/expr.go",
+        "cl/stmt.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "213-Method-Values-and-Expressions/method-values-1.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29"
     },
     "content/docs/zh-CN/(xgo)/tutorials/structs-and-methods.mdx": {
       "sourcePath": "doc/docs.md",
@@ -1067,11 +1158,20 @@
       "additionalSourcePaths": [
         "doc/spec.md",
         "doc/for.md",
-        "cl/expr.go"
+        "cl/expr.go",
+        "cl/stmt.go"
       ],
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/tutorials/structs-and-methods.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "213-Method-Values-and-Expressions/method-values-1.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29"
     },
     "content/docs/en/(xgo)/tutorials/organize-projects.mdx": {
       "sourcePath": "doc/docs.md",
@@ -1108,7 +1208,79 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-26"
+      "sourceCheckedAt": "2026-11-29",
+      "externalSources": [
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/vscode-xgo",
+          "commit": "9efaf15e8da3893410e9f39c13e78b6686f8d7fa",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/zed-xgo",
+          "commit": "565e2ab87ffc764dd2d06222aa2814506b07d8ee",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/goland-xgo",
+          "commit": "7b75dc6d2b029a69b8c9952aef309c482865f3e8",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/xgodlv",
+          "commit": "90de416c05f47e8d265f1e03ee4463b95ed3fde5",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/setup-xgo",
+          "commit": "97d9d9a23181e30248438a381e2669cd25de1427",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/setup-xgo",
+          "commit": "97d9d9a23181e30248438a381e2669cd25de1427",
+          "path": "action.yml"
+        },
+        {
+          "repository": "goplus/dql",
+          "commit": "22b34c5a6f4f6a3eef74c98b80639b3e11c572a1",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/pseudo",
+          "commit": "7887a4ef370a3bf3789614fee75da4e32b9dadf8",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/classfile-project-template",
+          "commit": "20ad9d36a728dbdfafebaf190c87a5b1f28b568e",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "templates/index.tmpl"
+        },
+        {
+          "repository": "goplus/gopbyexample",
+          "commit": "e7897aeaee30e02ee44b8f870d60360bbb12b456",
+          "path": "README.md"
+        }
+      ]
     },
     "content/docs/en/llgo/index.mdx": {
       "sourcePath": "README.md",
@@ -2201,10 +2373,82 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-26",
+      "sourceCheckedAt": "2026-11-29",
       "translationOf": "content/docs/en/(xgo)/ecosystem/index.mdx",
       "translationReviewStatus": "pending",
-      "locale": "zh-CN"
+      "locale": "zh-CN",
+      "externalSources": [
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/vscode-xgo",
+          "commit": "9efaf15e8da3893410e9f39c13e78b6686f8d7fa",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/zed-xgo",
+          "commit": "565e2ab87ffc764dd2d06222aa2814506b07d8ee",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/goland-xgo",
+          "commit": "7b75dc6d2b029a69b8c9952aef309c482865f3e8",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/xgodlv",
+          "commit": "90de416c05f47e8d265f1e03ee4463b95ed3fde5",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/setup-xgo",
+          "commit": "97d9d9a23181e30248438a381e2669cd25de1427",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/setup-xgo",
+          "commit": "97d9d9a23181e30248438a381e2669cd25de1427",
+          "path": "action.yml"
+        },
+        {
+          "repository": "goplus/dql",
+          "commit": "22b34c5a6f4f6a3eef74c98b80639b3e11c572a1",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/pseudo",
+          "commit": "7887a4ef370a3bf3789614fee75da4e32b9dadf8",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/classfile-project-template",
+          "commit": "20ad9d36a728dbdfafebaf190c87a5b1f28b568e",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "templates/index.tmpl"
+        },
+        {
+          "repository": "goplus/gopbyexample",
+          "commit": "e7897aeaee30e02ee44b8f870d60360bbb12b456",
+          "path": "README.md"
+        }
+      ]
     },
     "content/docs/zh-CN/llgo/index.mdx": {
       "sourcePath": "README.md",
@@ -2763,12 +3007,17 @@
     "content/docs/zh-CN/(xgo)/concepts/xgo-and-go.mdx": {
       "sourcePath": "doc/xgo-vs-go.md",
       "contentType": "guide",
-      "sourceStatus": "upstream-synced",
+      "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/concepts/xgo-and-go.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "README.md",
+        "demo/mixgo/README.md"
+      ]
     },
     "content/docs/en/(xgo)/tutorials/concurrency.mdx": {
       "sourcePath": "parser/_testdata/mytest/mytest.xgo",
@@ -2918,7 +3167,11 @@
         "demo/tpl-pseudo/gauss.pseudo",
         "demo/tpl-pseudo/pseudo.gox",
         "demo/tpl-vcalc/variant_calc.xgo",
-        "demo/fullspec/tpl-gen-ast/gen_calc_ast.xgo"
+        "demo/fullspec/tpl-gen-ast/gen_calc_ast.xgo",
+        "encoding/json/json.go",
+        "dql/maps/maps.go",
+        "cl/_testxgo/dql7/out.go",
+        "cmd/internal/mod/tidy.go"
       ],
       "contentType": "example",
       "sourceStatus": "editorial",
@@ -2926,7 +3179,8 @@
       "applicableVersion": "source-snapshot",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/examples/data-and-text.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "sourceCheckedAt": "2026-11-29"
     },
     "content/docs/zh-CN/llgo/examples.mdx": {
       "sourcePath": "demo/_llgo/hello/hello.xgo",
@@ -3032,7 +3286,8 @@
       "applicableVersion": "source-snapshot",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/examples/overview.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "sourceCheckedAt": "2026-11-29"
     },
     "content/docs/zh-CN/(xgo)/ecosystem/gsh.mdx": {
       "sourcePath": "README.md",
@@ -3703,20 +3958,30 @@
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/reference/slices.mdx",
       "translationReviewStatus": "pending",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-29",
       "additionalSourcePaths": [
-        "cl/stmt.go"
+        "cl/stmt.go",
+        "cl/expr.go"
       ]
     },
     "content/docs/zh-CN/(xgo)/reference/full-specification.mdx": {
       "sourcePath": "doc/spec.md",
       "contentType": "reference",
-      "sourceStatus": "upstream-synced",
+      "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/reference/full-specification.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "doc/spec-mini.md",
+        "cl/compile_test.go",
+        "cl/stmt.go",
+        "cl/error_msg_test.go",
+        "demo/_llgo/chello/hello.xgo",
+        "demo/_llgo/pyhello/hello.xgo"
+      ]
     },
     "content/docs/zh-CN/(xgo)/reference/dql.mdx": {
       "sourcePath": "dql/README.md",
@@ -3724,10 +3989,15 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-26",
+      "sourceCheckedAt": "2026-11-29",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/reference/dql.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "additionalSourcePaths": [
+        "demo/dql-json/jq.xgo",
+        "dql/maps/maps.go",
+        "cl/_testxgo/dql7/out.go"
+      ]
     },
     "content/docs/zh-CN/(xgo)/reference/for-loops.mdx": {
       "sourcePath": "doc/for.md",
@@ -3767,12 +4037,28 @@
     "content/docs/zh-CN/(xgo)/reference/maps.mdx": {
       "sourcePath": "doc/map.md",
       "contentType": "reference",
-      "sourceStatus": "upstream-synced",
+      "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/reference/maps.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "cl/expr.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/gogen",
+          "commit": "e09a0fd9e8c77619db00af5c641ce98427a612cf",
+          "path": "ast.go"
+        },
+        {
+          "repository": "goplus/gogen",
+          "commit": "e09a0fd9e8c77619db00af5c641ce98427a612cf",
+          "path": "util_gengo.go"
+        }
+      ]
     },
     "content/docs/zh-CN/(xgo)/reference/builtins.mdx": {
       "sourcePath": "doc/builtin.md",
@@ -3799,11 +4085,13 @@
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/reference/domain-text-literals.mdx",
       "translationReviewStatus": "pending",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-29",
       "additionalSourcePaths": [
         "tpl/tpl.go",
         "encoding/html/html.go",
-        "cl/expr.go"
+        "cl/expr.go",
+        "encoding/json/json.go",
+        "cl/_testxgo/domaintext-json/out.go"
       ]
     },
     "content/docs/zh-CN/(xgo)/reference/functions-and-closures.mdx": {
@@ -3861,12 +4149,18 @@
     "content/docs/zh-CN/(xgo)/reference/overloads.mdx": {
       "sourcePath": "doc/overload.md",
       "contentType": "reference",
-      "sourceStatus": "upstream-synced",
+      "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/reference/overloads.mdx",
-      "translationReviewStatus": "pending"
+      "translationReviewStatus": "pending",
+      "sourceCheckedAt": "2026-11-29",
+      "additionalSourcePaths": [
+        "cl/compile_xgo_test.go",
+        "demo/typeparamscast/foo.go",
+        "demo/typeparamscast/typecast.xgo"
+      ]
     },
     "content/docs/zh-CN/(xgo)/reference/mini-specification.mdx": {
       "sourcePath": "doc/spec-mini.md",
@@ -7030,6 +7324,46 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
+    "content/docs/en/(xgo)/tutorials/language-tour.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "doc/fncall.md"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        }
+      ]
+    },
+    "content/docs/zh-CN/(xgo)/tutorials/language-tour.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "doc/fncall.md"
+      ],
+      "translationOf": "content/docs/en/(xgo)/tutorials/language-tour.mdx",
+      "translationReviewStatus": "pending",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        }
+      ]
+    },
     "content/docs/en/spx/tutorials/score-game.mdx": {
       "sourcePath": "tutorial/02-Dragon/Dragon.spx",
       "sourceRepository": "goplus/spx",
@@ -7282,6 +7616,26 @@
       "translationReviewStatus": "pending",
       "translationOf": "content/docs/en/(xgo)/toolchain/test-package.mdx"
     },
+    "content/docs/en/(xgo)/tutorials/how-to/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
+    "content/docs/zh-CN/(xgo)/tutorials/how-to/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/tutorials/how-to/index.mdx",
+      "translationReviewStatus": "pending"
+    },
     "content/docs/en/(xgo)/toolchain/build-a-class-framework.mdx": {
       "sourcePath": "doc/classfile.md",
       "contentType": "tutorial",
@@ -7460,6 +7814,642 @@
       ],
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/toolchain/debug-and-profile.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/(xgo)/tutorials/by-example/values-and-types.mdx": {
+      "sourcePath": "doc/spec.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/spec-mini.md",
+        "cl/stmt.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "102-Values/values.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "103-Constants/constants.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "104-Variables/vars.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "105-Assignments/assign-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "105-Assignments/assign-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "106-Types/types.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
+    "content/docs/en/(xgo)/tutorials/by-example/numbers-and-strings.mdx": {
+      "sourcePath": "doc/spec-mini.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/string.md",
+        "cl/builtin.go",
+        "cl/expr.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "107-Integers/integers.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "108-Floating&#45;Point-Numbers/numbers.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "109-Complex-Numbers/complex-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "109-Complex-Numbers/complex-3.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "110-Booleans/boolean-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "110-Booleans/boolean-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "111-Strings/strings.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
+    "content/docs/en/(xgo)/tutorials/by-example/control-flow.mdx": {
+      "sourcePath": "doc/for.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/spec.md",
+        "cl/stmt.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "113-Switch/switch-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "114-For/for-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "114-For/for-5.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "121-For-Each/for-each-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "121-For-Range/range.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "114-For/for-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "114-For/for-3.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
+    "content/docs/en/(xgo)/tutorials/by-example/collections-and-pointers.mdx": {
+      "sourcePath": "doc/spec.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/slice.md",
+        "doc/map.md",
+        "doc/struct-vs-tuple.md",
+        "cl/expr.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "116-Arrays/arrays1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "116-Arrays/arrays3.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "117-Slices/slices-03.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "117-Slices/slices-06.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "117-Slices/slices-10.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "118-Maps/map-0.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "118-Maps/map-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "119-Structs/struct-3.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "120-Pointers/pointer-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "121-List-Comprehension/listcompr.gop"
+        },
+        {
+          "repository": "goplus/gogen",
+          "commit": "e09a0fd9e8c77619db00af5c641ce98427a612cf",
+          "path": "ast.go"
+        },
+        {
+          "repository": "goplus/gogen",
+          "commit": "e09a0fd9e8c77619db00af5c641ce98427a612cf",
+          "path": "util_gengo.go"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
+    "content/docs/zh-CN/(xgo)/tutorials/by-example/values-and-types.mdx": {
+      "sourcePath": "doc/spec.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/spec-mini.md",
+        "cl/stmt.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "102-Values/values.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "103-Constants/constants.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "104-Variables/vars.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "105-Assignments/assign-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "105-Assignments/assign-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "106-Types/types.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/tutorials/by-example/values-and-types.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/tutorials/by-example/numbers-and-strings.mdx": {
+      "sourcePath": "doc/spec-mini.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/string.md",
+        "cl/builtin.go",
+        "cl/expr.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "107-Integers/integers.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "108-Floating&#45;Point-Numbers/numbers.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "109-Complex-Numbers/complex-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "109-Complex-Numbers/complex-3.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "110-Booleans/boolean-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "110-Booleans/boolean-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "111-Strings/strings.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/tutorials/by-example/numbers-and-strings.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/tutorials/by-example/control-flow.mdx": {
+      "sourcePath": "doc/for.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/spec.md",
+        "cl/stmt.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "113-Switch/switch-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "114-For/for-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "114-For/for-5.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "121-For-Each/for-each-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "121-For-Range/range.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "114-For/for-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "114-For/for-3.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/tutorials/by-example/control-flow.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/tutorials/by-example/collections-and-pointers.mdx": {
+      "sourcePath": "doc/spec.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/slice.md",
+        "doc/map.md",
+        "doc/struct-vs-tuple.md",
+        "cl/expr.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "116-Arrays/arrays1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "116-Arrays/arrays3.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "117-Slices/slices-03.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "117-Slices/slices-06.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "117-Slices/slices-10.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "118-Maps/map-0.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "118-Maps/map-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "119-Structs/struct-3.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "120-Pointers/pointer-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "121-List-Comprehension/listcompr.gop"
+        },
+        {
+          "repository": "goplus/gogen",
+          "commit": "e09a0fd9e8c77619db00af5c641ce98427a612cf",
+          "path": "ast.go"
+        },
+        {
+          "repository": "goplus/gogen",
+          "commit": "e09a0fd9e8c77619db00af5c641ce98427a612cf",
+          "path": "util_gengo.go"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/tutorials/by-example/collections-and-pointers.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/(xgo)/tutorials/by-example/functions-and-errors.mdx": {
+      "sourcePath": "doc/func-closure.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/spec.md",
+        "cl/stmt.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "201-Functions/funcs.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "202-Multiple-Return-Values/multi-rets.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "203-Errors/errors.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "204-Function Values/func-values.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "205-Closures/closures.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "205-Lambda-expressions/lambda-expressions-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "205-Lambda-expressions/lambda-expressions-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "205-Lambda-expressions/lambda-expressions-3.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "206-Recursion/recursion.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "207-Variadic-Parameters/variadic.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "208-Defer/defer-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "208-Defer/defer-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "209-Exceptions/exceptions-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "209-Exceptions/exceptions-2.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en"
+    },
+    "content/docs/zh-CN/(xgo)/tutorials/by-example/functions-and-errors.mdx": {
+      "sourcePath": "doc/func-closure.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "additionalSourcePaths": [
+        "doc/spec.md",
+        "cl/stmt.go",
+        "cl/compile_test.go"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "201-Functions/funcs.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "202-Multiple-Return-Values/multi-rets.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "203-Errors/errors.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "204-Function Values/func-values.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "205-Closures/closures.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "205-Lambda-expressions/lambda-expressions-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "205-Lambda-expressions/lambda-expressions-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "205-Lambda-expressions/lambda-expressions-3.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "206-Recursion/recursion.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "207-Variadic-Parameters/variadic.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "208-Defer/defer-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "208-Defer/defer-2.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "209-Exceptions/exceptions-1.gop"
+        },
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "209-Exceptions/exceptions-2.gop"
+        }
+      ],
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/tutorials/by-example/functions-and-errors.mdx",
       "translationReviewStatus": "pending"
     },
     "content/docs/en/(xgo)/tutorials/by-example/methods-and-packages.mdx": {
@@ -7869,6 +8859,46 @@
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/tutorials/by-example/interfaces.mdx",
       "translationReviewStatus": "pending"
+    },
+    "content/docs/en/(xgo)/tutorials/by-example/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "en",
+      "additionalSourcePaths": [
+        "doc/spec-mini.md"
+      ],
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "main.go"
+        }
+      ]
+    },
+    "content/docs/zh-CN/(xgo)/tutorials/by-example/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-29",
+      "locale": "zh-CN",
+      "additionalSourcePaths": [
+        "doc/spec-mini.md"
+      ],
+      "translationOf": "content/docs/en/(xgo)/tutorials/by-example/index.mdx",
+      "translationReviewStatus": "pending",
+      "externalSources": [
+        {
+          "repository": "goplus/tutorial",
+          "commit": "3474b84494f961fb7528723ac410cc17a32fdf50",
+          "path": "main.go"
+        }
+      ]
     },
     "content/docs/en/(xgo)/contributing.mdx": {
       "sourcePath": "doc/contributing.md",

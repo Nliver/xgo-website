@@ -1,0 +1,13 @@
+{
+  "title": "实作指南",
+  "pages": [
+    "---工程开发---",
+    "[复用 Go 包](/zh-CN/docs/interoperability/go#如何在-xgo-项目中复用已有的-go-包)",
+    "[测试 JSON 接口](/zh-CN/docs/yap#创建-yap-项目)",
+    "[运行 Shell 命令](/zh-CN/docs/ecosystem/gsh#运行脚本)",
+    "---STEM 教育---",
+    "[为碰撞事件计分](/zh-CN/docs/spx/tutorials/score-game#准备游戏工程)",
+    "---数据科学---",
+    "[分析测量数据](/zh-CN/docs/llgo/tutorials/analyze-measurements#准备模块)"
+  ]
+}

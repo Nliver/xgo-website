@@ -96,6 +96,53 @@ Line 3
 Line 8
 ```
 
+
+## Find sensor readings that need checking
+
+Print the sensors whose readings are marked `check`, then change the filter to list the sensors marked `ok`. Start with the standard Go backend from the [XGo installation guide](/docs/getting-started/installation).
+
+Create an empty module.
+
+```sh
+mkdir json-readings
+cd json-readings
+xgo mod init example.com/json-readings
+```
+
+Save this program as `readings.xgo`. The `json` domain text literal parses the embedded JSON, and `!` panics if parsing returns an error. The query picks the children of `readings` and lets through only those whose `status` equals `"check"`. For each match, it prints the `sensor` field.
+
+```xgo title="readings.xgo" verify="xgo mod tidy && xgo run ."
+doc := json`{
+    "readings": [
+        {"sensor": "window", "status": "check"},
+        {"sensor": "outdoor", "status": "ok"},
+        {"sensor": "hall", "status": "check"}
+    ]
+}`!
+
+for reading in doc.readings.*@($status == "check") {
+    println reading.$sensor
+}
+```
+
+Download the generated code’s dependencies and run the program.
+
+```sh
+xgo mod tidy
+xgo run .
+```
+
+With this edition’s XGo build, `go.mod` records `github.com/goplus/xgo v0.0.0-20261124021609-c70869bd8cc9`. The program prints the matching sensors in array order.
+
+```text
+window
+hall
+```
+
+Change `$status == "check"` to `$status == "ok"` and run `xgo run .` again. This time the output is `outdoor`.
+
+See [DQL query reference](/docs/reference/dql) for filter syntax and [Domain text literals](/docs/reference/domain-text-literals#json) for the `json` literal.
+
 ## Extract links from HTML
 
 Run from `demo/dql-links`.

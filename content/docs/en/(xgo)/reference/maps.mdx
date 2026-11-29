@@ -13,13 +13,26 @@ XGo provides two ways to create maps: using map literals for quick initializatio
 
 In XGo, you can create maps using curly braces `{}`:
 
-```xgo
-a := {"Hello": 1, "xsw": 3}     // map[string]int
-b := {"Hello": 1, "xsw": 3.4}   // map[string]float64
-c := {"Hello": 1, "xsw": "XGo"} // map[string]any
-e := {1: "one", 2: "two"}       // map[int]string
-d := {}                         // map[string]any
+```xgo title="map-inference.xgo"
+numbers := {"one": 1, "two": 2}
+fractions := {"one": 1, "half": 0.5}
+mixed := {"one": 1, "half": "one half"}
+labels := {1: "one", 2: "two"}
+empty := {}
+
+echo type(numbers), type(fractions)
+echo type(mixed)
+echo type(labels)
+echo type(empty)
 ```
+
+```text
+map[string]int map[string]float64
+map[string]interface {}
+map[int]string
+map[string]interface {}
+```
+
 #### Automatic Type Inference
 
 When using the `:=` syntax without explicit type declaration, XGo automatically infers the complete map type `map[KeyType]ValueType` based on the literal syntax and values provided.
@@ -28,8 +41,8 @@ When using the `:=` syntax without explicit type declaration, XGo automatically 
 
 Both `KeyType` and `ValueType` follow the same inference rules:
 
-1. **Uniform Types**: If all elements have the same type, that type is used.
-2. **Mixed Types**: If elements have different types, the type is inferred as `any`.
+1. **Uniform Types**: If all keys or all values have the same type, that type is used.
+2. **Mixed Types**: XGo uses a common type when it can infer one. For example, mixing the untyped numeric constants `1` and `3.4` gives `float64`. A mix of an integer and a string falls back to `any`.
 3. **Empty Map** `{}`: Inferred as `map[string]any` by default for maximum flexibility.
 
 You can also explicitly specify the map type to override automatic type inference:

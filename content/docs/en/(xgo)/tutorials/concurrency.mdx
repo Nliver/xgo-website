@@ -76,3 +76,5 @@ The `1` in `make(chan string, 1)` gives the channel room for one value. Inside t
 `select` executes one ready case. If neither receive is ready, it executes `default`. A `select` without `default` waits for a case to become ready. In this example, at most one channel has a value when `showUpdate` runs, so the output order is predictable.
 
 See [For statements](/docs/reference/for-loops#iterable-expressions) for iteration over channels and other values.
+
+To combine the earlier lessons in a complete program, [build a file-processing CLI](/docs/examples/readings-cli).

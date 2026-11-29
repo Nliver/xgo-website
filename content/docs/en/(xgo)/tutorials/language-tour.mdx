@@ -1,0 +1,48 @@
+---
+title: XGo language tour
+description: Print a greeting, call a Go function, and see how a sprite responds to an event.
+---
+
+Print a greeting, then use the Go standard library to change what appears on screen. With the [XGo CLI installed](/docs/getting-started/installation), create a directory for the two files in this tour.
+
+```sh
+mkdir tour
+cd tour
+xgo mod init example.org/tour
+```
+
+Save the following line in `hello.xgo` and run `xgo run hello.xgo`.
+
+```xgo title="hello.xgo"
+echo "Hello, Calf"
+```
+
+```text
+Hello, Calf
+```
+
+## Call a Go package
+
+Save this second program in `tour.xgo` and run `xgo run tour.xgo`. The outer call uses XGo command syntax. Its argument is the result of calling the Go function `strings.ToUpper`.
+
+```xgo title="tour.xgo"
+import "strings"
+
+echo strings.ToUpper("calf")
+```
+
+```text
+CALF
+```
+
+## Give the greeting to a sprite
+
+In the SPX Hello game, the same idea takes a different form. The `onStart` handler in `Calf.spx` calls `say "Hello XGo"` when the sprite starts. The game displays the words beside the sprite. Open the Hello project, change the words, and rerun it using the [SPX first game instructions](/docs/spx).
+
+## Where to go next
+
+- Follow the nine lessons in order to go from writing a greeting to organizing a multi-file project and passing values between goroutines. [Start the first lesson](/docs/tutorials/first-program).
+- Choose a guide when you have a task in mind, such as reusing a Go package or building a game that keeps score. [Browse the How-to guides](/docs/tutorials/how-to).
+- Practice one language feature at a time with a short program and its expected output. [Open XGo by Example](/docs/tutorials/by-example).
+
+Once you have practiced functions, loops, collections, and error handling, put them together in a command-line tool that reads a file, summarizes its numbers, and reports invalid input. [Build a CLI that summarizes a data file](/docs/examples/readings-cli).

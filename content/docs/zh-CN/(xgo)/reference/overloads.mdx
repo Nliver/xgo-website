@@ -149,11 +149,48 @@ var e = 10 * a
 ```
 ### 类型重载
 
-待补充。
+Go 库可以用一个 XGo 名称提供多个命名类型。这个例子中的 Go 类型 `Var__0` 和 `Var__1` 在 XGo 中统一写作 `Var`。显式类型实参会选中约束接受该实参的变体。`Var[int]` 选择 `Var__0[int]`，`Var[M]` 选择 `Var__1[M]`。
 
 ### 类型转换重载
 
-待补充。
+Go 函数 `XGox_Var_Cast__0` 和 `XGox_Var_Cast__1` 让 XGo 可以用 `Var(int)` 和 `Var(M)` 构造值。这里的 `int` 和 `M` 都是类型实参。构造函数返回选定 Go 类型的指针，声明里的 `Var[int]` 和 `Var[M]` 则表示值类型。
+
+把两个文件放在同一个空目录中，运行 `xgo mod init example.com/casts`，再运行 `xgo run .`。
+
+```go title="variants.go"
+package main
+
+type M = map[string]any
+
+type Var__0[T int] struct{ Value T }
+type Var__1[T map[string]any] struct{ Value T }
+
+func XGox_Var_Cast__0[T int]() *Var__0[T] {
+    return new(Var__0[T])
+}
+
+func XGox_Var_Cast__1[T map[string]any]() *Var__1[T] {
+    return new(Var__1[T])
+}
+```
+
+```xgo title="casts.xgo"
+import "fmt"
+
+var scalar Var[int]
+var record Var[M]
+fmt.Printf("%T %T\n", scalar, record)
+fmt.Printf("%T %T\n", Var(int), Var(M))
+```
+
+```text
+main.Var__0[int] main.Var__1[map[string]interface {}]
+*main.Var__0[int] *main.Var__1[map[string]interface {}]
+```
+
+普通命名类型转换使用的 `T_Cast` 和 `T_Init` 见[类型和库协议](/zh-CN/docs/toolchain/tooling-conventions#类型和库协议)。
+
+在 `casts.xgo` 中加入 `var unsupported Var[bool]`，运行 `xgo go -t .` 检查约束。两个变体都不接受 `bool`，编译器会报错。删除这条声明即可重新运行示例。
 
 ---
 
