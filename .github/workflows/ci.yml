@@ -4,9 +4,14 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: documentation-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -96,3 +101,20 @@ jobs:
           XGOROOT: ${{ github.workspace }}/.ci/xgo
           XGO_BIN: ${{ runner.temp }}/xgo-doc-bin/xgo
           XGO_SOURCE_COMMIT: ${{ matrix.revision }}
+
+  deploy:
+    needs: [validate, coverage, examples]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]')
+    uses: ./.github/workflows/deploy-vercel.yml
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
