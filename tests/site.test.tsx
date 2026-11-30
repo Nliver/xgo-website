@@ -169,6 +169,48 @@ describe('site navigation and metadata', () => {
     }
   });
 
+  it.each(['en', 'zh-CN'] as const)('groups every LLGo page into the collapsible sidebar in %s', (locale) => {
+    const overview = source.getPage(['llgo'], locale)!;
+    const root = getLayoutTabs(getDocsPageTree(locale)).find(tab => tab.url === overview.url)!.$folder!;
+    const sections = root.children.filter(node => node.type === 'folder');
+    expect(sections.map(section => section.name)).toEqual(locale === 'en'
+      ? ['Getting started', 'Tutorial paths', 'Language and library support', 'Compilation targets',
+        'Build, test, and debug', 'Bindings and examples', 'Reference and internals']
+      : ['入门', '教程路线图', '语言与库支持', '编译目标', '工程开发', '绑定、生态与示例', '技术参考与编译器原理']);
+    for (const section of sections) {
+      expect(section.collapsible).not.toBe(false);
+      const sectionUrl = section.index?.url;
+      expect(sectionUrl).toBe(overview.url + '/' + section.$ref?.folder.split('/').at(-1));
+      const children = flattenTree(section.children).filter(page => !page.url.includes('#'));
+      expect(children.length).toBeGreaterThan(0);
+      expect(children.every(page => page.url.startsWith(sectionUrl + '/'))).toBe(true);
+    }
+    const urls = flattenTree(root.children).map(page => page.url).filter(url => !url.includes('#'));
+    expect(urls.sort()).toEqual(source.getPages(locale).filter(page => page.slugs[0] === 'llgo').map(page => page.url).sort());
+  });
+
+  it.each([
+    ['en', '/docs', 'Continuous integration', 'run-package-tests-in-github-actions'],
+    ['zh-CN', '/zh-CN/docs', '持续集成', '在-github-actions-中运行包测试'],
+  ] as const)('links to the LLGo CI heading from the build group in %s', (locale, docs, label, anchor) => {
+    const root = getLayoutTabs(getDocsPageTree(locale)).find(tab => tab.url === `${docs}/llgo`)?.$folder;
+    const buildGroup = root?.children
+      .filter(node => node.type === 'folder')
+      .find(node => node.$ref?.folder === 'llgo/build-test-debug');
+    expect(buildGroup).toBeDefined();
+
+    const shortcut = buildGroup?.children
+      .filter(node => node.type === 'page')
+      .find(node => node.name === label);
+    const ecosystemUrl = `${docs}/llgo/bindings-and-examples/ecosystem`;
+    expect(shortcut?.url).toBe(`${ecosystemUrl}#${anchor}`);
+
+    const [route, fragment] = shortcut!.url.split('#');
+    const page = source.getPageByUrl(route, locale);
+    expect(page?.locale).toBe(locale);
+    expect(page?.data.toc.map(({ url }) => decodeURIComponent(url))).toContain(`#${fragment}`);
+  });
+
   it.each(['en', 'zh-CN'] as const)('renders project sidebars and pagination for How-to destinations in %s', async (locale) => {
     const docs = locale === 'en' ? '/docs' : '/zh-CN/docs';
     const cases = [
