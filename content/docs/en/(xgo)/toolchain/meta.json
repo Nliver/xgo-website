@@ -7,6 +7,7 @@
     "playground",
     "repl",
     "vscode",
+    "gsh",
     "---Build and test---",
     "modules",
     "pack-project-configuration",

@@ -1,5 +1,6 @@
 ---
 title: 如何用 YAP 编写并测试一个 JSON 接口
+sidebarTitle: YAP
 description: 使用 YAP 提供 HTML 和 JSON，用 yaptest 测试路由，并用 YDB 查询内存中的 SQLite 数据库。
 ---
 
@@ -108,3 +109,5 @@ A Field Guide
 ```
 
 空白导入会注册 SQLite 引擎，其默认 YDB 数据源位于内存中。`table` 根据 `Book` 的字段创建表结构，`use` 选择当前使用的表。`query` 调用将 `"b1"` 绑定到占位符 `?`，`ret &found` 将返回行读入结构体。
+
+升级框架前，可在[YAP 发行说明](/zh-CN/docs/versions/yap-releases)中核对路由及模板的变化。

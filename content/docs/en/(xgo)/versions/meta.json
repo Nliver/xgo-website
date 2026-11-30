@@ -1,8 +1,12 @@
 {
   "title": "Versions and migration",
   "pages": [
-    "index",
     "changelog",
-    "compatibility"
+    "compatibility",
+    "hdq",
+    "---Class framework release notes---",
+    "mcp-releases",
+    "yap-releases",
+    "cobra-releases"
   ]
 }

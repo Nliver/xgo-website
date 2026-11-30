@@ -1,9 +1,0 @@
-{
-  "title": "Cobra xcmd",
-  "description": "Build command-line tools with XGo.",
-  "root": true,
-  "icon": "SquareTerminal",
-  "pages": [
-    "index"
-  ]
-}

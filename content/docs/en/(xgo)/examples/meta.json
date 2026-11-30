@@ -1,8 +1,6 @@
 {
   "title": "Demos",
   "pages": [
-    "overview",
-    "readings-cli",
     "core-language",
     "mixed-go-generics",
     "data-and-text",

@@ -1,9 +1,0 @@
-{
-  "title": "MCP",
-  "description": "开发和测试 MCP 服务器。",
-  "root": true,
-  "icon": "Network",
-  "pages": [
-    "index"
-  ]
-}

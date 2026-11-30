@@ -1,5 +1,6 @@
 ---
 title: 用 XGo 编写并测试 MCP 服务器
+sidebarTitle: MCP
 description: 用 MCP 类文件构建问候工具，并通过 mcptest 在本地测试。
 ---
 
@@ -67,3 +68,5 @@ xgo test -v .
 测试运行器会报告 `PASS`。断言检查工具响应中是否包含文本 `Hello, Ken!`。用 `xgo run .` 启动服务器，供客户端使用。MCP 还用 `_res.gox` 类文件定义资源和资源模板，用 `_prompt.gox` 类文件定义提示词。
 
 类框架如何根据后缀选择类，见[类文件指南](/zh-CN/docs/toolchain/classfiles)。
+
+升级服务端依赖前，可查阅[MCP 发行说明](/zh-CN/docs/versions/mcp-releases)。

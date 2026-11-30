@@ -2,17 +2,19 @@
   "title": "Tutorials",
   "pages": [
     "language-tour",
-    "---Learn XGo step by step---",
+    "---Write your first small program---",
     "first-program",
     "functions",
     "control-flow",
     "error-handling",
+    "---Process and model data---",
     "process-collections",
     "exact-arithmetic",
     "structs-and-methods",
+    "---Organize a project and run code concurrently---",
     "organize-projects",
     "concurrency",
-    "how-to",
+    "readings-cli",
     "by-example"
   ]
 }

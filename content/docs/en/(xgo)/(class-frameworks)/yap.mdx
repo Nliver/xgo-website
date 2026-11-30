@@ -1,5 +1,6 @@
 ---
 title: How to build and test a JSON endpoint with YAP
+sidebarTitle: YAP
 description: Serve HTML and JSON with YAP, test a route with yaptest, and query an in-memory SQLite database with YDB.
 ---
 
@@ -108,3 +109,5 @@ A Field Guide
 ```
 
 The blank import registers the SQLite engine, whose default YDB data source is in memory. `table` creates the schema from the `Book` fields, and `use` chooses the active table. The `query` call binds `"b1"` to the `?` placeholder, and `ret &found` reads the resulting row into the struct.
+
+Before upgrading the framework, check the routing and template changes in the [YAP release notes](/docs/versions/yap-releases).

@@ -153,20 +153,22 @@ describe('site navigation and metadata', () => {
     }
     const main = flattenTree(tabs[0].$folder!.children);
     expect(main.some((page) => page.url === `${docs}/getting-started/installation`)).toBe(true);
-    const shortcuts = main.filter((page) => page.url.includes('#'));
-    expect(shortcuts.map((page) => page.url.split('#')[0])).toEqual([
-      docs + '/interoperability/go',
-      docs + '/yap',
-      docs + '/ecosystem/gsh',
-      docs + '/spx/tutorials/score-game',
-      docs + '/llgo/tutorials/analyze-measurements',
-    ]);
-    for (const { url } of shortcuts) {
-      const [target, hash] = url.split('#');
-      const page = source.getPages(locale).find((page) => page.url === target);
-      expect(page?.data.toc.some(({ url }) => decodeURIComponent(url) === '#' + hash), url).toBe(true);
-      expect(main.some((item) => !item.$ref && item.url === target), url).toBe(false);
-    }
+    expect(tabs.map(tab => tab.url)).toEqual([docs, ...['llgo', 'ixgo', 'xbuilder', 'spx'].map(slug => docs + '/' + slug)]);
+    const urls = main.map(page => page.url);
+    expect(urls).toEqual([...new Set(urls)]);
+    expect(main.every(page => page.$ref && !page.url.includes('#'))).toBe(true);
+    expect(urls.slice(0, 7)).toEqual(['', '/concepts/why-xgo', '/xgo-from-scratch', '/xgo-for-go-developers',
+      '/applications/engineering', '/applications/stem-education', '/applications/data-science'].map(path => docs + path));
+    const children = tabs[0].$folder!.children;
+    expect(children.find(node => node.type === 'page' && node.url === docs + '/ecosystem')).toBeDefined();
+    const frameworks = children.find(node => node.type === 'folder' && node.$ref?.folder.endsWith('/(class-frameworks)'));
+    expect(frameworks?.type === 'folder' && flattenTree(frameworks.children).map(page => page.url).slice(-3))
+      .toEqual(['/mcp', '/yap', '/cobra'].map(path => docs + path));
+    const capstone = urls.indexOf(docs + '/tutorials/readings-cli');
+    expect(urls[capstone - 1]).toBe(docs + '/tutorials/concurrency');
+    const otherProjects = ['llgo', 'ixgo', 'xbuilder', 'spx', 'blog'];
+    expect([...urls].sort()).toEqual(source.getPages(locale).filter(page => !otherProjects.includes(page.slugs[0]))
+      .map(page => page.url).sort());
   });
 
   it.each(['en', 'zh-CN'] as const)('groups every LLGo page into the collapsible sidebar in %s', (locale) => {
@@ -211,12 +213,12 @@ describe('site navigation and metadata', () => {
     expect(page?.data.toc.map(({ url }) => decodeURIComponent(url))).toContain(`#${fragment}`);
   });
 
-  it.each(['en', 'zh-CN'] as const)('renders project sidebars and pagination for How-to destinations in %s', async (locale) => {
+  it.each(['en', 'zh-CN'] as const)('renders sidebar ownership and pagination for framework and project guides in %s', async (locale) => {
     const docs = locale === 'en' ? '/docs' : '/zh-CN/docs';
     const cases = [
       ['SPX', 'spx/tutorials/score-game', locale === 'en' ? 'spx/animation-audio' : 'spx/coordinate-systems', 'spx/examples/aircraft-war'],
       ['LLGo', 'llgo/tutorials/analyze-measurements', 'llgo/tutorials/python', 'llgo/tutorials/webassembly'],
-      ['YAP', 'yap', undefined, undefined],
+      ['XGo', 'yap', 'mcp', 'cobra'],
     ] as const;
     for (const [project, slug, previous, next] of cases) {
       const path = docs + '/' + slug;
@@ -224,7 +226,7 @@ describe('site navigation and metadata', () => {
       const sidebar = html.split('id="nd-sidebar"')[1]?.split('</aside>')[0] ?? '';
       const dialogs = [...sidebar.matchAll(/<button[^>]*aria-haspopup="dialog"[^>]*>([\s\S]*?)<\/button>/g)];
       expect(dialogs.some(([, contents]) => contents.includes('>' + project + '<'))).toBe(true);
-      expect(sidebar).not.toContain('href="' + docs + '/tutorials/functions"');
+      if (project !== 'XGo') expect(sidebar).not.toContain('href="' + docs + '/tutorials/functions"');
 
       const footer = html.split('</footer>')[1]?.split('</article>')[0] ?? '';
       const links = [...footer.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
@@ -719,6 +721,10 @@ describe('request negotiation', () => {
     expect(chinese.headers.get('x-middleware-rewrite')).toBe('http://localhost/llms.mdx/zh-CN/docs/getting-started/hello-world.md');
     expect(chinese.headers.get('Vary')).toBe('Accept');
 
+    const english = proxy(new NextRequest('http://localhost/en/docs/getting-started/hello-world', { headers: { Accept: 'text/markdown' } }));
+    expect(english.headers.get('x-middleware-rewrite')).toBe('http://localhost/llms.mdx/docs/getting-started/hello-world.md');
+    expect(english.headers.get('Vary')).toBe('Accept');
+
     const blog = proxy(new NextRequest('http://localhost/blog/goodbye-printf', { headers: { Accept: 'text/markdown' } }));
     expect(blog.headers.get('x-middleware-rewrite')).toBe('http://localhost/llms.mdx/blog/goodbye-printf.md');
     expect(blog.headers.get('Vary')).toBe('Accept');
@@ -735,6 +741,7 @@ describe('request negotiation', () => {
   it.each([
     '/docs/tutorials/functions.md',
     '/docs/tutorials/functions.txt',
+    '/en/docs/tutorials/functions.md',
     '/zh-CN/docs/getting-started/hello-world.md',
   ])('skips language negotiation for explicit Markdown route %s', (url) => {
     expect(unstable_doesMiddlewareMatch({ config: proxyConfig, url })).toBe(false);

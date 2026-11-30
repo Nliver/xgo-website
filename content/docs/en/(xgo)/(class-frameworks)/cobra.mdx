@@ -1,5 +1,6 @@
 ---
 title: Cobra xcmd command-line tools
+sidebarTitle: Cobra xcmd
 description: Define a version subcommand and a Boolean flag with Cobra xcmd classfiles.
 ---
 
@@ -44,3 +45,5 @@ Use `xgo run . --help` to see the registered command. Use `xgo install .` to ins
 ## Add arguments and subcommands
 
 Write `run args => { ... }` when the handler needs positional arguments. To make `mod init` a nested command, define the parent in `mod_cmd.gox` and its child in `mod_init_cmd.gox`.
+
+For changes to subcommands and flag handling, see the [Cobra xcmd release notes](/docs/versions/cobra-releases).
