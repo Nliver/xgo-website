@@ -65,4 +65,14 @@ xcrun clang -I. caller/main.c -L. -ladd -o caller/demo
 
 如果可执行程序加载共享库失败，运行 `otool -L caller/demo` 查看链接时写入的路径。本示例需要将共享库保留在该路径。
 
-以上命令已在 macOS amd64 上验证。上游导出示例还测试了 `c-archive`，并提供其他宿主工具链的 C 链接命令。请根据目标宿主选择对应的库格式和 C 链接器。[LLGo v1.0.10 导出示例](https://github.com/xgo-dev/llgo/tree/v1.0.10/_demo/go/export)
+在 macOS 上，还可以让同一份 C 程序链接静态归档。LLGo 为两种格式生成的头文件都是 `libadd.h`。使用静态归档时，需要将原生运行时依赖传给 C 链接器。
+
+```sh
+llgo build -buildmode=c-archive -o libadd.a .
+xcrun clang -I. caller/main.c libadd.a $(pkg-config --libs bdw-gc libffi) -lpthread -lm -lresolv -o caller/static-demo
+./caller/static-demo
+```
+
+```text
+42
+```

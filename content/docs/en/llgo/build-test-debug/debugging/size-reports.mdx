@@ -15,7 +15,7 @@ llgo build -Oz -ldflags=-s -size -o hello-small .
 llgo build -Oz -ldflags=-s -size -size-format=json -o hello-small .
 ```
 
-Each command prints a size report for the executable it builds. Compare the final file byte count and the allocated code and data totals. The second command requests LLVM's size optimization and native stripping. Upstream records the supported stripping behavior by platform and artifact format. [Size optimization and stripping](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/wasm-size.md)
+Each command prints a size report for the executable it builds. Compare the final file byte count and the allocated code and data totals. The second command requests LLVM's size optimization and native stripping. For Wasm, `-ldflags=-s` removes optional names and DWARF. Use `-ldflags="-s -w=0"` to strip names while retaining DWARF and source maps.
 
 Use `-size-level=module` for dependency totals, `-size-level=package` to identify a particular package, or `-size-level=full` to keep the raw owner inferred from symbol names. The default is `module`. Inlining and link-time optimization can change which package owns bytes in the final executable. Stripped files still have section totals even when some bytes cannot be attributed to symbols.
 
@@ -31,8 +31,8 @@ The JSON report uses `version: 1` and `stage: "final"`. Use `file_size` for the 
 | WebAssembly memory | Declared initial and maximum linear memory, shared state, and Memory64 status |
 | Artifacts | Files reported by the final build, including separate firmware formats, debug data, and browser glue where generated |
 
-Use a runtime measurement for resident memory, heap activity, or foreign allocations. For a firmware or Wasm deployment, count the files that actually ship together. ELF, BIN, HEX, and UF2 can describe alternate forms of the same firmware. An Emscripten ES module needs its sibling Wasm binary. A requested size report fails the build if the driver cannot read the artifact. [Upstream report format and parsing rules](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/size-report.md)
+Use a runtime measurement for resident memory, heap activity, or foreign allocations. For a firmware or Wasm deployment, count the files that actually ship together. ELF, BIN, HEX, and UF2 can describe alternate forms of the same firmware. An Emscripten ES module needs its sibling Wasm binary. A requested size report fails the build if the driver cannot read the artifact.
 
 ## Account for runtime symbol information
 
-The runtime uses function and line metadata to map program counters back to source locations. The default embedded policy includes this metadata in the executable. On supported executable targets, the external policy writes a companion .pclntab file. Include that file in the deployment size if your application needs those mappings. Stripping DWARF for a debugger and packaging the runtime table are independent settings. [Upstream notes](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/design/pclntab-packaging.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/build/link_options.go)
+The runtime uses function and line metadata to map program counters back to source locations. The default embedded policy includes this metadata in the executable. On supported executable targets, the external policy writes a companion .pclntab file. Include that file in the deployment size if your application needs those mappings. Stripping DWARF for a debugger and packaging the runtime table are independent settings.

@@ -43,6 +43,12 @@ Use `//llgo:link T.Method C.symbol` to bind a Go method. The C function receives
 
 A Python binding names its module once per package, for example with `const LLGoPackage = "py.math"`. A prototype bound to `py.sqrt` resolves the `sqrt` attribute in that module. See the [Python tutorial](/docs/llgo/tutorials/python) for a complete program.
 
+### Forward a C variadic method
+
+In a Go declaration, a final parameter named `__llgo_va_list ...any` represents the C ellipsis. A direct call supplies each argument with the type the C function expects. A Go type that embeds a binding can also acquire its methods through promotion. Calling a promoted method through an interface may require a wrapper to forward an incoming C ellipsis (`...`).
+
+LLGo v1.0.10 supports this forwarding on hosted native builds that omit `-target`. The C-linked method needs a pointer receiver, scalar fixed arguments, and at most one scalar result. The wrapper and callee must agree on the fixed LLVM parameter types and calling convention, and the result must pass through unchanged. If LLGo reports `cannot forward C variadic arguments`, call the linked method or function directly with explicit C-compatible arguments. That path also works on supported Wasm profiles.
+
 ## Bind an LLVM operation
 
 In the fragment below, `llvm.ctlz` counts leading zero bits. The Go prototype selects the 32-bit overload. LLVM requires a constant for the second argument. Passing `false` gives a defined result of 32 for an input of zero.

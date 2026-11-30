@@ -3,7 +3,7 @@ title: Python 支持
 description: 为 LLGo 程序选择 Python 绑定并配置 CPython 环境。
 ---
 
-LLGo 生成的可执行文件可以嵌入 CPython，在同一进程中调用 Python 模块。上游将 Python 库支持标为技术预览。这里的教程使用 LLGo `v1.0.10`。[上游 Python 绑定目录](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/LLGo-Bindings.md#python-bindings)
+LLGo 生成的可执行文件可以嵌入 CPython，在同一进程中调用 Python 模块。上游将 Python 库支持标为技术预览。这里的教程使用 LLGo `v1.0.10`。
 
 | 我想做什么 | 从哪里开始 | 预期结果 |
 | --- | --- | --- |
@@ -18,4 +18,4 @@ LLGo 生成的可执行文件可以嵌入 CPython，在同一进程中调用 Pyt
 
 ## 生成绑定
 
-`llpyg` 生成器通过 `pydump` 读取 Python 模块信息，并用 `pysigfetch` 查找缺失的函数签名。检查生成的声明，用计划采用的 Python 包版本测试所需的调用。生成代码通过 `github.com/goplus/lib/py` 操作 Python 对象。[llpyg v0.3.0 实现](https://github.com/goplus/llpyg/blob/4f55866d8bb259a839bf8030b50aa9249e8d1f79/cmd/llpyg/llpyg.go) · [Python 链接名称规则](/zh-CN/docs/llgo/reference-and-internals/reference/linknames)
+`llpyg` 生成器通过 `pydump` 读取 Python 模块信息，并用 `pysigfetch` 查找缺失的函数签名。检查生成的声明，用计划采用的 Python 包版本测试所需的调用。生成代码通过 `github.com/goplus/lib/py` 操作 Python 对象。[Python 链接名称规则](/zh-CN/docs/llgo/reference-and-internals/reference/linknames)

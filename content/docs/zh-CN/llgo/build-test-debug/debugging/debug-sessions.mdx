@@ -41,8 +41,17 @@ LLDB 会在 `main` 中停住，并报告对应的 Go 源码位置。执行 `cont
 
 调试浏览器产物时，使用 WebAssembly 教程配置的 Emscripten 工具链运行 `llgo debug -target=emscripten -chrome /path/to/chrome .`。LLGo 会使用独立的浏览器配置文件，并通过本机回环地址提供调试页面。先在 DevTools 的 **Sources** 面板设置断点，再从调试页面运行程序。[WebAssembly 教程](/zh-CN/docs/llgo/tutorials/webassembly)
 
-调试 WASI 时，使用 Rust 1.97 或更高版本构建可选的宿主程序 `llgo-wasi-debug`。运行 `llgo debug -target=wasi -wasi-host=/path/to/llgo-wasi-debug .`，然后在启动客户程序前执行 `breakpoint set --name main.main`。调试宿主提供 WASI 线程接口，和 `llgo run -target=wasi` 所用的 Wasmer 运行器分别配置。[配置 WASI 调试宿主](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/test/debug/wasi/host/README.md)
+调试 WASI 时，在[LLGo v1.0.10 源码树](/zh-CN/docs/llgo/reference-and-internals/contributing/development)根目录使用 Rust 1.97 或更新版本构建可选的调试宿主。
+
+```sh
+rustup toolchain install 1.97.0 --profile minimal
+RUSTC="$(rustup which --toolchain 1.97.0 rustc)" rustup run 1.97.0 cargo build --locked --manifest-path test/debug/wasi/host/Cargo.toml
+export LLGO_WASI_HOST="$PWD/test/debug/wasi/host/target/debug/llgo-wasi-debug"
+"$LLGO_WASI_HOST" --version
+```
+
+回到应用模块，执行 `llgo debug -target=wasi .`。在 LLDB 中执行 `breakpoint set --name main.main`，再执行 `run`。调试宿主提供 WASI 线程接口。常规 WASI 运行使用单独配置的 Wasmer。
 
 ## 构建部署产物时保留源码信息
 
-`llgo debug` 需要 DWARF，因此会拒绝 `-ldflags=-w` 和 `-debug-artifact=none`。直接构建原生产物时，可以用 `-ldflags=-w=false` 保留 DWARF。macOS 上，将关联的调试目标文件或匹配的 `.dSYM` 包与可执行文件一同保留。对于 WebAssembly，`-debug-artifact=embedded` 将 DWARF 保留在模块中，`-debug-artifact=external` 则在同目录生成匹配的 `.debug.wasm`。对于受支持的固件目标，`-debug-artifact=host` 将 DWARF 保留在供宿主机使用的 ELF 中，部署镜像仍然单独生成。[上游调试器选项与目标支持](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/debugging.md)
+`llgo debug` 需要 DWARF，因此会拒绝 `-ldflags=-w` 和 `-debug-artifact=none`。直接构建原生产物时，可以用 `-ldflags=-w=false` 保留 DWARF。macOS 上，将关联的调试目标文件或匹配的 `.dSYM` 包与可执行文件一同保留。对于 WebAssembly，`-debug-artifact=embedded` 将 DWARF 保留在模块中，`-debug-artifact=external` 则在同目录生成匹配的 `.debug.wasm`。对于受支持的固件目标，`-debug-artifact=host` 将 DWARF 保留在供宿主机使用的 ELF 中，部署镜像仍然单独生成。

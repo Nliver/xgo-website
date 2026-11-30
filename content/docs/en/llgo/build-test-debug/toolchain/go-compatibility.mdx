@@ -13,4 +13,4 @@ Read the [command reference](/docs/llgo/build-test-debug/toolchain/commands) bef
 
 ## Check operating-system dependencies
 
-A package that makes system calls also depends on the target operating system. The syscall intrinsics proposal describes ways to compile libc trampolines, raw system calls, and Windows DLL calls. Check the regression tests for the intended OS and exercise the specific operation there before depending on it. [Design](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/syscall-intrinsics-proposal.md) · [Regression test](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/test/std/syscall/syscall_darwin_test.go)
+A package that calls an operating-system service needs a test on the target OS. For example, on macOS, `syscall.Sysctl("kern.ostype")` should return a string containing `Darwin` and a nil error. When porting a package, run its tests with `llgo test ./...` on each supported OS and exercise the specific system call your application uses.

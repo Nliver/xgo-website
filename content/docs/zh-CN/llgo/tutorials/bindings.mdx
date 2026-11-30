@@ -7,15 +7,19 @@ description: 通过现有绑定在 Go 中调用 C 库，并检查其原生依赖
 
 ## 调用 C 数学库
 
-在空目录中初始化 Go 模块。
+新建一个空目录，将以下内容保存为 `go.mod`，固定本例使用的绑定版本。
 
-```sh
-go mod init example.com/native-math
+```text title="go.mod"
+module example.com/native-math
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
 ```
 
-将上游示例保存为 `main.go`。 [上游示例](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/_readme/llgo_call_cmath/call_cmath.go)
+将程序保存为 `main.go`。
 
-```go title="main.go" verify="manual"
+```go title="main.go" verify="go mod tidy && llgo run ."
 package main
 
 import "github.com/goplus/lib/c/math"
@@ -25,10 +29,10 @@ func main() {
 }
 ```
 
-按上游示例模块指定的版本添加绑定，然后运行程序。 [上游示例模块](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/_readme/go.mod)
+下载声明的依赖并运行程序。
 
 ```sh
-go get github.com/goplus/lib/c/math@v0.5.1
+go mod tidy
 llgo run .
 ```
 
@@ -40,13 +44,13 @@ sqrt(2) = 1.41421
 
 ## 查找其他库的绑定
 
-LLAR Hub 提供 cJSON、libuv、OpenSSL、raylib、SQLite 和 zlib 等库的绑定。其中大多数 C 和 C++ 绑定包由 `llcppg` 生成。选定库后，根据绑定的 README 和链接指令安装原生库和所需工具。再用 `go get` 添加绑定，在源码中导入它，并用 LLGo 构建。[查找并使用 LLAR Hub 绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub) · [上游 LLGo 绑定目录](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/LLGo-Bindings.md)
+LLAR Hub 指南列出了 `clang-c`、`llvm-c` 和 `py` 的原生链接参数，并给出从 Go 调用 libclang 的完整示例。[查找和使用 LLAR Hub 绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub)
 
 Go 模块提供绑定声明。本机头文件描述 C 或 C++ API，编译包含这些头文件的本机代码时需要它们。链接器从已编译的库中解析符号。如果绑定使用 `pkg-config`，它会读取已安装库的元数据，取得编译器和链接器选项。
 
 ## 检查原生依赖
 
-如果绑定依赖 `pkg-config`，请使用该绑定 README 给出的包名。下面以已经安装 libffi 的机器为例，检查库的版本、构建选项和 LLGo 的目标架构。
+libffi 的模块名是 `libffi`。安装开发文件后，用以下命令检查版本、编译参数和链接参数。最后一条命令显示原生库需要匹配的目标平台。
 
 ```sh
 pkg-config --modversion libffi

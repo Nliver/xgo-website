@@ -17,7 +17,7 @@ Run the build command from your Go package directory after setting up the select
 | A JavaScript host with Memory64 support | `llgo build -target=emscripten-memory64 -o app.mjs .` | The Memory64 `app.mjs`, its matching `app.wasm`, and the generated support files |
 | A browser integration using Go's `Go` loader interface | `GOOS=js GOARCH=wasm llgo build -o app.wasm .` | `app.wasm` and LLGo's matching generated `wasm_exec.js` loader and support files |
 
-Use `llgo run -target=wasi -emulator .` or `llgo run -target=emscripten -emulator .` to build and run with a named target's default runner. For Emscripten that runner uses Node.js. For browser validation, use the tutorial's headless Chrome or Chromium check. Consult the reference for host imports, JavaScript callbacks through `syscall/js`, filesystem behavior, and thread limits. [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly)
+Use `llgo run -target=wasi -emulator .` or `llgo run -target=emscripten -emulator .` to build and run with a named target's default runner. For Emscripten that runner uses Node.js. To test the browser build, serve the generated files locally and open the tutorial’s HTML page in Chrome or Chromium. Consult the reference for host imports, JavaScript callbacks through `syscall/js`, filesystem behavior, and thread limits. [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly)
 
 ## Check the host you deploy to
 
@@ -28,6 +28,6 @@ Use `llgo run -target=wasi -emulator .` or `llgo run -target=emscripten -emulato
 | Emscripten Memory64 | Upstream CI builds with `-target=emscripten-memory64`, runs the result with the matching Node.js runner, and exercises browser workers. |
 | Go-compatible JavaScript loader | Upstream tests check that the loader is generated alongside its Wasm module and exercise the Go-compatible host path in Node.js. |
 
-For an application, run tests with the same profile and host you plan to deploy to. Keep the generated files together when sharing a JavaScript-hosted build. [Target profile tests](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/test_wasm_target_profiles.sh) · [Worker and browser tests](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/test_wasm_workers.sh) · [Upstream CI](https://github.com/xgo-dev/llgo/actions/runs/44075256049)
+For an application, run tests with the same profile and host you plan to deploy to. Keep the generated files together when sharing a JavaScript-hosted build.
 
 To set breakpoints in a browser or debug a WASI module, follow the host-specific steps. [Start a debugging session](/docs/llgo/build-test-debug/debugging/debug-sessions)

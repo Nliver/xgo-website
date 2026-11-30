@@ -3,48 +3,44 @@ title: "LLGo demo programs"
 description: "Use LLGo to run XGo examples that call C, C++, and Python libraries."
 ---
 
-Install LLGo and place `llgo` on your command path. Run each command from its listed directory in the XGo checkout. Python demos need the Python runtime that LLGo is configured to use. See [Compile your first Go program](/docs/llgo/getting-started/first-program) for setup and the [LLGo interoperability guide](/docs/llgo/language-support/interoperability) for native and Python imports.
+Choose one XGo program below and save it in a new directory with the filename shown. Each program is a separate executable. Use the same module file for each XGo example. These examples use XGo revision `c70869bd` and LLGo v1.0.10. [Install XGo](/docs/getting-started/installation) · [Install LLGo](/docs/llgo/getting-started/installation)
 
-The shared module pins `github.com/goplus/lib v0.2.0`. Generate Go source with `xgo go .`, then run that package with `llgo run .`. LLGo v1.0.10 rejects the linker flags that this XGo revision passes when invoked through `XGO_GOCMD=llgo xgo run .`.
+```text title="go.mod"
+module example.com/llgo-demo
 
-## Hello world
+go 1.18 // llgo 1.0
 
-Run from `demo/_llgo/hello`.
-
-Print a line using the XGo `echo` builtin.
-
-### hello.xgo
-
-```xgo title="hello.xgo" verify="manual"
-echo "Hello world"
+require github.com/goplus/lib v0.2.0
 ```
 
+From the example directory, download the pinned binding, generate the Go package with XGo, and run it with LLGo. Repeat the last two commands after editing the program.
+
 ```sh
+go mod download github.com/goplus/lib
 xgo go .
 llgo run .
 ```
 
-## C standard streams
+For the Python examples, match your CPython development library to the interpreter and check `pkg-config --modversion python3-embed` before compiling. For NumPy or PyTorch, also install the package for that interpreter and expose its virtual environment to the executable. [Configure embedded CPython and NumPy](/docs/llgo/tutorials/python) · [Configure PyTorch](/docs/llgo/language-support/interoperability#working-with-python-data)
 
-Run from `demo/_llgo/hellollgo`.
+## Hello world
+
+Print a line using the XGo `echo` builtin.
+
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
+echo "Hello world"
+```
+
+## C standard streams
 
 Import libc using `import "c"`, the abbreviated spelling of `import "github.com/goplus/lib/c"`. The example uses C string literals and writes to stdout with `printf` and stderr with `fprintf`.
 
-### hello.xgo
-
-```xgo title="hello.xgo" verify="manual"
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
 import "c"
 
 c.printf c"Hello, llgo!\n"
 c.fprintf c.Stderr, c"Hi, %6.1f\n", 3.14
 ```
-
-```sh
-xgo go .
-llgo run .
-```
-
-The program prints these lines.
 
 ```text
 Hello, llgo!
@@ -53,70 +49,39 @@ Hi,    3.1
 
 ## Call C printf
 
-Run from `demo/_llgo/chello`.
-
 Print a C string through libc.
 
-### hello.xgo
-
-```xgo title="hello.xgo" verify="manual"
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
 import "c"
 
 c.printf c"Hello world\n"
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Read a C++ string
-
-Run from `demo/_llgo/cpphello`.
 
 Construct a C++ standard-library string using the `cpp/std` binding.
 
-### cpphello.xgo
-
-```xgo title="cpphello.xgo" verify="manual"
+```xgo title="cpphello.xgo" verify="xgo go . && llgo run ."
 import "cpp/std"
 
 println std.str("Hello world").str
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Call Python print
-
-Run from `demo/_llgo/pyhello`.
 
 Pass a Python string literal to the Python printing function.
 
-### hello.xgo
-
-```xgo title="hello.xgo" verify="manual"
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
 import "py/std"
 
 std.print py"Hello world"
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Convert a float to a Python value
-
-Run from `demo/_llgo/pyprint`.
 
 Wrap a floating-point number as a Python object and print it.
 
-### print.xgo
-
-```xgo title="print.xgo" verify="manual"
+```xgo title="print.xgo" verify="xgo go . && llgo run ."
 import (
 	"py"
 	"py/std"
@@ -126,20 +91,11 @@ x := py.float(3.14)
 std.print(x)
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Call Python max
-
-Run from `demo/_llgo/pymax`.
 
 Find the maximum first from positional Python arguments and then from a Python list iterator.
 
-### pymax.xgo
-
-```xgo title="pymax.xgo" verify="manual"
+```xgo title="pymax.xgo" verify="xgo go . && llgo run ."
 import (
 	"py"
 	"py/std"
@@ -153,20 +109,11 @@ y := std.max(std.iter(list))
 std.print(y)
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Call the Python math module
-
-Run from `demo/_llgo/callpy`.
 
 Compute the square root of two with Python and format the result using libc.
 
-### callpy.xgo
-
-```xgo title="callpy.xgo" verify="manual"
+```xgo title="callpy.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"py"
@@ -177,20 +124,11 @@ x := math.sqrt(py.float(2))
 c.printf c"sqrt(2) = %f\n", x.float64
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Add matrices with NumPy
-
-Run from `demo/_llgo/matrix`.
 
 Install NumPy in the Python environment that LLGo uses. The sample passes nested Python lists to `numpy.add`.
 
-### matrix.xgo
-
-```xgo title="matrix.xgo" verify="manual"
+```xgo title="matrix.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"py"
@@ -211,20 +149,11 @@ x := numpy.add(a, b)
 c.printf c"a+b = %s\n", x.str.cStr
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Build a PyTorch tensor
-
-Run from `demo/_llgo/pytensor`.
 
 Install PyTorch in the Python environment that LLGo uses. The sample converts nested Python lists to a tensor.
 
-### tensor.xgo
-
-```xgo title="tensor.xgo" verify="manual"
+```xgo title="tensor.xgo" verify="xgo go . && llgo run ."
 import (
 	"py"
 	"py/std"
@@ -239,20 +168,11 @@ x := torch.tensor(data)
 std.print(x)
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Call Python statistics
-
-Run from `demo/_llgo/statistics`.
 
 Compute the arithmetic mean of a Python list and print it through libc.
 
-### statistics.xgo
-
-```xgo title="statistics.xgo" verify="manual"
+```xgo title="statistics.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"py"
@@ -264,20 +184,11 @@ mean := statistics.mean(list)
 c.printf c"mean(1, 2, 3, 4, 4) = %f\n", mean.float64
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Defer C calls
-
-Run from `demo/_llgo/defer`.
 
 Observe the deferred calls execute in reverse order before the program exits.
 
-### defer.xgo
-
-```xgo title="defer.xgo" verify="manual"
+```xgo title="defer.xgo" verify="xgo go . && llgo run ."
 import "c"
 
 func f(s string) bool {
@@ -295,20 +206,11 @@ if s := "hello"; f(s) {
 defer c.printf(c"bye\n")
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Format a custom error
-
-Run from `demo/_llgo/errors`.
 
 Implement Go’s `error` interface and pass the formatted error to C.
 
-### errors.xgo
-
-```xgo title="errors.xgo" verify="manual"
+```xgo title="errors.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 )
@@ -332,46 +234,26 @@ e := new("an error")
 c.printf c.allocaCStr(e.error+"\n")
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Start a goroutine
 
-Run from `demo/_llgo/goroutine`.
+Start a goroutine and wait for it to print the greeting. Closing the channel unblocks the receive in the main goroutine.
 
-Read the sample as a demonstration of goroutine syntax. The shared `done` flag is accessed without synchronization, so output and termination depend on runtime behavior.
-
-### goroutine.xgo
-
-```xgo title="goroutine.xgo" verify="manual"
+```xgo title="goroutine.xgo" verify="xgo go . && llgo run ."
 import "c"
 
-done := false
+done := make(chan struct{})
 go func() {
 	c.printf c"Hello, goroutine\n"
-	done = true
+	close(done)
 }()
-for !done {
-	c.printf c"."
-}
-```
-
-```sh
-xgo go .
-llgo run .
+<-done
 ```
 
 ## Pass a comparison callback to C
 
-Run from `demo/_llgo/qsort`.
-
 Use a lambda as the comparison callback for libc’s `qsort`.
 
-### qsort.xgo
-
-```xgo title="qsort.xgo" verify="manual"
+```xgo title="qsort.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"unsafe"
@@ -386,20 +268,11 @@ for v in a {
 }
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Construct a slice with reflection
-
-Run from `demo/_llgo/reflect`.
 
 Build a slice type, append integers, and print the reflected values.
 
-### reflect.xgo
-
-```xgo title="reflect.xgo" verify="manual"
+```xgo title="reflect.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"reflect"
@@ -414,20 +287,11 @@ for i, n := 0, v.len; i < n; i++ {
 }
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Run an SQLite query
-
-Run from `demo/_llgo/sqlitedemo`.
 
 Install SQLite for the LLGo target. Run this in a scratch directory because the example removes and recreates `test.db` in its working directory.
 
-### sqlitedemo.xgo
-
-```xgo title="sqlitedemo.xgo" verify="manual"
+```xgo title="sqlitedemo.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"c/os"
@@ -488,50 +352,262 @@ stmt.close
 db.close
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## Open a native raylib window
 
-Run from `demo/_llgo/tetris` with a graphical display and a raylib installation for the LLGo target. The binding looks for raylib through `pkg-config` and can fall back to `-lraylib`.
+Install raylib for your target and use a graphical desktop. Run `pkg-config --libs raylib` to check the linker flags. Save the full game as `tetris.xgo`, then use the XGo generation and LLGo run commands above.
 
-```sh
-pkg-config --libs raylib
-xgo go .
-llgo run .
-```
+The game runs on a 10-column, 20-row board in a 300 by 600 pixel window. Left and Right move the piece. Space, Up, and Down rotate it. The main loop accumulates frame time and drops the active piece every 0.2 seconds. Filling a row adds 100 points. When a new piece collides at its starting position, the window shows the final score.
 
-The game opens a 300 by 600 pixel window with a 10-column, 20-row board. Use Left and Right to move. Press Space, Up, or Down to rotate. The program rejects moves and rotations that collide with the board or a locked block. A completed row adds 100 points and shifts the rows above it down. When the next piece cannot spawn, the program displays the score on a Game Over screen.
+```xgo title="tetris.xgo" verify="xgo go . && llgo run ."
+import (
+	"c"
+	"c/raylib"
+)
 
-Read `checkCollision` and `clearLines` first to see how the grid state changes. The main loop uses frame time to drop pieces at 0.2-second intervals and converts grid coordinates to pixels for raylib's drawing functions. The example uses `c.sprintf` to format its score into a C string for `raylib.drawText`.
+const (
+	BOARD_WIDTH  = 10
+	BOARD_HEIGHT = 20
+	BLOCK_SIZE   = 30
 
-### Initialize the window
+	SCREENWIDTH  = 300
+	SCREENHEIGHT = 600
+)
 
-The demo initializes raylib with the dimensions defined by the board constants and requests 60 frames per second.
+const MAX_BLOCKS = 4
 
-```xgo title="tetris.xgo" verify="manual"
+type Shape struct {
+	Blocks [MAX_BLOCKS]raylib.Vector2
+	Color  raylib.Color
+}
+
+var SHAPES = []Shape{
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 2, Y: 0}, {X: 3, Y: 0}}, Color: raylib.SKYBLUE},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}}, Color: raylib.YELLOW},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}, {X: 2, Y: 1}}, Color: raylib.PURPLE},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 1, Y: 0}, {X: 2, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}}, Color: raylib.GREEN},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: 1}, {X: 2, Y: 1}}, Color: raylib.RED},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 0, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}, {X: 2, Y: 1}}, Color: raylib.BLUE},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 2, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}, {X: 2, Y: 1}}, Color: raylib.ORANGE},
+}
+
+var board [BOARD_HEIGHT][BOARD_WIDTH]raylib.Color
+
+var curShape Shape
+var curPos raylib.Vector2
+
+var fallTime = c.Float(0)
+var fallSpeed = c.Float(0.2)
+var score = 0
+var scoreText = (*c.Char)(c.malloc(20))
+var gameOver = false
+
+func genShape() {
+	curShape = SHAPES[raylib.getRandomValue(0, 6)]
+	curPos = raylib.Vector2{BOARD_WIDTH/2 - 1, 0}
+}
+
+func checkCollision() bool {
+	for i := 0; i < MAX_BLOCKS; i++ {
+		x := int(curPos.X + curShape.Blocks[i].X)
+		y := int(curPos.Y + curShape.Blocks[i].Y)
+		if x < 0 || x >= BOARD_WIDTH || y >= BOARD_HEIGHT || (y >= 0 && board[y][x] != raylib.BLANK) {
+			return true
+		}
+	}
+	return false
+}
+
+func lockShape() {
+	for i := 0; i < MAX_BLOCKS; i++ {
+		x := int(curPos.X + curShape.Blocks[i].X)
+		y := int(curPos.Y + curShape.Blocks[i].Y)
+		if y >= 0 {
+			board[y][x] = curShape.Color
+		}
+	}
+}
+
+func rotateShape() {
+	rotated := curShape
+	for i := 0; i < MAX_BLOCKS; i++ {
+		x := rotated.Blocks[i].X
+		rotated.Blocks[i].X = -rotated.Blocks[i].Y
+		rotated.Blocks[i].Y = x
+	}
+
+	temp := curShape
+	curShape = rotated
+	if checkCollision() {
+		curShape = temp
+	}
+}
+
+func clearLines() int {
+	linesCleared := 0
+	for y := BOARD_HEIGHT - 1; y >= 0; y-- {
+		lineFull := true
+		for x := 0; x < BOARD_WIDTH; x++ {
+			if board[y][x] == raylib.BLANK {
+				lineFull = false
+				break
+			}
+		}
+		if lineFull {
+			for yy := y; yy > 0; yy-- {
+				for x := 0; x < BOARD_WIDTH; x++ {
+					board[yy][x] = board[yy-1][x]
+				}
+			}
+			for x := 0; x < BOARD_WIDTH; x++ {
+				board[0][x] = raylib.BLANK
+			}
+			y += 1
+			linesCleared += 1
+		}
+	}
+	return linesCleared
+}
+
+func keyPressed(key c.Int) bool {
+	return raylib.isKeyPressed(key) || raylib.isKeyPressedRepeat(key)
+}
+
 raylib.initWindow SCREENWIDTH, SCREENHEIGHT, c"tetris (powered by raylib and XGo)"
 raylib.setTargetFPS 60
-```
+genShape
 
-### Draw the board
-
-Inside the frame loop, the program clears the background and draws the color stored in each grid cell. Subtracting one from the rectangle dimensions leaves a gap between adjacent cells.
-
-```xgo title="tetris.xgo" verify="manual"
-raylib.beginDrawing
-raylib.clearBackground raylib.RAYWHITE
-for y := 0; y < BOARD_HEIGHT; y++ {
-	for x := 0; x < BOARD_WIDTH; x++ {
-		raylib.drawRectangle c.Int(x*BLOCK_SIZE), c.Int(y*BLOCK_SIZE), c.Int(BLOCK_SIZE-1), c.Int(BLOCK_SIZE-1), board[y][x]
+for !raylib.windowShouldClose && !gameOver {
+	fallTime += raylib.getFrameTime
+	if fallTime >= fallSpeed {
+		fallTime = 0
+		curPos.Y += 1
+		if checkCollision() {
+			curPos.Y -= 1
+			lockShape
+			linesCleared := clearLines()
+			score += linesCleared * 100
+			genShape
+			if checkCollision() {
+				gameOver = true
+			}
+		}
 	}
+
+	if keyPressed(raylib.KEY_LEFT) {
+		curPos.X--
+		if checkCollision() {
+			curPos.X++
+		}
+	}
+	if keyPressed(raylib.KEY_RIGHT) {
+		curPos.X++
+		if checkCollision() {
+			curPos.X--
+		}
+	}
+	if keyPressed(raylib.KEY_SPACE) || keyPressed(raylib.KEY_UP) || keyPressed(raylib.KEY_DOWN) {
+		rotateShape
+	}
+
+	raylib.beginDrawing
+	raylib.clearBackground raylib.RAYWHITE
+	for y := 0; y < BOARD_HEIGHT; y++ {
+		for x := 0; x < BOARD_WIDTH; x++ {
+			raylib.drawRectangle c.Int(x*BLOCK_SIZE), c.Int(y*BLOCK_SIZE), c.Int(BLOCK_SIZE-1), c.Int(BLOCK_SIZE-1), board[y][x]
+		}
+	}
+
+	for i := 0; i < MAX_BLOCKS; i++ {
+		raylib.drawRectangle c.Int((curPos.X+curShape.Blocks[i].X)*BLOCK_SIZE), c.Int((curPos.Y+curShape.Blocks[i].Y)*BLOCK_SIZE),
+			BLOCK_SIZE-1, BLOCK_SIZE-1, curShape.Color
+	}
+
+	c.sprintf scoreText, c"Score:%d", score
+	raylib.drawText scoreText, 10, 10, 20, raylib.BLACK
+	raylib.endDrawing
+}
+
+for !raylib.windowShouldClose {
+	raylib.beginDrawing
+	raylib.clearBackground raylib.RAYWHITE
+	raylib.drawText c"Game Over", SCREENWIDTH/2-50, SCREENHEIGHT/2-10, 20, raylib.RED
+	raylib.drawText scoreText, SCREENWIDTH/2-50, SCREENHEIGHT/2+10, 20, raylib.BLACK
+	raylib.endDrawing
 }
 ```
 
-The original `tetris.xgo` also draws the active piece and score before it calls `raylib.endDrawing`.
-
 ## Read a native inference example
 
-The LLGo Llama 2 demo drives a C inference library from Go. The caller opens a model checkpoint and tokenizer, constructs the sampler, generates text, and frees all three objects. Its defaults are stories15M.bin and tokenizer.bin. The model files must be supplied separately. The sampler seeds itself from the clock, so the generated text varies. [Upstream guide](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/_demo/c/llama2-c/README.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/_demo/c/llama2-c/run.go)
+This Go program uses LLGo to run the C implementation of Llama 2. Its checkpoint contains model weights and its tokenizer maps text to token IDs. The Go binding includes the C implementation. Save these two files in a new directory for the inference program.
+
+```text title="go.mod"
+module example.com/inference
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
+```
+
+```go title="run.go" verify="go mod tidy && llgo run ."
+package main
+
+import (
+	"github.com/goplus/lib/c"
+	"github.com/goplus/lib/c/llama2"
+	"github.com/goplus/lib/c/time"
+)
+
+func main() {
+	var prompt *c.Char = c.Str("Once upon a time")
+	var checkpointPath *c.Char = c.Str("stories15M.bin")
+	var tokenizerPath *c.Char = c.Str("tokenizer.bin")
+	var temperature, topp c.Float = 1.0, 0.9
+	var steps c.Int = 256
+	var rngSeed uint64 = uint64(time.Time(nil))
+
+loop: // parse command line arguments
+	for {
+		switch c.Getopt(c.Argc, c.Argv, c.Str("m:")) {
+		case 'm':
+			checkpointPath = c.Optarg
+			c.Fprintf(c.Stderr, c.Str("==> use model: %s\n"), checkpointPath)
+		case -1:
+			break loop
+		}
+	}
+	if c.Optind < c.Argc {
+		prompt = c.Index(c.Argv, c.Optind)
+		c.Fprintf(c.Stderr, c.Str("==> prompt: %s\n"), prompt)
+	}
+
+	// build the Transformer via the model .bin file
+	var transformer llama2.Transformer
+	llama2.BuildTransformer(&transformer, checkpointPath)
+
+	// build the Tokenizer via the tokenizer .bin file
+	var tokenizer llama2.Tokenizer
+	llama2.BuildTokenizer(&tokenizer, tokenizerPath, transformer.Config.VocabSize)
+	// build the Sampler
+	var sampler llama2.Sampler
+	llama2.BuildSampler(&sampler, transformer.Config.VocabSize, temperature, topp, rngSeed)
+
+	// run!
+	llama2.Generate(&transformer, &tokenizer, &sampler, prompt, steps)
+
+	// memory and file handles cleanup
+	llama2.FreeSampler(&sampler)
+	llama2.FreeTokenizer(&tokenizer)
+	llama2.FreeTransformer(&transformer)
+}
+```
+
+Fetch the binding, copy its bundled tokenizer into the working directory, and download the 15-million-parameter TinyStories checkpoint (about 61 MB).
+
+```sh
+go mod tidy
+cp "$(go list -m -f '{{.Dir}}' github.com/goplus/lib)/c/llama2/llama2.c/tokenizer.bin" tokenizer.bin
+curl -fL https://huggingface.co/karpathy/tinyllamas/resolve/main/stories15M.bin -o stories15M.bin
+llgo run .
+```
+
+With these defaults, generation starts with `Once upon a time`. To choose a checkpoint and prompt explicitly, run `llgo run . -m stories15M.bin 'Long long ago'`. The sampler uses the clock as its random seed, a temperature of 1.0, and a top-p threshold of 0.9. Generation runs for up to 256 steps. When it returns, the program releases the sampler, tokenizer, and transformer in reverse order.

@@ -29,7 +29,9 @@ cd dev
 pixi shell --locked
 ```
 
-Either shell starts in `dev/`. Both configurations install the pinned Go and LLVM toolchain and native dependencies. They supply `GOFLAGS=-tags=byollvm` to select the environment's LLVM. Retain `byollvm` if you override the tag list. For a manual installation or platform-specific dependencies, use the upstream [development setup](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/CONTRIBUTING.md#manual-development-setup).
+Either shell starts in `dev/`. Both configurations install the pinned Go and LLVM toolchain and native dependencies. They supply `GOFLAGS=-tags=byollvm` to select the environment's LLVM. Retain `byollvm` if you override the tag list.
+
+If you manage the tools yourself, install Go 1.27.0, LLVM/Clang/LLD 22, `pkg-config` 0.29 or later, BDWGC 8.2 or later, libffi, OpenSSL 3, and zlib 1.2 or later. Make the headers, libraries, and `.pc` files available to the native compiler. On macOS use a macOS SDK older than 27. Set `SDKROOT` if you need to select it explicitly. Debugger tests also need LLDB. Some demos use SQLite, cJSON, libuv, or CPython 3.12 or later.
 
 ## Build and run the compiler
 
@@ -46,4 +48,4 @@ The first command prints the compiler identity. The last compiles and runs the c
 
 In an unlocked shell, repeated Bash work can use `./dev/llgo.sh version` or pass another LLGo command to that wrapper. That script supplies `-tags=dev`, which overrides the locked shell's `GOFLAGS=-tags=byollvm`. When you need the pinned LLVM configuration, use the already-built checkout binary or `go run ./cmd/llgo version` inside the locked mise or Pixi shell. The wrapper locates the checkout, builds its CLI, sets `LLGO_ROOT`, and invokes the command from your working directory. To exercise the configured compiler and native dependencies together, run `bash dev/check_devenv.sh` or, on PowerShell, `.\dev\check_devenv.ps1`.
 
-The tag pins the release documented here. Send fixes to the upstream project's development branch following its [contribution guide](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/CONTRIBUTING.md). After setup, [choose checks for the part of the compiler you changed](/docs/llgo/reference-and-internals/contributing/validation).
+To contribute a fix, open a focused pull request from your fork against `xgo-dev/llgo:main`. [Choose checks for your change](/docs/llgo/reference-and-internals/contributing/validation)

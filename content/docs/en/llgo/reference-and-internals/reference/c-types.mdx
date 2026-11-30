@@ -3,7 +3,7 @@ title: Map C types to Go types
 description: Choose Go declarations that match the C ABI and preserve pointer and aggregate layout.
 ---
 
-LLGo's C bindings use Go declarations that represent the C ABI. Match the width and signedness of values crossing the boundary.
+Use the table to declare the parameters and results of a C function in Go. Match the width and signedness specified by the C header for your target. When a pointer refers to a struct or an array, check the layout of the data it points to separately.
 
 | C type | Go type |
 | --- | --- |
@@ -25,12 +25,10 @@ LLGo's C bindings use Go declarations that represent the C ABI. Match the width 
 
 Use the `c` types from `github.com/goplus/lib/c` when the native header uses platform-defined C widths. A C function pointer stored in a struct is represented as a C pointer, while a function pointer parameter can use a Go function type.
 
-In a C parameter list, `T[N]` decays to a pointer, so declare the Go parameter as `*T`. As a struct member the same spelling reserves inline storage for N elements, so use `[N]T`. When crossing a Wasm host boundary, check the [profile’s pointer widths](/docs/llgo/reference-and-internals/reference/webassembly).
+In a C parameter list, `T[N]` decays to a pointer, so declare the Go parameter as `*T`. As a struct member the same spelling reserves inline storage for N elements, so use `[N]T`.
 
-For native structs, see [calling conventions and host layout](/docs/llgo/reference-and-internals/reference/calling-conventions).
-
-When a `structs.HostLayout` record crosses a J32, W32, or other Memory32 boundary, pointer and `uintptr` fields still have the Go host width. Define an explicit 32-bit integer field in the host-facing record and convert it when entering or leaving the native boundary. Do not rely on HostLayout to narrow those fields.
+For a struct shared with C, check the size and offset of each field on the target. On Wasm Memory32, a C pointer occupies four bytes and an ordinary Go pointer occupies eight. This also affects arrays of pointers and fields that follow a pointer. [Go and C widths by Wasm profile](/docs/llgo/reference-and-internals/reference/webassembly#match-go-and-c-layouts) · [Calling conventions and host layout](/docs/llgo/reference-and-internals/reference/calling-conventions)
 
 ## Verify a layout against C
 
-When a binding reads the wrong field, compare what the native compiler and LLVM emitted for the same target. A Go expression such as unsafe.Sizeof may have been folded into a constant before LLGo generated LLVM types. The upstream layout tests compile C records separately and compare their sizes and field offsets with those from translated Go declarations. Match the target and compiler flags, especially flags that change enum width. [Upstream notes](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/type-layout-testing.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/build/cgo_type_layout_test.go)
+When a binding reads the wrong field, compare what the native compiler and LLVM emitted for the same target. A Go expression such as unsafe.Sizeof may have been folded into a constant before LLGo generated LLVM types. The upstream layout tests compile C records separately and compare their sizes and field offsets with those from translated Go declarations. Match the target and compiler flags, especially flags that change enum width.

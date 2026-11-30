@@ -3,7 +3,7 @@ title: 使用 llcppg 生成 C 和 C++ 绑定
 description: 从 C 头文件生成 Go 声明，再用 LLGo 调用原生函数。
 ---
 
-用 `llcppg` 为一个 C 函数生成 Go 绑定，再用 LLGo 编译函数并从 Go 程序调用它。示例环境为 macOS amd64，使用 llcppg `v0.13.7`、LLGo `v1.0.10`、Go `1.27.4` 和 LLVM `22.1.4`。同一生成器也能读取 C++ 头文件。 [llcppg v0.13.7](https://github.com/goplus/llcppg/tree/ac29b35cce4e95b053ffe5a4c224edf04d6024c5)
+用 `llcppg` 为一个 C 函数生成 Go 绑定，再用 LLGo 编译函数并从 Go 程序调用它。示例环境为 macOS amd64，使用 llcppg `v0.13.7`、LLGo `v1.0.10`、Go `1.27.4` 和 LLVM `22.1.4`。同一生成器也能读取 C++ 头文件。
 
 ## 构建生成器
 
@@ -23,7 +23,7 @@ LLCPPG="$PWD/llcppg"
 cd ..
 ```
 
-生成器本身也需要链接 libclang。其 Clang 绑定先在 `llvm-config --libdir` 输出的目录中查找 `-lclang`，再尝试链接器默认的搜索路径。 [Clang 绑定配置](https://github.com/llarhub/clang-c/blob/v0.10.2/llcppg.i.go)
+生成器本身也需要链接 libclang。其 Clang 绑定先在 `llvm-config --libdir` 输出的目录中查找 `-lclang`，再尝试链接器默认的搜索路径。
 
 ## 从头文件生成包
 
@@ -59,7 +59,7 @@ int add(int a, int b);
 ls nativeadd
 ```
 
-生成器会写出 `add.go` 和 `llcppg.pub`。打开 `add.go`，找到 `func Add(a c.Int, b c.Int) c.Int` 及其与 C 符号 `add` 的绑定。头文件声明了函数签名，下面再提供实现。 [生成命令实现](https://github.com/goplus/llcppg/blob/ac29b35cce4e95b053ffe5a4c224edf04d6024c5/cmd/llcppg/gen.go)
+生成器会写出 `add.go` 和 `llcppg.pub`。打开 `add.go`，找到 `func Add(a c.Int, b c.Int) c.Int` 及其与 C 符号 `add` 的绑定。头文件声明了函数签名，下面再提供实现。
 
 ## 链接实现并调用函数
 
@@ -109,6 +109,6 @@ llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
 
 ## 为现有库编写配置
 
-为外部库生成绑定时，将 `Language` 设为 `c` 或 `c++`，在 `Dir` 中指定公开头文件的目录。需要只处理部分头文件时，使用 `Files` 选出具体文件。可在配置的 `LLGoPackage` 字段中填写库的链接参数。设置 `CFlags` 后，生成器还可以为部分内联函数或方法生成原生包装代码。对照原始头文件审阅生成的声明与包装代码。 [生成器配置](https://github.com/goplus/llcppg/blob/ac29b35cce4e95b053ffe5a4c224edf04d6024c5/tool/config.go)
+为外部库生成绑定时，将 `Language` 设为 `c` 或 `c++`，在 `Dir` 中指定公开头文件的目录。需要只处理部分头文件时，使用 `Files` 选出具体文件。可在配置的 `LLGoPackage` 字段中填写库的链接参数。设置 `CFlags` 后，生成器还可以为部分内联函数或方法生成原生包装代码。对照原始头文件审阅生成的声明与包装代码。
 
 如果遗漏声明，检查配置选中了哪些头文件和功能宏。如果 LLGo 报告符号无法解析，运行 `llgo build -x .` 并检查库的搜索路径和目标架构。使用计划发布时所采用的库和编译器版本测试指针所有权、原生布局和回调。 [C 类型映射](/zh-CN/docs/llgo/reference-and-internals/reference/c-types) · [调用约定](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)

@@ -13,4 +13,4 @@ LLGo v1.0.10 后端不支持的选项包括 `-race`、`-msan`、`-asan`、`-pgo`
 
 ## 检查操作系统依赖
 
-调用系统服务的包同时依赖目标操作系统。上游的系统调用内建指令提案讨论了 libc 跳板、直接系统调用和 Windows DLL 调用的编译方式。要判断某个操作是否可用，可先查对应目标的回归测试，再到该系统上运行所用的包。 [上游设计](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/syscall-intrinsics-proposal.md) · [回归测试](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/test/std/syscall/syscall_darwin_test.go)
+调用系统服务的包需要在目标操作系统上测试。例如，在 macOS 上，`syscall.Sysctl("kern.ostype")` 应返回包含 `Darwin` 的字符串和 nil 错误。移植包时，在各受支持的操作系统上运行 `llgo test ./...`，让测试覆盖应用实际调用的系统服务。

@@ -41,8 +41,17 @@ For a board with OpenOCD configured, start the session with `llgo debug -target=
 
 For a browser build, run `llgo debug -target=emscripten -chrome /path/to/chrome .` with the Emscripten toolchain from the [WebAssembly tutorial](/docs/llgo/tutorials/webassembly). LLGo opens an isolated browser profile and serves the session over loopback. Set the breakpoint in DevTools **Sources**, then run from the session page.
 
-For WASI, build the optional `llgo-wasi-debug` host with Rust 1.97 or newer. Run `llgo debug -target=wasi -wasi-host=/path/to/llgo-wasi-debug .`, then set `breakpoint set --name main.main` before running the guest. The debugger host provides the WASI threads interface and is selected independently of the Wasmer runner used by `llgo run -target=wasi`. [WASI debugger host setup](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/test/debug/wasi/host/README.md)
+For WASI, build the optional debugger host from the [LLGo v1.0.10 source tree](/docs/llgo/reference-and-internals/contributing/development) using Rust 1.97 or later. From its root, run the following commands.
+
+```sh
+rustup toolchain install 1.97.0 --profile minimal
+RUSTC="$(rustup which --toolchain 1.97.0 rustc)" rustup run 1.97.0 cargo build --locked --manifest-path test/debug/wasi/host/Cargo.toml
+export LLGO_WASI_HOST="$PWD/test/debug/wasi/host/target/debug/llgo-wasi-debug"
+"$LLGO_WASI_HOST" --version
+```
+
+Return to the application module and run `llgo debug -target=wasi .`. At the LLDB prompt, run `breakpoint set --name main.main`, then `run`. The debugger host provides the WASI threads interface. Ordinary WASI execution uses its own Wasmer runner.
 
 ## Keep source information in deployment builds
 
-`llgo debug` requires DWARF and rejects `-ldflags=-w` and `-debug-artifact=none`. Explicit native builds can preserve DWARF with `-ldflags=-w=false`. On macOS, keep any associated debug objects or the matching `.dSYM` bundle with the executable. For WebAssembly, `-debug-artifact=embedded` keeps DWARF in the module, and `-debug-artifact=external` writes a matching sibling `.debug.wasm`. For a supported firmware target, `-debug-artifact=host` keeps DWARF in the host ELF while the deployment image stays separate. [Upstream debugger options and target support](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/debugging.md)
+`llgo debug` requires DWARF and rejects `-ldflags=-w` and `-debug-artifact=none`. Explicit native builds can preserve DWARF with `-ldflags=-w=false`. On macOS, keep any associated debug objects or the matching `.dSYM` bundle with the executable. For WebAssembly, `-debug-artifact=embedded` keeps DWARF in the module, and `-debug-artifact=external` writes a matching sibling `.debug.wasm`. For a supported firmware target, `-debug-artifact=host` keeps DWARF in the host ELF while the deployment image stays separate.

@@ -44,9 +44,23 @@ sudo apt-get install libgc-dev pkg-config
 | 原生 ABI | 工具链和依赖 |
 | --- | --- |
 | MSVC | 使用对应架构的 Visual Studio 开发人员命令行和 Windows SDK。安装原生 LLVM，并选用匹配的 vcpkg 三元组（`x86-windows`、`x64-windows` 或 `arm64-windows`）。 |
-| MinGW | amd64 使用 MSYS2 CLANG64，arm64 使用 CLANGARM64。386 目标按上游的 i686 LLVM MinGW 配置准备。 |
+| MinGW | amd64 使用 MSYS2 CLANG64，arm64 使用 CLANGARM64。386 目标使用 llvm-mingw 20260616 的 `i686-w64-mingw32-clang` 驱动、UCRT 及 32 位 GNU 目标库。 |
 
-确保编译器、头文件、导入库、运行时 DLL 和 `pkg-config` 元数据来自同一套环境。如果包管理器提供的命令是 `pkgconf.exe`，上游 Windows 指南为两种环境分别提供了 `pkg-config.cmd`，用于选择对应的原生库搜索路径。[v1.0.10 的 Windows 配置说明](https://github.com/xgo-dev/llgo/blob/v1.0.10/WINDOWS.md) · [固定版本的依赖配置](https://github.com/xgo-dev/llgo/blob/v1.0.10/.github/actions/setup-deps/action.yml)
+编译器、头文件、导入库、运行时 DLL 和包元数据必须匹配同一 ABI 和架构。如果 PowerShell 只能找到 `pkgconf.exe`，将符合当前环境的脚本保存为 `PATH` 中某个目录下的 `pkg-config.cmd`，并将安装目录和目标三元组换成自己的配置。
+
+**MSVC 与 vcpkg**
+
+```bat title="pkg-config.cmd"
+@echo off
+"C:\dev\vcpkg-installed\x64-windows\tools\pkgconf\pkgconf.exe" --dont-define-prefix "--with-path=C:\dev\vcpkg-installed\x64-windows\lib\pkgconfig" "--with-path=C:\dev\vcpkg-installed\x64-windows\share\pkgconfig" %*
+```
+
+**MinGW 与 MSYS2 CLANG64**
+
+```bat title="pkg-config.cmd"
+@echo off
+"C:\msys64\clang64\bin\pkgconf.exe" --define-prefix "--with-path=C:\msys64\clang64\lib\pkgconfig" %*
+```
 
 在准备执行构建的同一个终端中进行检查。
 

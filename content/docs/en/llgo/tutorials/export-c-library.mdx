@@ -65,4 +65,14 @@ xcrun clang -I. caller/main.c -L. -ladd -o caller/demo
 
 If the executable cannot load the library, run `otool -L caller/demo` to find the path recorded at link time. Keep the library at that path for this example.
 
-The commands above were verified on macOS amd64. The upstream export example also exercises `c-archive` and includes C link commands for other host toolchains. Use the matching library format and C linker for the intended host. [Export example at LLGo v1.0.10](https://github.com/xgo-dev/llgo/tree/v1.0.10/_demo/go/export)
+On macOS, you can also link the same caller against a static archive. LLGo generates `libadd.h` for both formats. When linking the archive, supply the native runtime libraries to the C linker.
+
+```sh
+llgo build -buildmode=c-archive -o libadd.a .
+xcrun clang -I. caller/main.c libadd.a $(pkg-config --libs bdw-gc libffi) -lpthread -lm -lresolv -o caller/static-demo
+./caller/static-demo
+```
+
+```text
+42
+```
