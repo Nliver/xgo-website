@@ -18,9 +18,9 @@ Follow [your first LLGo program](/docs/llgo/getting-started/first-program) to cr
   <Card title="Write native bindings" href="/docs/llgo/tutorials/native-library" description="Bind a C or C++ symbol, attach wrapper files, and reuse a native library from Go." />
   <Card title="Use Python" href="/docs/llgo/tutorials/python" description="Call Python modules through LLGo's py bindings and keep the Python environment explicit." />
   <Card title="Target WebAssembly" href="/docs/llgo/tutorials/webassembly" description="Select a WebAssembly profile, build an artifact, and choose its host runner." />
-  <Card title="Build for embedded devices" href="/docs/llgo/embedded" description="Choose a target, emit firmware formats, and run with a device or emulator." />
-  <Card title="Inside the compiler" href="/docs/llgo/compiler" description="Follow a Go package from source selection through LLVM optimization and linking, then see how the runtime executes it." />
-  <Card title="Understand the toolchain" href="/docs/llgo/toolchain" description="Learn commands, Go compatibility boundaries, modules, and compiler-specific flags." />
+  <Card title="Build for embedded devices" href="/docs/llgo/compilation-targets/embedded" description="Choose a target, emit firmware formats, and run with a device or emulator." />
+  <Card title="Inside the compiler" href="/docs/llgo/reference-and-internals/compiler" description="Follow a Go package from source selection through LLVM optimization and linking, then see how the runtime executes it." />
+  <Card title="Understand the toolchain" href="/docs/llgo/build-test-debug/toolchain" description="Learn commands, Go compatibility boundaries, modules, and compiler-specific flags." />
 </Cards>
 
 ## What LLGo provides
@@ -31,7 +31,7 @@ Follow [your first LLGo program](/docs/llgo/getting-started/first-program) to cr
 - Python bindings through the `github.com/goplus/lib/py` packages and the llpyg binding layer.
 - A Go-compatible package workflow with an explicit compatibility contract for commands and flags.
 
-The standard Go library is supported on the documented native platforms. Other targets can have different operating-system services and runtime limits. Read [target support](/docs/llgo/reference/targets) before choosing a deployment profile.
+The standard Go library is supported on the documented native platforms. Other targets can have different operating-system services and runtime limits. Read [target support](/docs/llgo/compilation-targets/targets) before choosing a deployment profile.
 
 ## Version and runtime model
 
@@ -43,7 +43,7 @@ Native goroutines map one-to-one to operating-system threads and use native stac
 
 - [Install LLGo](/docs/llgo/getting-started/installation)
 - [Compile your first program](/docs/llgo/getting-started/first-program)
-- [Call C, C++, and Python](/docs/llgo/interoperability)
-- [Read the command reference](/docs/llgo/toolchain/commands)
-- [Run tests and collect coverage](/docs/llgo/testing)
-- [Contribute to LLGo](/docs/llgo/contributing)
+- [Call C, C++, and Python](/docs/llgo/language-support/interoperability)
+- [Read the command reference](/docs/llgo/build-test-debug/toolchain/commands)
+- [Run tests and collect coverage](/docs/llgo/build-test-debug/testing)
+- [Contribute to LLGo](/docs/llgo/reference-and-internals/contributing)

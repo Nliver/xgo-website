@@ -113,6 +113,6 @@ The `LLGoFiles` flags can use literal options or a whitelisted `$(pkg-config ...
 - For an architecture mismatch, run `llgo env GOOS GOARCH` and compare the target with the architecture of the selected native library. On macOS or Linux, `file` can identify the architecture of a library or executable.
 - If the binary links but returns an unexpected result, compare the Go declaration against the native definition, including parameter widths, signedness, return type, and calling convention.
 
-See how to select native sources with build constraints and how to bind pointers, structs, callbacks, or variables. [LLGoFiles](/docs/llgo/native-files) · [Calling conventions](/docs/llgo/reference/calling-conventions)
+See how to select native sources with build constraints and how to bind pointers, structs, callbacks, or variables. [LLGoFiles](/docs/llgo/reference-and-internals/native-files) · [Calling conventions](/docs/llgo/reference-and-internals/reference/calling-conventions)
 
 If the library already provides a Go package that declares the native calls, start with that package. [Use LLGo bindings](/docs/llgo/tutorials/bindings)

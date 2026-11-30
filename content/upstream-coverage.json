@@ -29,7 +29,7 @@
             "/docs/getting-started/installation",
             "/docs/interoperability/go",
             "/docs/toolchain/repl",
-            "/docs/llgo/interoperability",
+            "/docs/llgo/language-support/interoperability",
             "/docs/examples/overview",
             "/docs/blog",
             "/docs/blog/goodbye-printf",
@@ -56,8 +56,8 @@
           "type": "user-documentation",
           "status": "topic-adaptation",
           "siteUrls": [
-            "/docs/llgo/interoperability",
-            "/docs/llgo/examples"
+            "/docs/llgo/language-support/interoperability",
+            "/docs/llgo/bindings-and-examples/examples"
           ],
           "reviewStatus": "technical-review"
         },

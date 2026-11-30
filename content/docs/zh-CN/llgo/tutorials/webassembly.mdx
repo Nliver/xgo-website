@@ -32,7 +32,7 @@ llgo env -target=wasi LLGO_TARGET_WASM_PROFILE LLGO_TARGET_WASM_PROVIDER
 llgo env -target=emscripten LLGO_TARGET_WASM_PROFILE LLGO_TARGET_WASM_PROVIDER
 ```
 
-第一条命令输出 `w32` 和 `wasi`，第二条输出 `j32` 和 `emscripten`。用 `llgo env -json -target=wasi` 或 `llgo env -json -target=emscripten` 查看完整配置。关注 `LLGO_TARGET_LLVM_TARGET`、`LLGO_TARGET_GOOS`、`LLGO_TARGET_GOARCH` 和 `LLGO_TARGET_EMULATOR`。没有前缀的 `GOOS` 和 `GOARCH` 描述的是当前 Go 环境。[WebAssembly 目标配置](/zh-CN/docs/llgo/reference/webassembly)
+第一条命令输出 `w32` 和 `wasi`，第二条输出 `j32` 和 `emscripten`。用 `llgo env -json -target=wasi` 或 `llgo env -json -target=emscripten` 查看完整配置。关注 `LLGO_TARGET_LLVM_TARGET`、`LLGO_TARGET_GOOS`、`LLGO_TARGET_GOARCH` 和 `LLGO_TARGET_EMULATOR`。没有前缀的 `GOOS` 和 `GOARCH` 描述的是当前 Go 环境。[WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)
 
 克隆对应版本的 LLGo 源码。后面会用到其中的 WASI 运行器安装脚本，以及 Emscripten 的配套文件。
 
@@ -84,6 +84,6 @@ Hello, LLGo
 
 ## 选择适合的 JavaScript 接口
 
-设置 `GOOS=js GOARCH=wasm` 会选用与 Go 兼容的 JavaScript 接口，并生成 LLGo 自带的 `wasm_exec.js` 加载器。运行时要使用与二进制文件配套的加载器。若需使用 Memory64，请选择 `-target=emscripten-memory64` 和对应的 Memory64 运行器。宿主导入项与栈设置见 [WebAssembly 目标配置](/zh-CN/docs/llgo/reference/webassembly)。
+设置 `GOOS=js GOARCH=wasm` 会选用与 Go 兼容的 JavaScript 接口，并生成 LLGo 自带的 `wasm_exec.js` 加载器。运行时要使用与二进制文件配套的加载器。若需使用 Memory64，请选择 `-target=emscripten-memory64` 和对应的 Memory64 运行器。宿主导入项与栈设置见 [WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)。
 
-首次构建成功后，可继续查阅[目标平台参考](/zh-CN/docs/llgo/reference/targets)、[WebAssembly 目标配置](/zh-CN/docs/llgo/reference/webassembly)和 [LLGo 命令兼容性](/zh-CN/docs/llgo/toolchain/go-compatibility)。
+首次构建成功后，可继续查阅[目标平台参考](/zh-CN/docs/llgo/compilation-targets/targets)、[WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)和 [LLGo 命令兼容性](/zh-CN/docs/llgo/build-test-debug/toolchain/go-compatibility)。
