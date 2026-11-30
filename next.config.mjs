@@ -4,12 +4,10 @@ const withMDX = createMDX();
 const localePrefixes = ['', '/zh-CN'];
 const pageRoutes = localePrefixes.flatMap((locale) => [`${locale}/docs`, `${locale}/blog`]);
 const movedDocs = [
-  ['ecosystem/:project(llgo|ixgo|xbuilder|spx|mcp|yap|cobra)', ':project'],
+  ['ecosystem/:project(ixgo|xbuilder|spx|mcp|yap|cobra)', ':project'],
   ['ecosystem/ixgo-host', 'ixgo/embedding'],
   ['ecosystem/spx-cli', 'spx/cli'],
   ['ecosystem/spx-animation-audio', 'spx/animation-audio'],
-  ['interoperability/llgo', 'llgo/interoperability'],
-  ['examples/llgo-demos', 'llgo/examples'],
   ['examples/:game(aircraft-war|flappy-calf|maze-play)', 'spx/examples/:game'],
 ];
 
