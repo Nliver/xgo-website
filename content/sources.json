@@ -10479,6 +10479,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "_demo/go/export/use/Makefile"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/clite/bdwgc/config_default.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/goflags/ldflags.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -10511,6 +10521,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "_demo/go/export/use/Makefile"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/clite/bdwgc/config_default.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/goflags/ldflags.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",

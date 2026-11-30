@@ -16,7 +16,7 @@ mkdir caller
 
 Save this file as `main.go` in the module root. The `//export Add32` directive asks LLGo to publish a C entry point named `Add32`.
 
-```go title="main.go" verify="llgo build -buildmode=c-shared -o libadd.dylib . && xcrun clang -I. caller/main.c -L. -ladd -o caller/demo && ./caller/demo"
+```go title="main.go" verify='llgo build -buildmode=c-shared -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o libadd.dylib . && xcrun clang -I. caller/main.c -L. -ladd -o caller/demo && ./caller/demo'
 package main
 
 //export Add32
@@ -27,10 +27,12 @@ func Add32(a, b int32) int32 {
 func main() {}
 ```
 
-Build the library from the module root.
+The shared library links the LLGo runtime, which uses BDWGC (the Boehm garbage collector). Run `pkg-config --libs bdw-gc` to check that it can find the library. If the check fails and BDWGC is installed in a custom location, add the directory containing `bdw-gc.pc` to `PKG_CONFIG_PATH`.
+
+Build the library from the module root. Pass the library search path from `pkg-config` to the external linker.
 
 ```sh
-llgo build -buildmode=c-shared -o libadd.dylib .
+llgo build -buildmode=c-shared -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o libadd.dylib .
 ```
 
 LLGo produces `libadd.dylib` and `libadd.h`. The generated header declares `int32_t Add32(int32_t a, int32_t b)`. Use that header in the C build so it sees the exact signature LLGo generated. [Calling conventions and type mappings](/docs/llgo/reference-and-internals/reference/calling-conventions)
