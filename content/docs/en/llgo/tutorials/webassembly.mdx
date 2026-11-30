@@ -32,7 +32,7 @@ llgo env -target=wasi LLGO_TARGET_WASM_PROFILE LLGO_TARGET_WASM_PROVIDER
 llgo env -target=emscripten LLGO_TARGET_WASM_PROFILE LLGO_TARGET_WASM_PROVIDER
 ```
 
-The first command prints `w32` and `wasi`. The second prints `j32` and `emscripten`. For the full settings, run `llgo env -json -target=wasi` or `llgo env -json -target=emscripten`. Look for `LLGO_TARGET_LLVM_TARGET`, `LLGO_TARGET_GOOS`, `LLGO_TARGET_GOARCH`, and `LLGO_TARGET_EMULATOR`. The unprefixed `GOOS` and `GOARCH` describe the current Go environment. [WebAssembly profiles](/docs/llgo/reference/webassembly)
+The first command prints `w32` and `wasi`. The second prints `j32` and `emscripten`. For the full settings, run `llgo env -json -target=wasi` or `llgo env -json -target=emscripten`. Look for `LLGO_TARGET_LLVM_TARGET`, `LLGO_TARGET_GOOS`, `LLGO_TARGET_GOARCH`, and `LLGO_TARGET_EMULATOR`. The unprefixed `GOOS` and `GOARCH` describe the current Go environment. [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly)
 
 Clone the matching upstream source. You will use this checkout for the WASI runner installer and the Emscripten support files.
 
@@ -84,6 +84,6 @@ Keep `hello.mjs` and `hello.wasm` with the generated support files, including `w
 
 ## Choose the JavaScript API deliberately
 
-`GOOS=js GOARCH=wasm` selects the Go-compatible JavaScript API and generates an LLGo `wasm_exec.js` loader. Use that loader with its matching binary. For Memory64, select `-target=emscripten-memory64` and the Memory64 runner. See the reference for details on host imports and stack settings. [WebAssembly profiles](/docs/llgo/reference/webassembly)
+`GOOS=js GOARCH=wasm` selects the Go-compatible JavaScript API and generates an LLGo `wasm_exec.js` loader. Use that loader with its matching binary. For Memory64, select `-target=emscripten-memory64` and the Memory64 runner. See the reference for details on host imports and stack settings. [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly)
 
-After the first successful build, continue with [target reference](/docs/llgo/reference/targets), [WebAssembly profiles](/docs/llgo/reference/webassembly), and [LLGo command compatibility](/docs/llgo/toolchain/go-compatibility).
+After the first successful build, continue with [target reference](/docs/llgo/compilation-targets/targets), [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly), and [LLGo command compatibility](/docs/llgo/build-test-debug/toolchain/go-compatibility).

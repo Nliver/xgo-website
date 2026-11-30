@@ -79,7 +79,7 @@ example.com/llgo-migration
 example.com/llgo-migration/greeting
 ```
 
-The `./...` pattern selects packages under the current directory. LLGo delegates package listing to Go with LLGo's source-selection rules, which matter when a project uses compiler-specific build tags or target-dependent files. Native commands use the module graph to resolve imports. [Go command compatibility](/docs/llgo/toolchain/go-compatibility)
+The `./...` pattern selects packages under the current directory. LLGo delegates package listing to Go with LLGo's source-selection rules, which matter when a project uses compiler-specific build tags or target-dependent files. Native commands use the module graph to resolve imports. [Go command compatibility](/docs/llgo/build-test-debug/toolchain/go-compatibility)
 
 Run the existing test and check that each compiler can build both packages.
 
@@ -115,12 +115,12 @@ GOBIN="$PWD/bin/llgo" llgo install ./...
 ./bin/llgo/llgo-migration
 ```
 
-Each executable prints `Hello, LLGo!`. LLGo installs from the current module graph. For a command in an external module, use a module with pinned dependencies or build from a checkout at the desired revision. LLGo v1.0.10 rejects `package@version` operands for both `run` and `install`. [Manage modules with LLGo](/docs/llgo/toolchain/modules)
+Each executable prints `Hello, LLGo!`. LLGo installs from the current module graph. For a command in an external module, use a module with pinned dependencies or build from a checkout at the desired revision. LLGo v1.0.10 rejects `package@version` operands for both `run` and `install`. [Manage modules with LLGo](/docs/llgo/build-test-debug/toolchain/modules)
 
 ## Check your own module
 
-Run the same list, test, and build commands from your project's module root. Inspect file selection with `llgo list -json ./...` when a package uses build tags or platform-specific sources. Confirm the build flags used by your scripts and in `GOFLAGS`. LLGo v1.0.10 rejects flags such as `-race`, `-msan`, `-asan`, `-pgo`, `-linkshared`, `-trimpath`, and `-buildvcs`. Keep workflows that require those controls on the standard Go toolchain. [Go command compatibility](/docs/llgo/toolchain/go-compatibility)
+Run the same list, test, and build commands from your project's module root. Inspect file selection with `llgo list -json ./...` when a package uses build tags or platform-specific sources. Confirm the build flags used by your scripts and in `GOFLAGS`. LLGo v1.0.10 rejects flags such as `-race`, `-msan`, `-asan`, `-pgo`, `-linkshared`, `-trimpath`, and `-buildvcs`. Keep workflows that require those controls on the standard Go toolchain. [Go command compatibility](/docs/llgo/build-test-debug/toolchain/go-compatibility)
 
-Run representative workloads as well as package tests. LLGo's native goroutines map one-to-one to operating-system threads with fixed native stacks, and hosted native builds use the conservative Boehm garbage collector by default. Check peak concurrency, deep recursion, and memory use when those behaviors matter to your application. [LLGo runtime model](/docs/llgo/compiler/runtime)
+Run representative workloads as well as package tests. LLGo's native goroutines map one-to-one to operating-system threads with fixed native stacks, and hosted native builds use the conservative Boehm garbage collector by default. Check peak concurrency, deep recursion, and memory use when those behaviors matter to your application. [LLGo runtime model](/docs/llgo/reference-and-internals/compiler/runtime)
 
 If a package needs a native dependency, verify the library and headers match the build target. Check the library search path for an error such as `-lgc` not found, and inspect the library architecture and exported symbols when linking fails on a native symbol. [Check the build environment](/docs/llgo/getting-started/environment) · [Call a native library](/docs/llgo/tutorials/native-library)

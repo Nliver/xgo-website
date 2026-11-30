@@ -815,7 +815,7 @@
         "demo/mixgo/README.md"
       ]
     },
-    "content/docs/en/llgo/interoperability.mdx": {
+    "content/docs/en/llgo/language-support/interoperability.mdx": {
       "sourcePath": "README.md",
       "additionalSourcePaths": [
         "demo/_llgo/chello/hello.xgo",
@@ -941,7 +941,7 @@
       "applicableVersion": "source-snapshot",
       "sourceCheckedAt": "2026-11-29"
     },
-    "content/docs/en/llgo/examples.mdx": {
+    "content/docs/en/llgo/bindings-and-examples/examples.mdx": {
       "sourcePath": "demo/_llgo/hello/hello.xgo",
       "additionalSourcePaths": [
         "demo/_llgo/hellollgo/README.md",
@@ -3304,7 +3304,7 @@
       "translationReviewStatus": "pending",
       "sourceCheckedAt": "2026-11-29"
     },
-    "content/docs/zh-CN/llgo/examples.mdx": {
+    "content/docs/zh-CN/llgo/bindings-and-examples/examples.mdx": {
       "sourcePath": "demo/_llgo/hello/hello.xgo",
       "additionalSourcePaths": [
         "demo/_llgo/hellollgo/README.md",
@@ -3351,7 +3351,7 @@
         }
       ],
       "locale": "zh-CN",
-      "translationOf": "content/docs/en/llgo/examples.mdx",
+      "translationOf": "content/docs/en/llgo/bindings-and-examples/examples.mdx",
       "translationReviewStatus": "pending",
       "sourceCheckedAt": "2026-11-27"
     },
@@ -3477,7 +3477,7 @@
       "translationOf": "content/docs/en/(xgo)/ecosystem/hdq.mdx",
       "translationReviewStatus": "pending"
     },
-    "content/docs/zh-CN/llgo/interoperability.mdx": {
+    "content/docs/zh-CN/llgo/language-support/interoperability.mdx": {
       "sourcePath": "README.md",
       "additionalSourcePaths": [
         "demo/_llgo/chello/hello.xgo",
@@ -3495,7 +3495,7 @@
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
       "locale": "zh-CN",
-      "translationOf": "content/docs/en/llgo/interoperability.mdx",
+      "translationOf": "content/docs/en/llgo/language-support/interoperability.mdx",
       "translationReviewStatus": "pending",
       "sourceCheckedAt": "2026-11-27",
       "externalSources": [
@@ -4302,7 +4302,7 @@
       "translationOf": "content/docs/en/(xgo)/reference/mini-specification.mdx",
       "translationReviewStatus": "pending"
     },
-    "content/docs/en/llgo/native-files.mdx": {
+    "content/docs/en/llgo/reference-and-internals/native-files.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -4811,7 +4811,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/reference/index.mdx": {
+    "content/docs/en/llgo/reference-and-internals/reference/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -4848,7 +4848,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/reference/c-types.mdx": {
+    "content/docs/en/llgo/reference-and-internals/reference/c-types.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -4870,7 +4870,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/reference/linknames.mdx": {
+    "content/docs/en/llgo/reference-and-internals/reference/linknames.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -4897,7 +4897,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/reference/calling-conventions.mdx": {
+    "content/docs/en/llgo/reference-and-internals/reference/calling-conventions.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -4924,7 +4924,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/reference/targets.mdx": {
+    "content/docs/en/llgo/compilation-targets/targets.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -4961,7 +4961,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/toolchain/index.mdx": {
+    "content/docs/en/llgo/build-test-debug/toolchain/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -4983,7 +4983,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/toolchain/commands.mdx": {
+    "content/docs/en/llgo/build-test-debug/toolchain/commands.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5020,7 +5020,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/toolchain/go-compatibility.mdx": {
+    "content/docs/en/llgo/build-test-debug/toolchain/go-compatibility.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5042,7 +5042,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/toolchain/modules.mdx": {
+    "content/docs/en/llgo/build-test-debug/toolchain/modules.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5069,7 +5069,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/debugging/index.mdx": {
+    "content/docs/en/llgo/build-test-debug/debugging/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5091,7 +5091,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/debugging/debug-sessions.mdx": {
+    "content/docs/en/llgo/build-test-debug/debugging/debug-sessions.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5123,7 +5123,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/debugging/size-reports.mdx": {
+    "content/docs/en/llgo/build-test-debug/debugging/size-reports.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5150,7 +5150,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/testing/index.mdx": {
+    "content/docs/en/llgo/build-test-debug/testing/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5177,7 +5177,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/testing/test-packages.mdx": {
+    "content/docs/en/llgo/build-test-debug/testing/test-packages.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5214,7 +5214,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/testing/coverage.mdx": {
+    "content/docs/en/llgo/build-test-debug/testing/coverage.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5241,7 +5241,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/embedded/index.mdx": {
+    "content/docs/en/llgo/compilation-targets/embedded/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5278,7 +5278,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/embedded/targets.mdx": {
+    "content/docs/en/llgo/compilation-targets/embedded/targets.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5315,7 +5315,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/embedded/build-and-flash.mdx": {
+    "content/docs/en/llgo/compilation-targets/embedded/build-and-flash.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5362,7 +5362,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/contributing/index.mdx": {
+    "content/docs/en/llgo/reference-and-internals/contributing/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5384,7 +5384,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/contributing/development.mdx": {
+    "content/docs/en/llgo/reference-and-internals/contributing/development.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5436,7 +5436,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/contributing/validation.mdx": {
+    "content/docs/en/llgo/reference-and-internals/contributing/validation.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5520,7 +5520,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/reference/webassembly.mdx": {
+    "content/docs/en/llgo/reference-and-internals/reference/webassembly.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -5577,7 +5577,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/toolchain/build-options.mdx": {
+    "content/docs/en/llgo/build-test-debug/toolchain/build-options.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -5609,7 +5609,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/debugging/diagnostics.mdx": {
+    "content/docs/en/llgo/build-test-debug/debugging/diagnostics.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -5631,7 +5631,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/compiler/index.mdx": {
+    "content/docs/en/llgo/reference-and-internals/compiler/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -5658,7 +5658,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/compiler/pipeline.mdx": {
+    "content/docs/en/llgo/reference-and-internals/compiler/pipeline.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -5700,7 +5700,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/compiler/runtime.mdx": {
+    "content/docs/en/llgo/reference-and-internals/compiler/runtime.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -5747,7 +5747,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/en/llgo/compiler/inlining.mdx": {
+    "content/docs/en/llgo/reference-and-internals/compiler/inlining.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -5981,7 +5981,7 @@
       "sourceRepository": "goplus/builder",
       "sourceCommit": "92c702b93c8bd29f4af279872a7593a16ef2f48f"
     },
-    "content/docs/zh-CN/llgo/compiler/index.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/compiler/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6007,11 +6007,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/compiler/index.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/compiler/index.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/compiler/inlining.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/compiler/inlining.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -6042,11 +6042,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/compiler/inlining.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/compiler/inlining.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/compiler/pipeline.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/compiler/pipeline.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -6087,11 +6087,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/compiler/pipeline.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/compiler/pipeline.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/compiler/runtime.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/compiler/runtime.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -6137,11 +6137,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/compiler/runtime.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/compiler/runtime.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/contributing/development.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/contributing/development.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6192,11 +6192,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/contributing/development.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/contributing/development.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/contributing/index.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/contributing/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6217,11 +6217,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/contributing/index.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/contributing/index.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/contributing/validation.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/contributing/validation.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6272,11 +6272,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/contributing/validation.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/contributing/validation.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/debugging/debug-sessions.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/debugging/debug-sessions.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6307,11 +6307,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/debugging/debug-sessions.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/debugging/debug-sessions.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/debugging/diagnostics.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/debugging/diagnostics.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -6332,11 +6332,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/debugging/diagnostics.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/debugging/diagnostics.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/debugging/index.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/debugging/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6357,11 +6357,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/debugging/index.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/debugging/index.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/debugging/size-reports.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/debugging/size-reports.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6387,11 +6387,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/debugging/size-reports.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/debugging/size-reports.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/embedded/build-and-flash.mdx": {
+    "content/docs/zh-CN/llgo/compilation-targets/embedded/build-and-flash.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6437,11 +6437,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/embedded/build-and-flash.mdx",
+      "translationOf": "content/docs/en/llgo/compilation-targets/embedded/build-and-flash.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/embedded/index.mdx": {
+    "content/docs/zh-CN/llgo/compilation-targets/embedded/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6477,11 +6477,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/embedded/index.mdx",
+      "translationOf": "content/docs/en/llgo/compilation-targets/embedded/index.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/embedded/targets.mdx": {
+    "content/docs/zh-CN/llgo/compilation-targets/embedded/targets.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6517,7 +6517,7 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/embedded/targets.mdx",
+      "translationOf": "content/docs/en/llgo/compilation-targets/embedded/targets.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
@@ -6666,7 +6666,7 @@
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/native-files.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/native-files.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6697,11 +6697,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/native-files.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/native-files.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/reference/c-types.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/reference/c-types.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6722,11 +6722,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/reference/c-types.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/reference/c-types.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/reference/calling-conventions.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/reference/calling-conventions.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6752,11 +6752,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/reference/calling-conventions.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/reference/calling-conventions.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/reference/index.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/reference/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6792,11 +6792,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/reference/index.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/reference/index.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/reference/linknames.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/reference/linknames.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6822,11 +6822,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/reference/linknames.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/reference/linknames.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/reference/targets.mdx": {
+    "content/docs/zh-CN/llgo/compilation-targets/targets.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6862,11 +6862,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/reference/targets.mdx",
+      "translationOf": "content/docs/en/llgo/compilation-targets/targets.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/reference/webassembly.mdx": {
+    "content/docs/zh-CN/llgo/reference-and-internals/reference/webassembly.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -6922,11 +6922,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/reference/webassembly.mdx",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/reference/webassembly.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/testing/coverage.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/testing/coverage.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6952,11 +6952,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/testing/coverage.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/testing/coverage.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/testing/index.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/testing/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -6982,11 +6982,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/testing/index.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/testing/index.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/testing/test-packages.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/testing/test-packages.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -7022,11 +7022,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/testing/test-packages.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/testing/test-packages.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/toolchain/build-options.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/toolchain/build-options.mdx": {
       "sourcePath": "README.md",
       "contentType": "reference",
       "sourceStatus": "editorial",
@@ -7057,11 +7057,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/toolchain/build-options.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/toolchain/build-options.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/toolchain/commands.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/toolchain/commands.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -7097,11 +7097,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/toolchain/commands.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/toolchain/commands.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/toolchain/go-compatibility.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/toolchain/go-compatibility.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -7122,11 +7122,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/toolchain/go-compatibility.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/toolchain/go-compatibility.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/toolchain/index.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/toolchain/index.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -7147,11 +7147,11 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/toolchain/index.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/toolchain/index.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },
-    "content/docs/zh-CN/llgo/toolchain/modules.mdx": {
+    "content/docs/zh-CN/llgo/build-test-debug/toolchain/modules.mdx": {
       "sourcePath": "README.md",
       "contentType": "guide",
       "sourceStatus": "editorial",
@@ -7177,7 +7177,7 @@
       ],
       "locale": "zh-CN",
       "translationReviewStatus": "pending",
-      "translationOf": "content/docs/en/llgo/toolchain/modules.mdx",
+      "translationOf": "content/docs/en/llgo/build-test-debug/toolchain/modules.mdx",
       "sourceRepository": "xgo-dev/llgo",
       "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     },

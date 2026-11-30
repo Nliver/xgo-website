@@ -79,7 +79,7 @@ example.com/llgo-migration
 example.com/llgo-migration/greeting
 ```
 
-`./...` 用于选择当前目录及其子目录中的包。LLGo 调用 Go 列出包，同时应用 LLGo 的源文件选择规则。如果项目使用编译器专用的构建标签，或按目标平台选择源文件，这些规则会影响结果。在原生目标上，两套工具链都通过模块依赖图解析导入路径。[Go 命令兼容性](/zh-CN/docs/llgo/toolchain/go-compatibility)
+`./...` 用于选择当前目录及其子目录中的包。LLGo 调用 Go 列出包，同时应用 LLGo 的源文件选择规则。如果项目使用编译器专用的构建标签，或按目标平台选择源文件，这些规则会影响结果。在原生目标上，两套工具链都通过模块依赖图解析导入路径。[Go 命令兼容性](/zh-CN/docs/llgo/build-test-debug/toolchain/go-compatibility)
 
 运行已有测试，并检查两个编译器能否分别构建这两个包。
 
@@ -115,12 +115,12 @@ GOBIN="$PWD/bin/llgo" llgo install ./...
 ./bin/llgo/llgo-migration
 ```
 
-两个可执行文件都输出 `Hello, LLGo!`。LLGo 根据当前模块的依赖图安装程序。若要安装其他模块中的命令，请在当前模块中固定依赖版本，或检出所需的源码版本再构建。LLGo v1.0.10 的 `run` 和 `install` 均不接受 `package@version` 形式的参数。[使用 LLGo 管理模块](/zh-CN/docs/llgo/toolchain/modules)
+两个可执行文件都输出 `Hello, LLGo!`。LLGo 根据当前模块的依赖图安装程序。若要安装其他模块中的命令，请在当前模块中固定依赖版本，或检出所需的源码版本再构建。LLGo v1.0.10 的 `run` 和 `install` 均不接受 `package@version` 形式的参数。[使用 LLGo 管理模块](/zh-CN/docs/llgo/build-test-debug/toolchain/modules)
 
 ## 检查自己的模块
 
-在自己的模块根目录重复执行上述列包、测试和构建命令。遇到构建标签或平台专用文件时，用 `llgo list -json ./...` 查看实际选中的文件。检查构建脚本和 `GOFLAGS` 使用的选项。LLGo v1.0.10 不支持 `-race`、`-msan`、`-asan`、`-pgo`、`-linkshared`、`-trimpath` 和 `-buildvcs` 等参数。依赖这些功能的步骤可以继续使用标准 Go 工具链。[Go 命令兼容性](/zh-CN/docs/llgo/toolchain/go-compatibility)
+在自己的模块根目录重复执行上述列包、测试和构建命令。遇到构建标签或平台专用文件时，用 `llgo list -json ./...` 查看实际选中的文件。检查构建脚本和 `GOFLAGS` 使用的选项。LLGo v1.0.10 不支持 `-race`、`-msan`、`-asan`、`-pgo`、`-linkshared`、`-trimpath` 和 `-buildvcs` 等参数。依赖这些功能的步骤可以继续使用标准 Go 工具链。[Go 命令兼容性](/zh-CN/docs/llgo/build-test-debug/toolchain/go-compatibility)
 
-包测试通过后，再运行能代表实际使用场景的负载。LLGo 的本机 goroutine 与操作系统线程一一对应，使用固定大小的原生栈。在有宿主操作系统的平台上，默认使用 Boehm 保守式垃圾回收器。如果应用依赖高并发或深层递归，请检查并发峰值、递归深度和内存用量。[LLGo 运行时](/zh-CN/docs/llgo/compiler/runtime)
+包测试通过后，再运行能代表实际使用场景的负载。LLGo 的本机 goroutine 与操作系统线程一一对应，使用固定大小的原生栈。在有宿主操作系统的平台上，默认使用 Boehm 保守式垃圾回收器。如果应用依赖高并发或深层递归，请检查并发峰值、递归深度和内存用量。[LLGo 运行时](/zh-CN/docs/llgo/reference-and-internals/compiler/runtime)
 
 如果包依赖原生库，请确认库和头文件与构建目标匹配。遇到找不到 `-lgc` 的错误时，检查库的搜索路径。如果链接器找不到原生符号，检查库的架构和实际导出的符号。[检查构建环境](/zh-CN/docs/llgo/getting-started/environment) · [调用原生库](/zh-CN/docs/llgo/tutorials/native-library)

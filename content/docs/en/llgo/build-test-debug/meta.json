@@ -1,0 +1,9 @@
+{
+  "title": "Build, test, and debug",
+  "collapsible": true,
+  "pages": [
+    "toolchain",
+    "testing",
+    "debugging"
+  ]
+}

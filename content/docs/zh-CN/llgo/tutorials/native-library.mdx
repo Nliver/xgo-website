@@ -113,6 +113,6 @@ const (
 - 架构不匹配时，运行 `llgo env GOOS GOARCH`，将构建目标与所用原生库的架构进行比较。在 macOS 或 Linux 上，可以用 `file` 查看库或可执行文件的架构。
 - 如果链接成功但程序返回了意外结果，请对照 Go 声明和本机定义，检查参数位宽、有无符号、返回类型和调用约定。
 
-需要用构建约束选择原生源文件，或绑定指针、结构体、回调和变量时，可以查阅相关参考。 [LLGoFiles](/zh-CN/docs/llgo/native-files) · [调用约定](/zh-CN/docs/llgo/reference/calling-conventions)
+需要用构建约束选择原生源文件，或绑定指针、结构体、回调和变量时，可以查阅相关参考。 [LLGoFiles](/zh-CN/docs/llgo/reference-and-internals/native-files) · [调用约定](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)
 
 如果目标库已经有 Go 包声明了原生调用，可以直接从这个包入手。 [使用 LLGo 绑定](/zh-CN/docs/llgo/tutorials/bindings)
