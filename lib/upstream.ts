@@ -6,6 +6,7 @@ type PageSource = {
   additionalSourcePaths?: string[];
   sourceCommit?: string;
   sourceCheckedAt?: string;
+  workflowRuns?: string[];
   externalSources?: { repository: string; commit: string; path: string }[];
 };
 
@@ -40,10 +41,13 @@ export function getPageSources(pagePath: string, locale: 'en' | 'zh-CN' = 'en') 
   const licenseUrl = `${upstreamUrl}/blob/${manifest.sourceCommit}/${manifest.licensePath.split('/').map(encodeURIComponent).join('/')}`;
   return {
     files: [record.sourcePath, ...(record.additionalSourcePaths ?? [])].map((path) => ({ path, url: fileUrl(path) })),
-    externalFiles: (record.externalSources ?? []).map(({ repository, commit, path }) => ({
-      label: `${repository}/${path}`,
-      url: `https://github.com/${repository}/blob/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`,
-    })),
+    externalFiles: [
+      ...(record.externalSources ?? []).map(({ repository, commit, path }) => ({
+        label: `${repository}/${path}`,
+        url: `https://github.com/${repository}/blob/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`,
+      })),
+      ...(record.workflowRuns ?? []).map((url) => ({ label: new URL(url).pathname.slice(1), url })),
+    ],
     checkedAt: record.sourceCheckedAt ?? manifest.sourceCheckedAt,
     copyright: manifest.sourceCopyright,
     license: manifest.sourceLicense,

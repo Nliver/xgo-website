@@ -3,33 +3,35 @@ title: Find and use LLAR Hub bindings
 description: Select C and C++ bindings for LLGo and verify the native library each one links.
 ---
 
-LLAR Hub publishes Go bindings for native libraries in separate GitHub repositories. Choose a binding whose API fits the task, then check which native library it links. A Go module downloads the declarations, and its `LLGoPackage` directive tells LLGo where to look for the library that provides the native symbols. [LLAR Hub](https://github.com/llarhub) · [LLGo bindings catalog](https://github.com/xgo-dev/llgo/blob/426d1fd674c1fc01ef7bfef47d401b8b839fe9ef/doc/LLGo-Bindings.md)
+LLAR Hub publishes Go bindings for native libraries in separate GitHub repositories. Choose a binding whose API fits the task, then check which native library it links. A Go module downloads the declarations, and its `LLGoPackage` directive tells LLGo where to look for the library that provides the native symbols.
 
 ## Pick a binding
 
-The linker requirements below come from the binding source at the listed versions.
+Use the module paths and versions in the first column when adding these bindings with `go get`. Install the native library in the last column for the same target as your program.
 
 | Binding | Use it for | Native linker input |
 | --- | --- | --- |
-| [clang-c](https://pkg.go.dev/github.com/llarhub/clang-c) `v0.10.2` | Parse C and C++ and inspect their syntax trees with libclang. | `-lclang`. Uses `llvm-config --libdir` when available. [Binding source](https://github.com/llarhub/clang-c/blob/252bab87c2fb7269c003a488eb7ff0ba4a258dc1/llcppg.i.go) |
-| [llvm-c](https://pkg.go.dev/github.com/llarhub/llvm-c) `v0.6.3` | Create LLVM modules and intermediate representation (IR), or use the LLVM C API for execution engines. | `-lLLVM`. Uses `llvm-config --libdir` when available. [Binding source](https://github.com/llarhub/llvm-c/blob/c666c41423e799fab8d6ffccaaa087de55990cc9/llcppg.i.go) |
-| [py](https://pkg.go.dev/github.com/llarhub/py) `v0.5.0` | Embed CPython and work directly with Python objects through the Python/C API. | `LLGO_LIB_PYTHON` linker flags or `pkg-config --libs python3-embed`. [Binding source](https://github.com/llarhub/py/blob/33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e/llcppg.i.go) |
+| `github.com/llarhub/clang-c` `v0.10.2` | Parse C and C++ and inspect their syntax trees with libclang. | `-lclang`. Uses `llvm-config --libdir` when available. |
+| `github.com/llarhub/llvm-c` `v0.6.3` | Create LLVM modules and intermediate representation (IR), or use the LLVM C API for execution engines. | `-lLLVM`. Uses `llvm-config --libdir` when available. |
+| `github.com/llarhub/py` `v0.5.0` | Embed CPython and work directly with Python objects through the Python/C API. | `LLGO_LIB_PYTHON` linker flags or `pkg-config --libs python3-embed`. |
 
 For imports and wrappers for Python modules such as NumPy, see [goplus/lib](/docs/llgo/bindings-and-examples/ecosystem/lib) and [Call Python from Go](/docs/llgo/tutorials/python).
 
-| Task | More bindings |
-| --- | --- |
-| Read and write data | [cjson](https://github.com/llarhub/cjson), [libxml2](https://github.com/llarhub/libxml2), [libxslt](https://github.com/llarhub/libxslt), [sqlite](https://github.com/llarhub/sqlite), [zlib](https://github.com/llarhub/zlib) |
-| Build graphics and games | [raylib](https://github.com/llarhub/raylib) |
-| Work with networking and asynchronous I/O | [libuv](https://github.com/llarhub/libuv), [openssl](https://github.com/llarhub/openssl) |
-| Embed a scripting language | [lua](https://github.com/llarhub/lua), [v8](https://github.com/llarhub/v8) |
-| Work with native runtimes and toolchains | [bdw-gc](https://github.com/llarhub/bdw-gc), [libc](https://github.com/llarhub/libc), [libcxx](https://github.com/llarhub/libcxx), [llvm](https://github.com/llarhub/llvm) |
+Other LLAR Hub modules use the prefix `github.com/llarhub/` followed by the name below.
 
-The catalog lists V8 for native JavaScript embedding. The [V8 repository snapshot](https://github.com/llarhub/v8/tree/8b6ee771168321d2450fde8008d19923b01290cb) contains a README and license only alongside its Git ignore file. For a runnable JavaScript-hosted application, use the [WebAssembly guide](/docs/llgo/compilation-targets/webassembly).
+| Task | Module names |
+| --- | --- |
+| Read and write data | `cjson`, `libxml2`, `libxslt`, `sqlite`, `zlib` |
+| Build graphics and games | `raylib` |
+| Work with networking and asynchronous I/O | `libuv`, `openssl` |
+| Embed a scripting language | `lua` |
+| Work with native runtimes and toolchains | `bdw-gc`, `libc`, `libcxx`, `llvm` |
+
+At the reviewed revision (`8b6ee771`), the V8 project has no Go binding to import. For a runnable JavaScript-hosted application, use the [WebAssembly guide](/docs/llgo/compilation-targets/webassembly).
 
 ## Call libclang
 
-Use LLGo `v1.0.10`, its native toolchain, and a libclang built for the same operating system and architecture. The verified macOS amd64 toolchain used Go 1.27.4 and LLVM 22.1.4 from the LLGo release archive. Put that LLVM installation's `bin` directory first on `PATH` so the binding's `llvm-config --libdir` command finds its libraries. If you also set `LLVM_CONFIG` to select the compiler's LLVM tools, point it to the `llvm-config` in the same installation. [Compiler tool selection](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/xtool/env/llvm/llvm.go#L47) · [Binding command lookup](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/xtool/env/env.go#L80)
+Use LLGo `v1.0.10`, its native toolchain, and a libclang built for the same operating system and architecture. The verified macOS amd64 toolchain used Go 1.27.4 and LLVM 22.1.4 from the LLGo release archive. Put that LLVM installation's `bin` directory first on `PATH` so the binding's `llvm-config --libdir` command finds its libraries. If you also set `LLVM_CONFIG` to select the compiler's LLVM tools, point it to the `llvm-config` in the same installation.
 
 ```sh
 llgo env LLGO_LLVM_CONFIG LLGO_LLVM_VERSION
@@ -80,6 +82,6 @@ If the linker cannot find libclang, confirm that the directory from `llvm-config
 
 ## LLAR Hub registry proposal
 
-The design proposal describes the `llar.io/project` identity, a registry under `.index`, and a flow where the linker asks LLAR to obtain native artifacts. To build the bindings above, use the native library and linker settings declared by each binding. [LLAR Hub proposal](https://github.com/xgo-dev/llgo/blob/426d1fd674c1fc01ef7bfef47d401b8b839fe9ef/doc/LLAR-Hub.md)
+The design proposal describes the `llar.io/project` identity, a registry under `.index`, and a flow where the linker asks LLAR to obtain native artifacts. To build the bindings above, use the native library and linker settings declared by each binding.
 
 For a library without an existing binding, see [Generate C and C++ bindings](/docs/llgo/bindings-and-examples/ecosystem/llcppg).

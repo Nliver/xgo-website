@@ -95,7 +95,7 @@ extern "C" int32_t add32(int32_t a, int32_t b) {
 
 ## 添加原生依赖
 
-将编译包装代码所需的选项放在 `LLGoFiles` 的冒号前。如果包装代码调用外部库，请单独提供链接器选项。LLGo 自带的 libffi 绑定用 `LLGoFiles` 指定头文件搜索路径，用 `LLGoPackage` 指定链接选项。 [上游 libffi 配置](https://github.com/xgo-dev/llgo/blob/v1.0.10/runtime/internal/clite/ffi/link_flags_default.go)
+将编译包装代码所需的选项放在 `LLGoFiles` 的冒号前。如果包装代码调用外部库，请单独提供链接器选项。LLGo 自带的 libffi 绑定用 `LLGoFiles` 指定头文件搜索路径，用 `LLGoPackage` 指定链接选项。
 
 ```go title="main.go" verify="manual"
 const (

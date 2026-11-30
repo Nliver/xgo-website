@@ -20,4 +20,4 @@ llgo build -gcflags=-m=2 ./...
 
 ## 与标准 Go 编译器对照
 
-只要编译器能证明使用范围在对象生命周期内，Go 源码中的取地址操作也可以使用栈存储。LLGo 还考虑目标布局和垃圾回收要求。上游将前端的存储决策与 Go 1.27.3 对照，再单独测量编译后的程序。排查差异时应一并记录目标平台、源代码、编译器版本和优化选项。前端给出结论之后，LLVM 仍可进一步优化分配。 [上游设计](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/escape-analysis-comparison.md) · [回归测试](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/goescape/precision_test.go)
+只要编译器能证明使用范围在对象生命周期内，Go 源码中的取地址操作也可以使用栈存储。LLGo 还考虑目标布局和垃圾回收要求。上游将前端的存储决策与 Go 1.27.3 对照，再单独测量编译后的程序。排查差异时应一并记录目标平台、源代码、编译器版本和优化选项。前端给出结论之后，LLVM 仍可进一步优化分配。

@@ -3,7 +3,7 @@ title: 使用 goplus/lib
 description: 从 goplus/lib 选择 C、C++ 或 Python 绑定，并在 Go 中调用 Python 的 statistics 模块。
 ---
 
-`github.com/goplus/lib` 是 LLGo 的 C、C++ 和 Python 绑定库。本页的示例和包路径使用 LLGo `v1.0.10` 和 `goplus/lib v0.5.1`。[goplus/lib v0.5.1](https://github.com/goplus/lib/tree/v0.5.1)
+`github.com/goplus/lib` 是 LLGo 的 C、C++ 和 Python 绑定库。本页的示例和包路径使用 LLGo `v1.0.10` 和 `goplus/lib v0.5.1`。
 
 | 包系列 | 示例 | 用途 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ pkg-config --libs python3-embed
 pkg-config --libs bdw-gc
 ```
 
-LLGo 先读取 `LLGO_LIB_PYTHON`。变量为空或未设置时，它使用 `pkg-config --libs python3-embed`。手动覆盖时，可以按 `LLGO_LIB_PYTHON=/path/to/libdir/python3.12` 的格式设置库目录和名称。LLGo 据此添加 `-L` 和 `-l` 选项。库名省略 `lib` 前缀和文件扩展名，并确保该库与使用的 Python 环境匹配。[CPython 链接指令](https://github.com/goplus/lib/blob/v0.5.1/py/python.go) · [LLGo 外部库解析实现](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/build/build.go#L2398)
+LLGo 先读取 `LLGO_LIB_PYTHON`。变量为空或未设置时，它使用 `pkg-config --libs python3-embed`。手动覆盖时，可以按 `LLGO_LIB_PYTHON=/path/to/libdir/python3.12` 的格式设置库目录和名称。LLGo 据此添加 `-L` 和 `-l` 选项。库名省略 `lib` 前缀和文件扩展名，并确保该库与使用的 Python 环境匹配。
 
 将以下代码保存为 `main.go`。
 
@@ -69,6 +69,6 @@ llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
 
 ## 管理 Python 引用
 
-LLGo 的 Go 垃圾回收器和 CPython 的引用计数各自管理对象。示例持有列表和成功返回的结果各一个 Python 引用，并用 `DecRef` 释放。计算平均值时，列表引用仍归调用方所有。在 `py.List` 内部，每个元素转换后的引用会交给 CPython 的 `PyList_SetItem` 接管。调用其他接口时，先查引用所有权规则，再决定是否可以跨越原持有者的生命周期使用借用引用，或将自己持有的引用交给会接管它的函数。[Python Object 方法](https://github.com/goplus/lib/blob/v0.5.1/py/object.go) · [LLGo 如何生成 Python 调用](https://github.com/xgo-dev/llgo/blob/v1.0.10/ssa/python.go)
+LLGo 的 Go 垃圾回收器和 CPython 的引用计数各自管理对象。示例持有列表和成功返回的结果各一个 Python 引用，并用 `DecRef` 释放。计算平均值时，列表引用仍归调用方所有。在 `py.List` 内部，每个元素转换后的引用会交给 CPython 的 `PyList_SetItem` 接管。调用其他接口时，先查引用所有权规则，再决定是否可以跨越原持有者的生命周期使用借用引用，或将自己持有的引用交给会接管它的函数。
 
 把绑定移植到 WebAssembly 或嵌入式目标前，检查构建标签、原生依赖和 `_wrap` 源码。要复现构建结果，请同时记录 LLGo 版本、绑定版本和原生库版本。

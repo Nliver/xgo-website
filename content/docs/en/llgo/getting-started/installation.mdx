@@ -44,9 +44,23 @@ Extract the ZIP matching your host (`386`, `amd64`, or `arm64`) and add its `bin
 | Native ABI | Toolchain and dependencies |
 | --- | --- |
 | MSVC | Use the Visual Studio developer shell and Windows SDK for the selected architecture. Install native LLVM and use the matching vcpkg triplet (`x86-windows`, `x64-windows`, or `arm64-windows`). |
-| MinGW | Use MSYS2 CLANG64 for amd64 or CLANGARM64 for arm64. For a 386 target, use the upstream i686 LLVM MinGW recipe. |
+| MinGW | Use MSYS2 CLANG64 for amd64 or CLANGARM64 for arm64. For a 386 target, use the `i686-w64-mingw32-clang` driver from llvm-mingw 20260616 with UCRT and 32-bit GNU-target libraries. |
 
-Keep the compiler, headers, import libraries, runtime DLLs, and `pkg-config` metadata in one profile. Where the package manager provides `pkgconf.exe`, the Windows guide gives a `pkg-config.cmd` wrapper for each profile, with the corresponding native library search paths. [Windows setup in v1.0.10](https://github.com/xgo-dev/llgo/blob/v1.0.10/WINDOWS.md) · [Pinned dependency setup](https://github.com/xgo-dev/llgo/blob/v1.0.10/.github/actions/setup-deps/action.yml)
+Keep the compiler, headers, import libraries, runtime DLLs, and package metadata in the same ABI and architecture. If PowerShell can find only `pkgconf.exe`, save the wrapper for your profile as `pkg-config.cmd` in a directory on `PATH`. Replace the installation paths and triplet with yours.
+
+**MSVC with vcpkg**
+
+```bat title="pkg-config.cmd"
+@echo off
+"C:\dev\vcpkg-installed\x64-windows\tools\pkgconf\pkgconf.exe" --dont-define-prefix "--with-path=C:\dev\vcpkg-installed\x64-windows\lib\pkgconfig" "--with-path=C:\dev\vcpkg-installed\x64-windows\share\pkgconfig" %*
+```
+
+**MinGW with MSYS2 CLANG64**
+
+```bat title="pkg-config.cmd"
+@echo off
+"C:\msys64\clang64\bin\pkgconf.exe" --define-prefix "--with-path=C:\msys64\clang64\lib\pkgconfig" %*
+```
 
 Run these checks in the same shell you will use to build.
 

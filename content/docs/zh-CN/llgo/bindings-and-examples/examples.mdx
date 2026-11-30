@@ -3,48 +3,44 @@ title: LLGo 示例程序
 description: 使用 LLGo 运行调用 C、C++ 和 Python 库的 XGo 示例。
 ---
 
-安装 LLGo，并确认可以从命令行调用 `llgo`。请在 XGo 源码目录中切换到各示例标注的子目录，再运行相应命令。Python 示例需要 LLGo 配置使用的 Python 运行时。有关环境配置和如何导入原生库及 Python 库，请参阅 [编译第一个 Go 程序](/zh-CN/docs/llgo/getting-started/first-program)与 [LLGo 互操作指南](/zh-CN/docs/llgo/language-support/interoperability)。
+选择一个 XGo 程序，新建空目录，按代码块标注的文件名保存。每个示例都是独立的可执行程序，可在各自的目录中使用同一份模块文件。这些示例使用 XGo 提交 `c70869bd` 和 LLGo v1.0.10。[安装 XGo](/zh-CN/docs/getting-started/installation) · [安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
 
-这些示例共用的模块固定使用 `github.com/goplus/lib v0.2.0`。先用 `xgo go .` 生成 Go 源码，再用 `llgo run .` 运行该包。如果用 `XGO_GOCMD=llgo xgo run .` 跨工具调用，LLGo v1.0.10 会拒绝此版本 XGo 传入的链接器参数。
+```text title="go.mod"
+module example.com/llgo-demo
 
-## Hello World
+go 1.18 // llgo 1.0
 
-在 `demo/_llgo/hello` 中运行。
-
-使用 XGo 内置函数 `echo` 输出一行。
-
-### hello.xgo
-
-```xgo title="hello.xgo" verify="manual"
-echo "Hello world"
+require github.com/goplus/lib v0.2.0
 ```
 
+在示例目录中下载指定版本的绑定，用 XGo 生成 Go 包，再交给 LLGo 运行。修改程序后，重新执行最后两条命令。
+
 ```sh
+go mod download github.com/goplus/lib
 xgo go .
 llgo run .
 ```
 
-## C 标准流
+运行 Python 示例前，为解释器安装版本匹配的 CPython 开发库，用 `pkg-config --modversion python3-embed` 核对版本号。NumPy 和 PyTorch 示例还需要在对应的解释器中安装第三方包，并将虚拟环境的包路径传给可执行文件。[配置 CPython 和 NumPy](/zh-CN/docs/llgo/tutorials/python) · [配置 PyTorch](/zh-CN/docs/llgo/language-support/interoperability)
 
-在 `demo/_llgo/hellollgo` 中运行。
+## Hello World
+
+使用 XGo 内置函数 `echo` 输出一行。
+
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
+echo "Hello world"
+```
+
+## C 标准流
 
 通过 `import "c"` 导入 libc，这是 `import "github.com/goplus/lib/c"` 的简写。示例使用 C 字符串字面量，通过 `printf` 写入标准输出，通过 `fprintf` 写入标准错误。
 
-### hello.xgo
-
-```xgo title="hello.xgo" verify="manual"
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
 import "c"
 
 c.printf c"Hello, llgo!\n"
 c.fprintf c.Stderr, c"Hi, %6.1f\n", 3.14
 ```
-
-```sh
-xgo go .
-llgo run .
-```
-
-程序输出以下各行。
 
 ```text
 Hello, llgo!
@@ -53,70 +49,39 @@ Hi,    3.1
 
 ## 调用 C 的 printf
 
-在 `demo/_llgo/chello` 中运行。
-
 通过 libc 输出一个 C 字符串。
 
-### hello.xgo
-
-```xgo title="hello.xgo" verify="manual"
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
 import "c"
 
 c.printf c"Hello world\n"
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 读取 C++ 字符串
-
-在 `demo/_llgo/cpphello` 中运行。
 
 通过 `cpp/std` 绑定构造一个 C++ 标准库字符串。
 
-### cpphello.xgo
-
-```xgo title="cpphello.xgo" verify="manual"
+```xgo title="cpphello.xgo" verify="xgo go . && llgo run ."
 import "cpp/std"
 
 println std.str("Hello world").str
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 调用 Python 的 print
-
-在 `demo/_llgo/pyhello` 中运行。
 
 把 Python 字符串字面量传给 Python 的输出函数。
 
-### hello.xgo
-
-```xgo title="hello.xgo" verify="manual"
+```xgo title="hello.xgo" verify="xgo go . && llgo run ."
 import "py/std"
 
 std.print py"Hello world"
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 将浮点数转换为 Python 值
-
-在 `demo/_llgo/pyprint` 中运行。
 
 把浮点数封装为 Python 对象，再输出它。
 
-### print.xgo
-
-```xgo title="print.xgo" verify="manual"
+```xgo title="print.xgo" verify="xgo go . && llgo run ."
 import (
 	"py"
 	"py/std"
@@ -126,20 +91,11 @@ x := py.float(3.14)
 std.print(x)
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 调用 Python 的 max
-
-在 `demo/_llgo/pymax` 中运行。
 
 先从 Python 位置参数中找出最大值，再从 Python 列表迭代器中找出最大值。
 
-### pymax.xgo
-
-```xgo title="pymax.xgo" verify="manual"
+```xgo title="pymax.xgo" verify="xgo go . && llgo run ."
 import (
 	"py"
 	"py/std"
@@ -153,20 +109,11 @@ y := std.max(std.iter(list))
 std.print(y)
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 调用 Python 的 math 模块
-
-在 `demo/_llgo/callpy` 中运行。
 
 用 Python 计算 2 的平方根，再用 libc 格式化结果。
 
-### callpy.xgo
-
-```xgo title="callpy.xgo" verify="manual"
+```xgo title="callpy.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"py"
@@ -177,20 +124,11 @@ x := math.sqrt(py.float(2))
 c.printf c"sqrt(2) = %f\n", x.float64
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 用 NumPy 做矩阵加法
-
-在 `demo/_llgo/matrix` 中运行。
 
 在 LLGo 使用的 Python 环境中安装 NumPy。示例把嵌套的 Python 列表传给 `numpy.add`。
 
-### matrix.xgo
-
-```xgo title="matrix.xgo" verify="manual"
+```xgo title="matrix.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"py"
@@ -211,20 +149,11 @@ x := numpy.add(a, b)
 c.printf c"a+b = %s\n", x.str.cStr
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 构建 PyTorch 张量
-
-在 `demo/_llgo/pytensor` 中运行。
 
 在 LLGo 使用的 Python 环境中安装 PyTorch。示例将嵌套的 Python 列表转换为张量。
 
-### tensor.xgo
-
-```xgo title="tensor.xgo" verify="manual"
+```xgo title="tensor.xgo" verify="xgo go . && llgo run ."
 import (
 	"py"
 	"py/std"
@@ -239,20 +168,11 @@ x := torch.tensor(data)
 std.print(x)
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 调用 Python 的 statistics
-
-在 `demo/_llgo/statistics` 中运行。
 
 计算 Python 列表的算术平均值，再通过 libc 输出。
 
-### statistics.xgo
-
-```xgo title="statistics.xgo" verify="manual"
+```xgo title="statistics.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"py"
@@ -264,20 +184,11 @@ mean := statistics.mean(list)
 c.printf c"mean(1, 2, 3, 4, 4) = %f\n", mean.float64
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 延迟调用 C 函数
-
-在 `demo/_llgo/defer` 中运行。
 
 观察程序退出前，延迟调用以相反的顺序执行。
 
-### defer.xgo
-
-```xgo title="defer.xgo" verify="manual"
+```xgo title="defer.xgo" verify="xgo go . && llgo run ."
 import "c"
 
 func f(s string) bool {
@@ -295,20 +206,11 @@ if s := "hello"; f(s) {
 defer c.printf(c"bye\n")
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 格式化自定义错误
-
-在 `demo/_llgo/errors` 中运行。
 
 实现 Go 的 `error` 接口，并将格式化后的错误传给 C。
 
-### errors.xgo
-
-```xgo title="errors.xgo" verify="manual"
+```xgo title="errors.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 )
@@ -332,46 +234,26 @@ e := new("an error")
 c.printf c.allocaCStr(e.error+"\n")
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 启动 goroutine
 
-在 `demo/_llgo/goroutine` 中运行。
+启动一个 goroutine 打印问候语，再关闭通道。主 goroutine 等到通道关闭后才会返回。
 
-这个示例演示 goroutine 语法。程序在没有同步的情况下访问共享的 `done` 标志，因此输出和结束时机取决于运行时行为。
-
-### goroutine.xgo
-
-```xgo title="goroutine.xgo" verify="manual"
+```xgo title="goroutine.xgo" verify="xgo go . && llgo run ."
 import "c"
 
-done := false
+done := make(chan struct{})
 go func() {
 	c.printf c"Hello, goroutine\n"
-	done = true
+	close(done)
 }()
-for !done {
-	c.printf c"."
-}
-```
-
-```sh
-xgo go .
-llgo run .
+<-done
 ```
 
 ## 将比较函数作为回调传给 C
 
-在 `demo/_llgo/qsort` 中运行。
-
 把 lambda 作为 libc 的 `qsort` 函数的比较回调。
 
-### qsort.xgo
-
-```xgo title="qsort.xgo" verify="manual"
+```xgo title="qsort.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"unsafe"
@@ -386,20 +268,11 @@ for v in a {
 }
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 用反射构造切片
-
-在 `demo/_llgo/reflect` 中运行。
 
 构造切片类型，追加整数，再输出通过反射取得的值。
 
-### reflect.xgo
-
-```xgo title="reflect.xgo" verify="manual"
+```xgo title="reflect.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"reflect"
@@ -414,20 +287,11 @@ for i, n := 0, v.len; i < n; i++ {
 }
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 执行 SQLite 查询
-
-在 `demo/_llgo/sqlitedemo` 中运行。
 
 为 LLGo 目标平台安装 SQLite。请在临时目录中运行，示例会删除并重新创建工作目录中的 `test.db`。
 
-### sqlitedemo.xgo
-
-```xgo title="sqlitedemo.xgo" verify="manual"
+```xgo title="sqlitedemo.xgo" verify="xgo go . && llgo run ."
 import (
 	"c"
 	"c/os"
@@ -488,50 +352,262 @@ stmt.close
 db.close
 ```
 
-```sh
-xgo go .
-llgo run .
-```
-
 ## 打开原生 raylib 窗口
 
-在拥有图形环境、且已为 LLGo 目标平台安装 raylib 的环境中，从 `demo/_llgo/tetris` 运行。绑定通过 `pkg-config` 查找 raylib，也可以回退到 `-lraylib`。
+为目标平台安装 raylib，在图形桌面运行。用 `pkg-config --libs raylib` 检查链接参数，将完整的游戏保存为 `tetris.xgo`，再执行页首的 XGo 生成命令和 LLGo 运行命令。
 
-```sh
-pkg-config --libs raylib
-xgo go .
-llgo run .
-```
+窗口大小为 300 × 600 像素，棋盘有 10 列、20 行。左右方向键移动当前方块，空格键、上方向键和下方向键可旋转方块。主循环累加帧间隔，每隔 0.2 秒让方块下落一次。填满一行可得 100 分。新方块在起始位置发生碰撞时，窗口显示最终分数。
 
-游戏会打开一个 300 × 600 像素的窗口，棋盘有 10 列、20 行。按左、右方向键移动，按空格键、上方向键或下方向键旋转。撞到棋盘边界或已锁定方块的移动和旋转会被拒绝。填满一行可获得 100 分，该行上方的内容随之下移。当下一个方块无法生成时，游戏结束画面会显示得分。
+```xgo title="tetris.xgo" verify="xgo go . && llgo run ."
+import (
+	"c"
+	"c/raylib"
+)
 
-可以先阅读 `checkCollision` 和 `clearLines`，了解格子状态如何变化。主循环按帧耗时累计，每隔 0.2 秒让方块下落一次，并将棋盘坐标转换为 raylib 绘图函数所用的像素坐标。示例使用 `c.sprintf` 将分数格式化为 C 字符串，再传给 `raylib.drawText`。
+const (
+	BOARD_WIDTH  = 10
+	BOARD_HEIGHT = 20
+	BLOCK_SIZE   = 30
 
-### 初始化窗口
+	SCREENWIDTH  = 300
+	SCREENHEIGHT = 600
+)
 
-程序使用棋盘常量定义的尺寸初始化 raylib，并将目标帧率设为每秒 60 帧。
+const MAX_BLOCKS = 4
 
-```xgo title="tetris.xgo" verify="manual"
+type Shape struct {
+	Blocks [MAX_BLOCKS]raylib.Vector2
+	Color  raylib.Color
+}
+
+var SHAPES = []Shape{
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 2, Y: 0}, {X: 3, Y: 0}}, Color: raylib.SKYBLUE},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}}, Color: raylib.YELLOW},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}, {X: 2, Y: 1}}, Color: raylib.PURPLE},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 1, Y: 0}, {X: 2, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}}, Color: raylib.GREEN},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 1, Y: 1}, {X: 2, Y: 1}}, Color: raylib.RED},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 0, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}, {X: 2, Y: 1}}, Color: raylib.BLUE},
+	{Blocks: [MAX_BLOCKS]raylib.Vector2{{X: 2, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}, {X: 2, Y: 1}}, Color: raylib.ORANGE},
+}
+
+var board [BOARD_HEIGHT][BOARD_WIDTH]raylib.Color
+
+var curShape Shape
+var curPos raylib.Vector2
+
+var fallTime = c.Float(0)
+var fallSpeed = c.Float(0.2)
+var score = 0
+var scoreText = (*c.Char)(c.malloc(20))
+var gameOver = false
+
+func genShape() {
+	curShape = SHAPES[raylib.getRandomValue(0, 6)]
+	curPos = raylib.Vector2{BOARD_WIDTH/2 - 1, 0}
+}
+
+func checkCollision() bool {
+	for i := 0; i < MAX_BLOCKS; i++ {
+		x := int(curPos.X + curShape.Blocks[i].X)
+		y := int(curPos.Y + curShape.Blocks[i].Y)
+		if x < 0 || x >= BOARD_WIDTH || y >= BOARD_HEIGHT || (y >= 0 && board[y][x] != raylib.BLANK) {
+			return true
+		}
+	}
+	return false
+}
+
+func lockShape() {
+	for i := 0; i < MAX_BLOCKS; i++ {
+		x := int(curPos.X + curShape.Blocks[i].X)
+		y := int(curPos.Y + curShape.Blocks[i].Y)
+		if y >= 0 {
+			board[y][x] = curShape.Color
+		}
+	}
+}
+
+func rotateShape() {
+	rotated := curShape
+	for i := 0; i < MAX_BLOCKS; i++ {
+		x := rotated.Blocks[i].X
+		rotated.Blocks[i].X = -rotated.Blocks[i].Y
+		rotated.Blocks[i].Y = x
+	}
+
+	temp := curShape
+	curShape = rotated
+	if checkCollision() {
+		curShape = temp
+	}
+}
+
+func clearLines() int {
+	linesCleared := 0
+	for y := BOARD_HEIGHT - 1; y >= 0; y-- {
+		lineFull := true
+		for x := 0; x < BOARD_WIDTH; x++ {
+			if board[y][x] == raylib.BLANK {
+				lineFull = false
+				break
+			}
+		}
+		if lineFull {
+			for yy := y; yy > 0; yy-- {
+				for x := 0; x < BOARD_WIDTH; x++ {
+					board[yy][x] = board[yy-1][x]
+				}
+			}
+			for x := 0; x < BOARD_WIDTH; x++ {
+				board[0][x] = raylib.BLANK
+			}
+			y += 1
+			linesCleared += 1
+		}
+	}
+	return linesCleared
+}
+
+func keyPressed(key c.Int) bool {
+	return raylib.isKeyPressed(key) || raylib.isKeyPressedRepeat(key)
+}
+
 raylib.initWindow SCREENWIDTH, SCREENHEIGHT, c"tetris (powered by raylib and XGo)"
 raylib.setTargetFPS 60
-```
+genShape
 
-### 绘制棋盘
-
-每帧先清空背景，再按各格子保存的颜色绘制。矩形的宽、高各减一个像素，给相邻格子留出间隙。
-
-```xgo title="tetris.xgo" verify="manual"
-raylib.beginDrawing
-raylib.clearBackground raylib.RAYWHITE
-for y := 0; y < BOARD_HEIGHT; y++ {
-	for x := 0; x < BOARD_WIDTH; x++ {
-		raylib.drawRectangle c.Int(x*BLOCK_SIZE), c.Int(y*BLOCK_SIZE), c.Int(BLOCK_SIZE-1), c.Int(BLOCK_SIZE-1), board[y][x]
+for !raylib.windowShouldClose && !gameOver {
+	fallTime += raylib.getFrameTime
+	if fallTime >= fallSpeed {
+		fallTime = 0
+		curPos.Y += 1
+		if checkCollision() {
+			curPos.Y -= 1
+			lockShape
+			linesCleared := clearLines()
+			score += linesCleared * 100
+			genShape
+			if checkCollision() {
+				gameOver = true
+			}
+		}
 	}
+
+	if keyPressed(raylib.KEY_LEFT) {
+		curPos.X--
+		if checkCollision() {
+			curPos.X++
+		}
+	}
+	if keyPressed(raylib.KEY_RIGHT) {
+		curPos.X++
+		if checkCollision() {
+			curPos.X--
+		}
+	}
+	if keyPressed(raylib.KEY_SPACE) || keyPressed(raylib.KEY_UP) || keyPressed(raylib.KEY_DOWN) {
+		rotateShape
+	}
+
+	raylib.beginDrawing
+	raylib.clearBackground raylib.RAYWHITE
+	for y := 0; y < BOARD_HEIGHT; y++ {
+		for x := 0; x < BOARD_WIDTH; x++ {
+			raylib.drawRectangle c.Int(x*BLOCK_SIZE), c.Int(y*BLOCK_SIZE), c.Int(BLOCK_SIZE-1), c.Int(BLOCK_SIZE-1), board[y][x]
+		}
+	}
+
+	for i := 0; i < MAX_BLOCKS; i++ {
+		raylib.drawRectangle c.Int((curPos.X+curShape.Blocks[i].X)*BLOCK_SIZE), c.Int((curPos.Y+curShape.Blocks[i].Y)*BLOCK_SIZE),
+			BLOCK_SIZE-1, BLOCK_SIZE-1, curShape.Color
+	}
+
+	c.sprintf scoreText, c"Score:%d", score
+	raylib.drawText scoreText, 10, 10, 20, raylib.BLACK
+	raylib.endDrawing
+}
+
+for !raylib.windowShouldClose {
+	raylib.beginDrawing
+	raylib.clearBackground raylib.RAYWHITE
+	raylib.drawText c"Game Over", SCREENWIDTH/2-50, SCREENHEIGHT/2-10, 20, raylib.RED
+	raylib.drawText scoreText, SCREENWIDTH/2-50, SCREENHEIGHT/2+10, 20, raylib.BLACK
+	raylib.endDrawing
 }
 ```
 
-原始的 `tetris.xgo` 还会在调用 `raylib.endDrawing` 前绘制正在下落的方块和得分。
-
 ## 阅读原生模型推理示例
 
-LLGo 的 Llama 2 示例用 Go 调用 C 推理库。调用方读取模型权重和分词器，创建采样器，生成文本，最后释放这三个对象。默认文件名是 stories15M.bin 和 tokenizer.bin，需要单独准备。采样器使用当前时间作为随机种子，因此每次生成的文字可能不同。 [上游说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/_demo/c/llama2-c/README.md) · [源码](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/_demo/c/llama2-c/run.go)
+这个 Go 程序使用 LLGo 调用 Llama 2 的 C 实现。检查点文件保存模型权重，分词器负责文本与词元编号之间的映射。Go 绑定已包含 C 实现。为推理程序新建目录，将下面两个文件保存在其中。
+
+```text title="go.mod"
+module example.com/inference
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
+```
+
+```go title="run.go" verify="go mod tidy && llgo run ."
+package main
+
+import (
+	"github.com/goplus/lib/c"
+	"github.com/goplus/lib/c/llama2"
+	"github.com/goplus/lib/c/time"
+)
+
+func main() {
+	var prompt *c.Char = c.Str("Once upon a time")
+	var checkpointPath *c.Char = c.Str("stories15M.bin")
+	var tokenizerPath *c.Char = c.Str("tokenizer.bin")
+	var temperature, topp c.Float = 1.0, 0.9
+	var steps c.Int = 256
+	var rngSeed uint64 = uint64(time.Time(nil))
+
+loop: // parse command line arguments
+	for {
+		switch c.Getopt(c.Argc, c.Argv, c.Str("m:")) {
+		case 'm':
+			checkpointPath = c.Optarg
+			c.Fprintf(c.Stderr, c.Str("==> use model: %s\n"), checkpointPath)
+		case -1:
+			break loop
+		}
+	}
+	if c.Optind < c.Argc {
+		prompt = c.Index(c.Argv, c.Optind)
+		c.Fprintf(c.Stderr, c.Str("==> prompt: %s\n"), prompt)
+	}
+
+	// build the Transformer via the model .bin file
+	var transformer llama2.Transformer
+	llama2.BuildTransformer(&transformer, checkpointPath)
+
+	// build the Tokenizer via the tokenizer .bin file
+	var tokenizer llama2.Tokenizer
+	llama2.BuildTokenizer(&tokenizer, tokenizerPath, transformer.Config.VocabSize)
+	// build the Sampler
+	var sampler llama2.Sampler
+	llama2.BuildSampler(&sampler, transformer.Config.VocabSize, temperature, topp, rngSeed)
+
+	// run!
+	llama2.Generate(&transformer, &tokenizer, &sampler, prompt, steps)
+
+	// memory and file handles cleanup
+	llama2.FreeSampler(&sampler)
+	llama2.FreeTokenizer(&tokenizer)
+	llama2.FreeTransformer(&transformer)
+}
+```
+
+下载绑定，把随绑定提供的分词器复制到当前目录，再下载含 1500 万参数的 TinyStories 检查点（约 61 MB）。
+
+```sh
+go mod tidy
+cp "$(go list -m -f '{{.Dir}}' github.com/goplus/lib)/c/llama2/llama2.c/tokenizer.bin" tokenizer.bin
+curl -fL https://huggingface.co/karpathy/tinyllamas/resolve/main/stories15M.bin -o stories15M.bin
+llgo run .
+```
+
+默认提示词为 `Once upon a time`。要指定检查点和提示词，运行 `llgo run . -m stories15M.bin 'Long long ago'`。采样器以当前时间为随机种子，温度为 1.0，top-p 阈值为 0.9，最多生成 256 步。生成结束后，程序依次释放采样器、分词器和模型。

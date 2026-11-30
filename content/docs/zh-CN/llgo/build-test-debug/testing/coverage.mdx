@@ -65,4 +65,4 @@ go tool cover -func=cover.out
 
 应用覆盖率默认涵盖命令行指定的包，以及它们在主模块内的依赖。要明确指定包范围，可使用 `-coverpkg`。程序正常返回或调用 `os.Exit` 时，会将覆盖率数据写入 `GOCOVERDIR`。使用 `go tool covdata` 可以合并多次运行的数据，也可以将二进制数据转换为文本报告。
 
-LLGo v1.0.10 支持为有宿主操作系统的原生可执行文件采集覆盖率。对于 Wasm、嵌入式和模拟器目标，以及 C 静态归档和 C 共享库，编译器驱动会拒绝插入覆盖率计数器。具体支持范围见上游[覆盖率说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/test-coverage.md)。
+LLGo v1.0.10 支持为有宿主操作系统的原生可执行文件采集覆盖率。对于 Wasm、嵌入式和模拟器目标，以及 C 静态归档和 C 共享库，编译器驱动会拒绝插入覆盖率计数器。

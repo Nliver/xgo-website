@@ -3,7 +3,7 @@ title: Python support
 description: Choose a Python binding and set up the CPython environment for an LLGo program.
 ---
 
-An LLGo executable can embed CPython and call Python modules in the same process. Upstream labels Python library support a technical preview. The tutorials here use LLGo `v1.0.10`. [Upstream Python bindings catalog](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/LLGo-Bindings.md#python-bindings)
+An LLGo executable can embed CPython and call Python modules in the same process. Upstream labels Python library support a technical preview. The tutorials here use LLGo `v1.0.10`.
 
 | I want to | Start here | Expected result |
 | --- | --- | --- |
@@ -18,4 +18,4 @@ Use CPython 3.12 or newer with a matching embeddable library. Compare the interp
 
 ## Generate a binding
 
-The `llpyg` generator reads Python module information with `pydump` and uses `pysigfetch` for signatures it could not find. Review the generated declarations and test the calls you need with the intended Python package version. The generated code uses `github.com/goplus/lib/py` for Python objects. [llpyg v0.3.0 implementation](https://github.com/goplus/llpyg/blob/4f55866d8bb259a839bf8030b50aa9249e8d1f79/cmd/llpyg/llpyg.go) · [Python linkname rules](/docs/llgo/reference-and-internals/reference/linknames)
+The `llpyg` generator reads Python module information with `pydump` and uses `pysigfetch` for signatures it could not find. Review the generated declarations and test the calls you need with the intended Python package version. The generated code uses `github.com/goplus/lib/py` for Python objects. [Python linkname rules](/docs/llgo/reference-and-internals/reference/linknames)

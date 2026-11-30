@@ -7,15 +7,19 @@ Call the C math library's `sqrt` function from a Go module and print the square 
 
 ## Call the C math library
 
-Initialize a Go module in an empty directory.
+Create an empty directory for the program. Save the following as `go.mod` to select the binding version.
 
-```sh
-go mod init example.com/native-math
+```text title="go.mod"
+module example.com/native-math
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
 ```
 
-Save the upstream example as `main.go`. [Upstream example](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/_readme/llgo_call_cmath/call_cmath.go)
+Save the program as `main.go`.
 
-```go title="main.go" verify="manual"
+```go title="main.go" verify="go mod tidy && llgo run ."
 package main
 
 import "github.com/goplus/lib/c/math"
@@ -25,10 +29,10 @@ func main() {
 }
 ```
 
-Add the version of the binding pinned by the upstream example module, then run the program. [Upstream example module](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/_readme/go.mod)
+Download the declared dependency and run the program.
 
 ```sh
-go get github.com/goplus/lib/c/math@v0.5.1
+go mod tidy
 llgo run .
 ```
 
@@ -40,13 +44,13 @@ The Go package exposes `math.Sqrt`. LLGo resolves that call to the C symbol `sqr
 
 ## Look up a binding for another library
 
-LLAR Hub publishes bindings for libraries such as cJSON, libuv, OpenSSL, raylib, SQLite, and zlib. Most of its C and C++ binding packages are generated with `llcppg`. Follow the binding's README and link directives to install the native library and any required tools. Then add the binding with `go get`, import it in your source, and build with LLGo. [Find and use LLAR Hub bindings](/docs/llgo/bindings-and-examples/ecosystem/llarhub) · [Upstream LLGo bindings catalog](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/LLGo-Bindings.md)
+The LLAR Hub guide lists native linker inputs for `clang-c`, `llvm-c`, and `py` and shows how to call libclang from Go. [Find and use LLAR Hub bindings](/docs/llgo/bindings-and-examples/ecosystem/llarhub)
 
 The Go module provides the binding declarations. Native headers describe the C or C++ API and are needed when the build compiles native source that includes them. The compiled library supplies the symbols that the linker resolves. When the binding uses `pkg-config`, the library's metadata provides the compiler and linker flags for that installation.
 
 ## Check native dependencies
 
-For a binding that relies on `pkg-config`, use the package name from its README. For example, these commands inspect libffi on a machine where it is installed.
+The module name for libffi is `libffi`. After installing its development files, check the version, compiler flags, and linker flags. The last command shows the target that the library must match.
 
 ```sh
 pkg-config --modversion libffi

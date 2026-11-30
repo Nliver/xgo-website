@@ -9,7 +9,7 @@ import remarkMdx from 'remark-mdx';
 import { getSlugs } from 'fumadocs-core/source';
 
 const processor = unified().use(remarkParse).use(remarkMdx);
-const languages = new Set(['go', 'xgo', 'bash', 'sh', 'powershell', 'bat', 'text', 'console', 'files', 'json', 'yaml', 'toml', 'ini', 'diff', 'md', 'mdx', 'js', 'javascript', 'ts', 'typescript', 'tsx', 'python', 'c', 'cpp']);
+const languages = new Set(['go', 'xgo', 'bash', 'sh', 'powershell', 'bat', 'text', 'console', 'files', 'json', 'yaml', 'toml', 'ini', 'diff', 'md', 'mdx', 'html', 'js', 'javascript', 'ts', 'typescript', 'tsx', 'python', 'c', 'cpp']);
 
 export function collectNodes(node, predicate) {
   const nodes = predicate(node) ? [node] : [];
@@ -147,6 +147,9 @@ export function checkDocs(root) {
       if (metadata.externalSources !== undefined && (!Array.isArray(metadata.externalSources) ||
         !metadata.externalSources.every((file) => file && /^[\w.-]+\/[\w.-]+$/.test(file.repository) &&
           shaPattern.test(file.commit) && validSourcePath(file.path)))) fail('invalid externalSources');
+      if (metadata.workflowRuns !== undefined && (!Array.isArray(metadata.workflowRuns) ||
+        !metadata.workflowRuns.every((url) => typeof url === 'string' &&
+          /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+(?:\/job\/\d+)?$/.test(url)))) fail('invalid workflowRuns');
       if (metadata.additionalSourcePaths && (!Array.isArray(metadata.additionalSourcePaths) || !metadata.additionalSourcePaths.every(validSourcePath))) fail('invalid additionalSourcePaths');
       if (!['tutorial', 'reference', 'guide', 'example', 'blog'].includes(metadata.contentType)) fail('invalid contentType');
       if (!['upstream-synced', 'editorial', 'original'].includes(metadata.sourceStatus)) fail('invalid sourceStatus');
@@ -205,6 +208,10 @@ export function checkDocs(root) {
       for (const attribute of node.attributes ?? []) if (['href', 'src'].includes(attribute.name) && typeof attribute.value === 'string') links.push(attribute.value);
     }
     for (const href of links) {
+      if (/^(?:\/zh-CN)?\/docs\/llgo(?:\/|$)/.test(url) &&
+        /^https?:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|tree)\//i.test(href)) {
+        report(page.relative, `put this repository source in the page's source record: ${href}`);
+      }
       if (!href || href.startsWith('//') || /^[a-z][a-z\d+.-]*:/i.test(href)) continue;
       const destination = new URL(href, `https://docs.invalid${url}`);
       let targetPath = destination.pathname.replace(/\/$/, '') || '/';

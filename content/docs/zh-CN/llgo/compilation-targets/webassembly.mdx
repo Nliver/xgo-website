@@ -17,7 +17,7 @@ description: 为 WASI、Node.js 或浏览器选择 LLGo 目标，并识别各自
 | 支持 Memory64 的 JavaScript 宿主 | `llgo build -target=emscripten-memory64 -o app.mjs .` | Memory64 版 `app.mjs`、与之匹配的 `app.wasm` 和生成的配套文件 |
 | 使用 Go 的 `Go` 加载器接口接入浏览器 | `GOOS=js GOARCH=wasm llgo build -o app.wasm .` | `app.wasm`、LLGo 生成的对应 `wasm_exec.js` 加载器和配套文件 |
 
-用 `llgo run -target=wasi -emulator .` 或 `llgo run -target=emscripten -emulator .` 构建并调用目标的默认运行器。Emscripten 的默认运行器使用 Node.js。要验证浏览器环境，请按入门教程使用无界面的 Chrome 或 Chromium。宿主导入项、`syscall/js` 回调、文件系统和线程限制见目标参考。[WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)
+用 `llgo run -target=wasi -emulator .` 或 `llgo run -target=emscripten -emulator .` 构建并调用目标的默认运行器。Emscripten 的默认运行器使用 Node.js。要验证浏览器构建，请按教程启动本地服务，在 Chrome 或 Chromium 中打开示例 HTML 页面。宿主导入项、`syscall/js` 回调、文件系统和线程限制见目标参考。[WebAssembly 目标配置](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly)
 
 ## 核对部署环境
 
@@ -28,6 +28,6 @@ description: 为 WASI、Node.js 或浏览器选择 LLGo 目标，并识别各自
 | Emscripten Memory64 | 上游持续集成用 `-target=emscripten-memory64` 构建产物，用对应的 Node.js 运行器执行，并检查浏览器 Worker。 |
 | Go 兼容的 JavaScript 加载器 | 上游测试验证匹配的加载器随 Wasm 模块生成，并用 Node.js 检查 Go 兼容的宿主路径。 |
 
-测试应用时，使用计划部署的目标和宿主。分发由 JavaScript 宿主加载的构建产物时，请将生成的配套文件放在一起。[目标配置测试](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/test_wasm_target_profiles.sh) · [Worker 与浏览器测试](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/test_wasm_workers.sh) · [上游持续集成记录](https://github.com/xgo-dev/llgo/actions/runs/44075256049)
+测试应用时，使用计划部署的目标和宿主。分发由 JavaScript 宿主加载的构建产物时，请将生成的配套文件放在一起。
 
 需要在浏览器中设置断点或调试 WASI 模块时，请按对应宿主的步骤操作。[启动调试会话](/zh-CN/docs/llgo/build-test-debug/debugging/debug-sessions)

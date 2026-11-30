@@ -33,4 +33,4 @@ type Record struct {
 
 该标记会选用本机字段布局。回调字段仍需使用显式标注了调用约定的函数类型。添加该标记会改变反射中的字段索引，也会影响按字段顺序赋值的结构体字面量。
 
-HostLayout 会保留选定目标的本机字段顺序和对齐方式，但不会自动将 Go 指针或 `uintptr` 字段缩窄到 J32、W32 或其他 Memory32 目标的位宽。与 Memory32 模块交换宿主记录时，应使用显式的 32 位宿主字段，并在原生边界完成转换。
+在 Wasm Memory32（J32 和 W32）上，如果结构体只用 `structs.HostLayout` 标记，指针和 `uintptr` 字段仍各占八字节。要在这类结构体中表示 C 指针或 `size_t` 字段，应使用 32 位字段，并在与 C 交换数据时转换其值。[Wasm 上的 Go 与 C 内存布局](/zh-CN/docs/llgo/reference-and-internals/reference/webassembly#核对-go-与-c-的内存布局)

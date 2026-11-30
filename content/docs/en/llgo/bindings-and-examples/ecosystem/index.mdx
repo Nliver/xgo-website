@@ -13,10 +13,10 @@ Start with the interface your library exposes. You may be able to import an exis
 
 ## Build and packaging tools
 
-- [setup-llgo](https://github.com/xgo-dev/setup-llgo/blob/4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91/action.yml) selects the LLGo release, Go version, and LLVM major version for a GitHub Actions runner.
-- [cppkg](https://github.com/xgo-dev/cppkg/blob/239a1a5a433269ce7cae4d0c4267c4dd74d1610f/madler/zlib/all/conanfile.py) collects C/C++ packaging recipes, including this Conan recipe for zlib.
-- [llpkgstore](https://github.com/xgo-dev/llpkgstore/blob/dd449df83ebf3ad71366cc18d8300bd10462527e/cmd/llpkgstore/internal/generate.go) contains tooling for generating binding packages.
-- [llgoexamples](https://github.com/xgo-dev/llgoexamples/blob/5a409f9516dfc087ffe288edb6ad7bf66ee40597/lib/rust/csv-wrapper/csv_wrapper.h) illustrates how other languages expose C interfaces, as in this header for a Rust CSV wrapper.
+- `setup-llgo` selects the LLGo release, Go version, and LLVM major version for a GitHub Actions runner.
+- `cppkg` collects C/C++ packaging recipes, including a Conan recipe for zlib.
+- `llpkgstore` contains tooling for generating binding packages.
+- `llgoexamples` illustrates how other languages expose C interfaces, including a Rust CSV library with a C header.
 
 ## Run package tests in GitHub Actions
 
@@ -41,4 +41,4 @@ jobs:
       - run: llgo test -v ./...
 ```
 
-The action revision fixes the installer code. Its [upstream CI run](https://github.com/xgo-dev/setup-llgo/actions/runs/36294207378) records the installer’s own tests. Your repository’s Actions log records the installation and test results for your dependencies.
+The commit pins the installer. Check the `llgo version` output and the result of `llgo test` in your workflow log.

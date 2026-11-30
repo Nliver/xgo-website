@@ -1,25 +1,48 @@
 ---
 title: 使用 LLGo 开发嵌入式程序
-description: 选择开发板或模拟器，构建、运行或调试 LLGo 固件。
+description: 从空目录构建 ESP32-C3 串口程序，选择开发板或模拟器。
 ---
 
-用 LLGo `v1.0.10` 为开发板或模拟器构建固件。请按开发板型号或模拟机型选择目标。目标配置提供编译架构、链接脚本、启动文件和烧录方式等信息。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+用 LLGo `v1.0.10` 构建固件，让 ESP32-C3 在串口输出 `Hello World`。构建两份固件文件时，可以先不连接开发板或安装模拟器。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
 
-## 选择目标
+## 创建 ESP32-C3 程序
 
-- 使用 ESP32-C3 时，从下方的 `esp32c3-basic` 串口示例入手。构建固件后，可用 Espressif QEMU 或兼容的开发板运行。
-- 使用 Cortex-M 模拟器时，先用 `cortex-m-qemu` 目标构建上游链接测试，再用单独的调试测试程序验证 QEMU 执行。[选择嵌入式目标](/zh-CN/docs/llgo/compilation-targets/embedded/targets)
-- 使用 Raspberry Pi Pico 等开发板时，请查找匹配其型号的配置。例如，`pico` 继承 `rp2040`，并指定板卡的闪存容量和启动代码。检查目标配置后再选固件格式或烧录工具。[Raspberry Pi Pico 目标配置](https://github.com/xgo-dev/llgo/blob/v1.0.10/targets/pico.json) · [目标配置目录](https://github.com/xgo-dev/llgo/tree/v1.0.10/targets)
-
-## 构建第一个 ESP32-C3 示例
-
-构建该版本源码中的 ESP32-C3 串口示例，并检查是否输出 `Hello World`。其中的 `main.go` 通过 `github.com/goplus/lib/c` 绑定调用 C 的 `printf`。依赖版本由外层目录中的 `_demo/embed/go.mod` 指定。
+创建并进入项目目录。
 
 ```sh
-git clone --depth 1 --branch v1.0.10 https://github.com/xgo-dev/llgo.git
-cd llgo/_demo/embed/testdata/esp32-serial/chello
+mkdir esp32c3-hello
+cd esp32c3-hello
 ```
 
-- 查看 `esp32c3-basic` 目标配置，构建 ELF 和二进制文件。[选择嵌入式目标](/zh-CN/docs/llgo/compilation-targets/embedded/targets)
-- 在 QEMU 中运行示例，或将固件烧录到兼容的开发板并打开串口监视器。[构建、烧录并监控固件](/zh-CN/docs/llgo/compilation-targets/embedded/build-and-flash)
-- 在支持的模拟器中设置断点，或用调试探针连接兼容的开发板。[启动调试会话](/zh-CN/docs/llgo/build-test-debug/debugging/debug-sessions)
+在该目录中保存以下两个文件。`go.mod` 固定了程序使用的 C 绑定版本。
+
+```text title="go.mod"
+module example.com/esp32c3-hello
+
+go 1.20
+
+require github.com/goplus/lib v0.5.1
+```
+
+```go title="main.go" verify="go mod tidy && llgo build -target=esp32c3-basic -obin -o hello.elf ."
+package main
+
+import "github.com/goplus/lib/c"
+
+func main() {
+	c.Printf(c.Str("Hello World\n"))
+}
+```
+
+## 构建固件
+
+```sh
+go mod tidy
+llgo build -target=esp32c3-basic -obin -o hello.elf .
+```
+
+首次构建可能会下载交叉编译所需的工具和库。LLGo 会生成链接后的可执行文件 `hello.elf` 和用于写入 ESP32-C3 闪存的镜像 `hello.bin`。程序在目标上运行时会调用 C 的 `printf`。可在 Espressif QEMU 中运行，或烧录到兼容的开发板上查看串口输出。[运行固件并查看串口输出](/zh-CN/docs/llgo/compilation-targets/embedded/build-and-flash)
+
+## 选择其他目标
+
+目标配置决定了处理器、链接脚本、启动文件和烧录方式。例如，Raspberry Pi Pico 的 `pico` 配置继承 `rp2040` 芯片配置，并指定板卡的闪存容量和第二阶段启动代码。没有开发板时，`cortex-m-qemu` 可选择 QEMU 模拟的 LM3S6965 评估板，用于 Cortex-M 开发。[比较目标配置并构建 Cortex-M ELF](/zh-CN/docs/llgo/compilation-targets/embedded/targets)

@@ -3,7 +3,7 @@ title: Use goplus/lib
 description: Select a C, C++, or Python binding from goplus/lib and call Python's statistics module from Go.
 ---
 
-`github.com/goplus/lib` is LLGo's library module for C, C++, and Python bindings. The examples and package paths on this page use LLGo `v1.0.10` and `goplus/lib v0.5.1`. [goplus/lib v0.5.1](https://github.com/goplus/lib/tree/v0.5.1)
+`github.com/goplus/lib` is LLGo's library module for C, C++, and Python bindings. The examples and package paths on this page use LLGo `v1.0.10` and `goplus/lib v0.5.1`.
 
 | Package family | Examples | Use it for |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ pkg-config --libs python3-embed
 pkg-config --libs bdw-gc
 ```
 
-LLGo first checks `LLGO_LIB_PYTHON`. If the variable is empty or unset, it uses `pkg-config --libs python3-embed`. For a manual override, set `LLGO_LIB_PYTHON=/path/to/libdir/python3.12` with the directory and library name. LLGo uses that value to add `-L` and `-l` options. Use the library name without the `lib` prefix or file extension and match the library to the Python environment you intend to use. [CPython link directive](https://github.com/goplus/lib/blob/v0.5.1/py/python.go) · [LLGo external library resolution](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/build/build.go#L2398)
+LLGo first checks `LLGO_LIB_PYTHON`. If the variable is empty or unset, it uses `pkg-config --libs python3-embed`. For a manual override, set `LLGO_LIB_PYTHON=/path/to/libdir/python3.12` with the directory and library name. LLGo uses that value to add `-L` and `-l` options. Use the library name without the `lib` prefix or file extension and match the library to the Python environment you intend to use.
 
 Save the following as `main.go`.
 
@@ -69,6 +69,6 @@ llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
 
 ## Manage Python references
 
-LLGo's Go collector and CPython's reference counting manage separate objects. This program holds one owned Python reference to the list and one to the successful return value. It releases them with `DecRef`. The mean call keeps the caller's ownership of the list. Internally, `py.List` gives each converted item reference to CPython's `PyList_SetItem`. For other APIs, check the ownership contract before reusing a borrowed reference beyond its owner's lifetime or handing an owned reference to a function that takes ownership. [Python Object methods](https://github.com/goplus/lib/blob/v0.5.1/py/object.go) · [LLGo Python lowering](https://github.com/xgo-dev/llgo/blob/v1.0.10/ssa/python.go)
+LLGo's Go collector and CPython's reference counting manage separate objects. This program holds one owned Python reference to the list and one to the successful return value. It releases them with `DecRef`. The mean call keeps the caller's ownership of the list. Internally, `py.List` gives each converted item reference to CPython's `PyList_SetItem`. For other APIs, check the ownership contract before reusing a borrowed reference beyond its owner's lifetime or handing an owned reference to a function that takes ownership.
 
 Check build tags, native dependencies, and any `_wrap` sources when porting a binding to WebAssembly or an embedded target. Keep the LLGo version, binding version, and native library version together in a reproducible build.

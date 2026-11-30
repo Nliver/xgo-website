@@ -15,7 +15,7 @@ llgo build -Oz -ldflags=-s -size -o hello-small .
 llgo build -Oz -ldflags=-s -size -size-format=json -o hello-small .
 ```
 
-每条命令都会打印本次构建的可执行文件大小报告。比较最终文件的字节数，以及代码和数据占用空间的总量。第二条命令要求 LLVM 优先缩小产物，并对原生产物执行符号剥离。各平台和产物格式支持的剥离行为见上游文档。[大小优化与符号剥离](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/wasm-size.md)
+每条命令都会打印本次构建的可执行文件大小报告。比较最终文件的字节数，以及代码和数据占用空间的总量。第二条命令要求 LLVM 优先缩小产物，并对原生产物执行符号剥离。对 Wasm，`-ldflags=-s` 会删除可选的名称和 DWARF。若要保留 DWARF 和源码映射，同时剥离名称，使用 `-ldflags="-s -w=0"`。
 
 使用 `-size-level=module` 查看依赖模块的总量，使用 `-size-level=package` 定位具体包，使用 `-size-level=full` 保留报告根据符号名推断出的原始归属。默认级别为 `module`。内联和链接时优化可能改变最终可执行文件中字节所属的包。即使剥离符号后有些字节无法归到具体符号，报告仍会给出节区总量。
 
@@ -31,8 +31,8 @@ JSON 报告中的 `version` 为 `1`，`stage` 为 `"final"`。`file_size` 记录
 | WebAssembly 内存 | 声明的初始及最大线性内存、是否共享，以及是否使用 Memory64 |
 | 产物文件 | 最终构建报告列出的文件，包括生成的各类固件、调试数据和浏览器配套脚本 |
 
-常驻内存、堆活动和外部库分配需要在程序运行时测量。部署固件或 Wasm 时，统计实际随应用一起交付的文件。ELF、BIN、HEX 和 UF2 可以是同一固件的不同格式。Emscripten ES 模块需要同目录中的 Wasm 文件。请求大小报告后，如果驱动无法读取产物，构建会失败。[上游报告格式和解析规则](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/size-report.md)
+常驻内存、堆活动和外部库分配需要在程序运行时测量。部署固件或 Wasm 时，统计实际随应用一起交付的文件。ELF、BIN、HEX 和 UF2 可以是同一固件的不同格式。Emscripten ES 模块需要同目录中的 Wasm 文件。请求大小报告后，如果驱动无法读取产物，构建会失败。
 
 ## 统计运行时符号信息的体积
 
-运行时利用函数和行号元数据将程序计数器映射回源码位置。默认配置把元数据嵌入可执行文件。在支持外部元数据的可执行目标上，可将它放入单独的 .pclntab 文件。部署时如果需要这些映射，计算交付体积时也要计入该文件。调试器所需的 DWARF 信息和运行时的符号表分别配置。 [上游说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/design/pclntab-packaging.md) · [源码](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/build/link_options.go)
+运行时利用函数和行号元数据将程序计数器映射回源码位置。默认配置把元数据嵌入可执行文件。在支持外部元数据的可执行目标上，可将它放入单独的 .pclntab 文件。部署时如果需要这些映射，计算交付体积时也要计入该文件。调试器所需的 DWARF 信息和运行时的符号表分别配置。

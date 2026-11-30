@@ -65,4 +65,4 @@ The first run prints `no arguments`. The second prints `argument received`. The 
 
 Application coverage selects command-line packages and their dependencies in the main module by default. Use `-coverpkg` to set an explicit package selection. A normal return or `os.Exit` writes coverage data to `GOCOVERDIR`. Use `go tool covdata` to combine runs or convert the binary data to a text profile.
 
-LLGo v1.0.10 supports coverage on hosted native executables. The driver rejects instrumentation for Wasm, embedded and emulator targets, C archives, and C shared libraries. See the upstream [coverage contract](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/test-coverage.md).
+LLGo v1.0.10 supports coverage on hosted native executables. The driver rejects instrumentation for Wasm, embedded and emulator targets, C archives, and C shared libraries.

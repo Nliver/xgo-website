@@ -33,4 +33,4 @@ type Record struct {
 
 The marker selects native field layout. It does not turn an ordinary Go function field into a native callback. Use an explicitly annotated callback type for that field. Adding the marker changes reflection indexes and positional struct literals.
 
-Host layout preserves the native field order and alignment for the selected target. It does not automatically narrow Go pointers or `uintptr` fields for J32, W32, or other Memory32 targets. A host record exchanged with a Memory32 module must use explicit 32-bit host fields and convert them at the native boundary.
+On Wasm Memory32 (J32 and W32), pointer and `uintptr` fields in a struct marked only with `structs.HostLayout` still occupy eight bytes. To match a C pointer or `size_t` field in such a struct, use a 32-bit field and convert its value at the boundary. [Go and C layouts on Wasm](/docs/llgo/reference-and-internals/reference/webassembly#match-go-and-c-layouts)

@@ -95,7 +95,7 @@ Run `llgo build -o hello .` and `./hello` again. The program still prints `42`. 
 
 ## Add a native dependency
 
-Put options for compiling a wrapper before the colon in `LLGoFiles`. If the wrapper calls an external library, provide linker flags separately. LLGo’s own libffi binding uses `LLGoFiles` for header search paths and `LLGoPackage` for the link options. [Upstream libffi configuration](https://github.com/xgo-dev/llgo/blob/v1.0.10/runtime/internal/clite/ffi/link_flags_default.go)
+Put options for compiling a wrapper before the colon in `LLGoFiles`. If the wrapper calls an external library, provide linker flags separately. LLGo’s own libffi binding uses `LLGoFiles` for header search paths and `LLGoPackage` for the link options.
 
 ```go title="main.go" verify="manual"
 const (

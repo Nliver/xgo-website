@@ -79,8 +79,8 @@ go tool pprof -raw mem.prof
 
 每次只能为一个包采集性能数据。LLGo 默认把测试程序保存在执行命令时的目录，也可以用 `-o` 指定路径。用 `-outputdir` 可单独设置性能数据的输出目录。Linux 和 macOS 的 amd64、arm64 平台，以及 Windows 的 386、amd64、arm64 平台支持 CPU 采样。内存分配报告按分配大小类别统计累计分配次数。`-memprofilerate` 支持的值为 `1`。
 
-本机测试程序可将模糊测试的种子用例作为普通测试运行。LLGo v1.0.10 不支持模糊测试引擎的控制参数、`-cpu`、执行跟踪，以及阻塞和互斥锁性能分析。具体支持的选项与对应测试见上游[命令兼容性说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/command-line/compatibility.md)。如何在源码中插入覆盖率计数器，见[收集测试和应用覆盖率](/zh-CN/docs/llgo/build-test-debug/testing/coverage)。
+本机测试程序可将模糊测试的种子用例作为普通测试运行。LLGo v1.0.10 不支持模糊测试引擎的控制参数、`-cpu`、执行跟踪，以及阻塞和互斥锁性能分析。如何在源码中插入覆盖率计数器，见[收集测试和应用覆盖率](/zh-CN/docs/llgo/build-test-debug/testing/coverage)。
 
 ## 用虚拟时钟测试定时器
 
-在 Go 1.27 中，testing/synctest 可以让一组 goroutine 共用虚拟时钟。上游的 TestFakeClockAndWait 启动一个 goroutine，休眠十小时后向组内创建的通道发送一个值。调用 synctest.Wait 时，组内执行进入稳定的阻塞状态，时钟尚未前进。随后读取方也阻塞在该通道上，虚拟时钟即可推进至定时器触发，完成传值。等待外部通道或真实 I/O 时，阻塞语义不同。 [上游设计](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/runtime/SYNCTEST.md) · [回归测试](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/test/std/testing/synctest/bubble_go127_test.go)
+在 Go 1.27 中，testing/synctest 可以让一组 goroutine 共用虚拟时钟。上游的 TestFakeClockAndWait 启动一个 goroutine，休眠十小时后向组内创建的通道发送一个值。调用 synctest.Wait 时，组内执行进入稳定的阻塞状态，时钟尚未前进。随后读取方也阻塞在该通道上，虚拟时钟即可推进至定时器触发，完成传值。等待外部通道或真实 I/O 时，阻塞语义不同。

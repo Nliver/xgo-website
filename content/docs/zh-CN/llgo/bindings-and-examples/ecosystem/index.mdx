@@ -13,10 +13,10 @@ description: 按原生库、生成器和构建工具选择 LLGo 依赖。
 
 ## 构建与打包工具
 
-- [setup-llgo](https://github.com/xgo-dev/setup-llgo/blob/4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91/action.yml) 可在 GitHub Actions 中选择 LLGo 版本、Go 版本和 LLVM 主版本。
-- [cppkg](https://github.com/xgo-dev/cppkg/blob/239a1a5a433269ce7cae4d0c4267c4dd74d1610f/madler/zlib/all/conanfile.py) 收录 C/C++ 库的构建配方，例如 zlib 的 Conan 配方。
-- [llpkgstore](https://github.com/xgo-dev/llpkgstore/blob/dd449df83ebf3ad71366cc18d8300bd10462527e/cmd/llpkgstore/internal/generate.go) 包含维护绑定包的生成工具。
-- [llgoexamples](https://github.com/xgo-dev/llgoexamples/blob/5a409f9516dfc087ffe288edb6ad7bf66ee40597/lib/rust/csv-wrapper/csv_wrapper.h) 展示其他语言如何提供 C 接口，例如这个 Rust CSV 库的头文件。
+- `setup-llgo` 可在 GitHub Actions 中选择 LLGo 版本、Go 版本和 LLVM 主版本。
+- `cppkg` 收录 C/C++ 库的构建配方，例如 zlib 的 Conan 配方。
+- `llpkgstore` 包含维护绑定包的生成工具。
+- `llgoexamples` 展示其他语言如何提供 C 接口，例如为 Rust CSV 库提供 C 头文件。
 
 ## 在 GitHub Actions 中运行包测试
 
@@ -41,4 +41,4 @@ jobs:
       - run: llgo test -v ./...
 ```
 
-安装步骤由固定提交的 Action 提供。可在[上游 CI 记录](https://github.com/xgo-dev/setup-llgo/actions/runs/36294207378)查看该提交自身的测试，在项目的 Actions 日志中查看你所用依赖的安装和测试结果。
+该工作流固定了安装工具的提交。在项目的运行日志中核对 `llgo version` 的输出和 `llgo test` 的结果。
