@@ -1,0 +1,152 @@
+name: Nightly upstream documentation review
+
+on:
+  workflow_dispatch:
+    inputs:
+      bootstrap:
+        description: Record the current upstream heads as the first baseline without generating changes
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: '17 18 * * *'
+
+concurrency:
+  group: nightly-upstream-documentation
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  STATE_REF: automation/upstream-state
+  BASE_BRANCH: ${{ github.event.repository.default_branch }}
+
+jobs:
+  discover:
+    name: Discover upstream changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26.x'
+          cache: npm
+      - name: Load the persistent upstream state
+        env:
+          STATE_REF: ${{ env.STATE_REF }}
+        run: |
+          if git fetch --no-tags origin "refs/heads/${STATE_REF}:refs/remotes/origin/${STATE_REF}"; then
+            mkdir -p upstream-sync/nightly
+            git show "origin/${STATE_REF}:upstream-sync/nightly/repository-state.json" > upstream-sync/nightly/repository-state.json
+          fi
+      - name: Discover active repositories and collect complete commit ranges
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOTSTRAP: ${{ inputs.bootstrap || 'false' }}
+        run: |
+          if [ "$BOOTSTRAP" = 'true' ]; then
+            node scripts/nightly-discover.mjs --write --bootstrap
+          else
+            node scripts/nightly-discover.mjs --write
+          fi
+      - name: Upload deterministic discovery evidence
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: nightly-discovery
+          path: upstream-sync/nightly
+          if-no-files-found: error
+          retention-days: 14
+  generate:
+    name: Generate and verify documentation candidate
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26.x'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4.3.0
+        with:
+          name: nightly-discovery
+          path: upstream-sync/nightly
+      - name: Generate a single review candidate
+        env:
+          LLM_API_KEY: ${{ (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && secrets.LLM_API_KEY) || '' }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.openai.com/v1' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'gpt-5-mini' }}
+          LLM_ALLOW_LOCAL_NO_KEY: ${{ vars.LLM_ALLOW_LOCAL_NO_KEY || 'false' }}
+          LLM_REASONING_EFFORT: ${{ vars.LLM_REASONING_EFFORT || 'medium' }}
+          LLM_TIMEOUT_SECONDS: ${{ vars.LLM_TIMEOUT_SECONDS || '900' }}
+          LLM_MAX_TOPICS_PER_RUN: ${{ vars.LLM_MAX_TOPICS_PER_RUN || '40' }}
+        run: node scripts/nightly-generate.mjs --write --materialize
+      - name: Verify generated documentation
+        if: ${{ hashFiles('upstream-sync/nightly/generated.json') != '' }}
+        run: |
+          npm run lint
+          npm run types:check
+          npm run check:docs
+          npm run build
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: nightly-generated
+          path: upstream-sync/nightly
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish a draft review PR
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4.3.0
+        with:
+          name: nightly-generated
+          path: upstream-sync/nightly
+      - name: Create or update the same-repository nightly branch and draft PR
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NIGHTLY_BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: node scripts/nightly-pr.mjs
+      - name: Persist repository heads after candidate publication
+        env:
+          STATE_REF: ${{ env.STATE_REF }}
+        run: |
+          set -euo pipefail
+          state_dir="$RUNNER_TEMP/upstream-state"
+          cleanup() {
+            git worktree remove --force "$state_dir" >/dev/null 2>&1 || true
+            rm -rf "$state_dir"
+          }
+          trap cleanup EXIT
+          if git fetch --no-tags origin "refs/heads/${STATE_REF}:refs/remotes/origin/${STATE_REF}"; then
+            git worktree add --detach "$state_dir" "origin/${STATE_REF}"
+          else
+            git worktree add --detach "$state_dir" "$GITHUB_SHA"
+            git -C "$state_dir" switch --orphan "$STATE_REF"
+            git -C "$state_dir" rm -rf .
+          fi
+          mkdir -p "$state_dir/upstream-sync/nightly"
+          cp upstream-sync/nightly/repository-state.json "$state_dir/upstream-sync/nightly/repository-state.json"
+          git -C "$state_dir" -c core.hooksPath=/dev/null -c user.name='XGo documentation automation' -c user.email='xgo-docs-automation@users.noreply.github.com' add upstream-sync/nightly/repository-state.json
+          if ! git -C "$state_dir" diff --cached --quiet; then
+            git -C "$state_dir" -c core.hooksPath=/dev/null -c user.name='XGo documentation automation' -c user.email='xgo-docs-automation@users.noreply.github.com' commit -m 'chore(sync): update upstream scan state'
+            git -C "$state_dir" push origin "HEAD:refs/heads/${STATE_REF}"
+          fi
