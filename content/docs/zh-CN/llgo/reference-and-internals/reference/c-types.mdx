@@ -30,3 +30,7 @@ LLGo 的 C 绑定用 Go 声明来表达 C ABI。跨边界传递值时，双方�
 关于原生结构体，请参阅[调用约定与 HostLayout 结构体](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)。
 
 当带有 `structs.HostLayout` 的记录跨越 J32、W32 或其他 Memory32 边界时，指针和 `uintptr` 字段仍使用 Go 宿主机的位宽。宿主侧记录应定义显式的 32 位整数字段，并在进入或离开原生边界时完成转换。不要依赖 HostLayout 自动缩窄这些字段。
+
+## 对照 C 检查内存布局
+
+如果绑定读到了错误的字段，先对照原生编译器和 LLVM 为同一目标生成的布局。LLGo 生成 LLVM 类型之前，Go 前端可能已将 unsafe.Sizeof 折叠为常量。上游布局测试单独编译 C 记录，再与转换后的 Go 声明比较大小和字段偏移。复现时应匹配目标和编译参数，特别是改变枚举宽度的选项。 [上游说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/type-layout-testing.md) · [源码](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/build/cgo_type_layout_test.go)

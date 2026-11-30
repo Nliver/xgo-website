@@ -531,3 +531,7 @@ for y := 0; y < BOARD_HEIGHT; y++ {
 ```
 
 The original `tetris.xgo` also draws the active piece and score before it calls `raylib.endDrawing`.
+
+## Read a native inference example
+
+The LLGo Llama 2 demo drives a C inference library from Go. The caller opens a model checkpoint and tokenizer, constructs the sampler, generates text, and frees all three objects. Its defaults are stories15M.bin and tokenizer.bin. The model files must be supplied separately. The sampler seeds itself from the clock, so the generated text varies. [Upstream guide](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/_demo/c/llama2-c/README.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/_demo/c/llama2-c/run.go)

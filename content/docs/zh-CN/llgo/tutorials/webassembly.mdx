@@ -3,7 +3,7 @@ title: 构建并运行 WebAssembly 程序
 description: 为 WASI 或 Emscripten 选择目标配置，在对应宿主环境中运行 LLGo 生成的程序。
 ---
 
-用 LLGo `v1.0.10` 为两种宿主编译同一个 Go 程序。WASI 版本使用 LLGo 维护的 Wasmer 分支运行，Emscripten 版本使用 Node.js 运行。两者都应输出 `Hello, LLGo`。下文使用 Unix shell 语法。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
+用 LLGo `v1.0.10` 为两种 WebAssembly 目标编译同一个 Go 程序。WASI 版本用 LLGo 维护的 Wasmer 分支运行，Emscripten 版本分别在 Node.js 和 Chrome 或 Chromium 中运行。每次都会输出 `Hello, LLGo`。下文使用 Unix shell 语法。[安装 LLGo](/zh-CN/docs/llgo/getting-started/installation)
 
 ## 准备 Go 包
 
@@ -15,7 +15,7 @@ cd llgo-wasm-hello
 go mod init example.com/llgohello
 ```
 
-```go title="main.go" verify="manual"
+```go title="main.go" verify="llgo build -target=wasi -o hello-wasi.wasm ."
 package main
 
 import "fmt"
@@ -43,7 +43,7 @@ export LLGO_SOURCE="$(cd ../llgo-v1.0.10 && pwd)"
 
 ## 为 WASI 构建
 
-LLGo `v1.0.10` 的 WASI 目标使用支持线程的 WASI Preview 1 接口。首次构建时可能会下载 WASI SDK。用上游脚本安装 LLGo 维护的 Wasmer 分支。如果当前平台没有预编译包（例如 Intel Mac），可以从源码编译该分支，或在有预编译包的平台上运行。[WASI 运行器要求](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/wasm-wasi-threads.md)
+LLGo `v1.0.10` 的 WASI 目标使用支持线程的 WASI Preview 1 接口。首次构建时可能会下载 WASI SDK。该版本的安装脚本使用 LLGo 维护的 Wasmer 分支 `llgo-v7.5.0.2`。如果当前平台没有预编译包（例如 Intel Mac），可以用该发行版的源码编译，或在有预编译包的平台上运行。[WASI 运行器要求](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/wasm-wasi-threads.md) · [随版本发布的 Wasmer 安装脚本](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/install_wasmer.sh)
 
 ```sh
 bash "$LLGO_SOURCE/dev/install_wasmer.sh"
@@ -81,6 +81,20 @@ Hello, LLGo
 ```
 
 将 `hello.mjs`、`hello.wasm` 与生成的 `wasm_fs.js` 等配套文件放在同一目录。Node.js 运行器会加载 ES 模块，并在该目录查找其余文件。
+
+## 在浏览器中运行 Emscripten 产物
+
+安装 Chrome 或 Chromium，保留上一步生成的 Emscripten 文件。在同一工作目录中运行 LLGo 的浏览器快速验证脚本。如果脚本找不到浏览器，请把 `CHROME` 环境变量设为浏览器的可执行文件路径。
+
+```sh
+node "$LLGO_SOURCE/dev/test_wasm_browser.mjs" ./hello.mjs "Hello, LLGo"
+```
+
+```text
+Hello, LLGo
+```
+
+脚本在本机启动 HTTP 服务，用无界面的浏览器加载模块，核对输出后关闭服务。编写浏览器应用时，通过 HTTP 加载生成的 ES 模块，并以 `application/wasm` 类型提供 Wasm 文件。脚本设置 `Cross-Origin-Opener-Policy: same-origin` 和 `Cross-Origin-Embedder-Policy: require-corp` 两个响应头以启用跨源隔离，这是 WebAssembly 线程使用共享内存的条件。[浏览器验证脚本](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/test_wasm_browser.mjs)
 
 ## 选择适合的 JavaScript 接口
 

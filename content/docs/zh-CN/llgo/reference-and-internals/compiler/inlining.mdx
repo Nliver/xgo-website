@@ -35,3 +35,7 @@ go run ./benchmark/crossinline/json > go.out 2>&1 &&
 ```
 
 成功时，参考输出非空，且 `cmp` 确认两个文件逐字节一致。这验证了测试程序的行为。上游编译器测试还会检查调用方的模块中有哪些函数体，并在各种 LTO 模式下分别验证依赖归档未缓存和已缓存的情况。[对比步骤](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/Inlining.md#validation) · [JSON 测试程序](https://github.com/xgo-dev/llgo/tree/v1.0.10/benchmark/crossinline/json) · [函数体导入测试](https://github.com/xgo-dev/llgo/blob/v1.0.10/internal/build/cross_inline_test.go)
+
+## 使用可选 LLVM 插件
+
+在 Linux ELF 或 macOS Mach-O 上使用完整链接时优化时，LLGo 可以加载额外的 LLVM 优化插件。构建插件需要与 LLGo 配套的 LLVM 22。将生成的动态库路径传给 -lto-pass-plugin。上游说明列出了构建所需的 CMake 参数。 [上游说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/ltoplugin/README.md) · [源码](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/ltoplugin/LLGOLTOPlugin.cpp)

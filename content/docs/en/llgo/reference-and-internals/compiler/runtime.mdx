@@ -30,3 +30,11 @@ go run ./dev/runtimeaudit -goos=linux -goarch=amd64 -o=runtime-linux.json
 ```
 
 The report records the selected Go version, platform, and build tags. It identifies where runtime declarations come from, what the compiler references, and which entries bind to external providers. The inventory covers declaration ownership. Use the target's compilation and execution tests to verify the ABI and behavior. [Runtime ownership audit](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/runtime-source-reuse.md#ownership-and-upgrade-audit)
+
+## Why a deferred call survives collection
+
+On native targets, the runtime keeps the head of each defer chain in the goroutine’s runtime context. A thread-local integer locates the context. The context itself is allocated as a garbage-collector root, keeping the deferred calls reachable while the goroutine runs. During unwinding, the compiler updates the head as it restores the previous link. [Upstream notes](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/defer-tls-gc.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/ssa/eh.go)
+
+## How often the native collector runs
+
+Native builds using BDWGC 8.2 or newer set a minimum allocation budget after initialization and after each collection. The collector considers both scan work and the budget derived from GOGC. Fewer short-lived allocations can change the timing of the next collection. Occupied heap blocks include fragmentation, so use a workload measurement when comparing memory use. Windows uses a fixed minimum as the basis for its heap budget. [Upstream notes](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/native-gc-pacing.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/runtime/internal/clite/bdwgc/_wrap/gc_policy.c)

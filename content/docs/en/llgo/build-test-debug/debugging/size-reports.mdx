@@ -32,3 +32,7 @@ The JSON report uses `version: 1` and `stage: "final"`. Use `file_size` for the 
 | Artifacts | Files reported by the final build, including separate firmware formats, debug data, and browser glue where generated |
 
 Use a runtime measurement for resident memory, heap activity, or foreign allocations. For a firmware or Wasm deployment, count the files that actually ship together. ELF, BIN, HEX, and UF2 can describe alternate forms of the same firmware. An Emscripten ES module needs its sibling Wasm binary. A requested size report fails the build if the driver cannot read the artifact. [Upstream report format and parsing rules](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/size-report.md)
+
+## Account for runtime symbol information
+
+The runtime uses function and line metadata to map program counters back to source locations. The default embedded policy includes this metadata in the executable. On supported executable targets, the external policy writes a companion .pclntab file. Include that file in the deployment size if your application needs those mappings. Stripping DWARF for a debugger and packaging the runtime table are independent settings. [Upstream notes](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/design/pclntab-packaging.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/build/link_options.go)

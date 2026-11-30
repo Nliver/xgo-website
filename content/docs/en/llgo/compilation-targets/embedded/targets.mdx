@@ -1,24 +1,52 @@
 ---
 title: Select an embedded target
-description: Inspect the ESP32-C3 target profile and build firmware in the formats it supports.
+description: Compare ESP32-C3, RP2040, and Cortex-M QEMU profiles and choose compatible firmware outputs.
 ---
 
-Build `hello.elf` and `hello.bin` for an ESP32-C3. Use LLGo `v1.0.10` and open the upstream `chello` example directory from the previous page. [Embedded LLGo development](/docs/llgo/compilation-targets/embedded)
+Use LLGo `v1.0.10` to look up the target for your chip or emulator. Then build the ESP32-C3 serial example from the preceding guide. [Embedded LLGo development](/docs/llgo/compilation-targets/embedded)
 
-## Inspect the profile
+## Inspect three targets
 
 ```sh
 llgo env -target=esp32c3-basic LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_FLASH_COMMAND LLGO_TARGET_EMULATOR
+llgo env -target=rp2040 LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_FLASH_METHOD
+llgo env -target=cortex-m-qemu LLGO_TARGET_LLVM_TARGET LLGO_TARGET_LIBC LLGO_TARGET_EMULATOR
 ```
 
-The `esp32c3-basic` profile inherits a 32-bit RISC-V compiler target from `riscv32-esp`. It selects Espressif's newlib C library, a board-specific linker script, an `esptool.py` flash command, and a QEMU command for the `esp32c3` machine. Use `llgo env -json -target=esp32c3-basic` to inspect the full set of settings. [ESP32-C3 profile](https://github.com/xgo-dev/llgo/blob/v1.0.10/targets/esp32c3-basic.json)
+| Profile | LLVM target and C library | Launch or upload path |
+| --- | --- | --- |
+| [`esp32c3-basic`](https://github.com/xgo-dev/llgo/blob/v1.0.10/targets/esp32c3-basic.json) | `riscv32-esp-elf`, `newlib-esp32` | Espressif's QEMU build with the `esp32c3` machine, or `esptool.py` for a connected board |
+| [`rp2040`](https://github.com/xgo-dev/llgo/blob/v1.0.10/targets/rp2040.json) | `thumbv6m-unknown-unknown-eabi`, `picolibc` | The `msd` flash method copies a UF2 file as `firmware.uf2` to the `RPI-RP2` mass-storage volume |
+| [`cortex-m-qemu`](https://github.com/xgo-dev/llgo/blob/v1.0.10/targets/cortex-m-qemu.json) | `thumbv7m-unknown-unknown-eabi`, `picolibc` | `qemu-system-arm` with the `lm3s6965evb` machine loads the ELF directly |
 
-## Build the firmware
+Use `llgo env -json -target=rp2040` to inspect the resolved compiler settings. The target JSON under `targets/` also records board-specific details such as the linker script, firmware format, and flash volume. Follow its `inherits` entries for settings shared by a chip family.
+
+The table describes the named profiles at this release. Upstream Targets CI checks Cortex-M execution through QEMU and the debugger integration. The generic `empty` and `defer` builds skip RP2040. A standalone Go package containing only an empty `main` fails to link for RP2040 at this version, with missing symbols including `__flash_size` and `Reset_Handler`. Check your board project's startup and flash configuration before attempting a UF2 build. [Targets CI](https://github.com/xgo-dev/llgo/actions/runs/44075255995) · [Generic target build matrix](https://github.com/xgo-dev/llgo/blob/v1.0.10/_demo/embed/targetsbuild/build.sh) · [RP2040 linker script](https://github.com/xgo-dev/llgo/blob/v1.0.10/targets/rp2040.ld)
+
+## Build the ESP32-C3 serial example
+
+In `_demo/embed/testdata/esp32-serial/chello`, run the following.
 
 ```sh
 llgo build -target=esp32c3-basic -obin -o hello.elf .
 ```
 
-The command creates `hello.elf` and `hello.bin` in the current directory. Keep the ELF for its debug information. The first build may fetch the profile's cross-compilation dependencies. QEMU is needed only when you run the emulator.
+The build produces `hello.elf` and `hello.bin`. Keep the ELF for its symbols and debug information. The first build may download the profile's cross-compilation dependencies.
 
-Other profiles can support additional output formats such as Intel HEX (`-ohex`), firmware images (`-oimg`), UF2 (`-ouf2`), or ZIP/DFU (`-ozip`). These output flags require `-target`. Check the profile before selecting a format or flashing a device. [Upstream embedded command reference](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/Embedded_Cmd.md)
+Other profiles can support additional output formats such as Intel HEX (`-ohex`), firmware images (`-oimg`), UF2 (`-ouf2`), or ZIP/DFU (`-ozip`). Use these output flags with `-target` and check the selected board or bootloader's format before flashing. [Embedded command reference](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/Embedded_Cmd.md)
+
+Continue with the ESP32-C3 emulator or serial workflow once the build succeeds. [Build, flash, and monitor firmware](/docs/llgo/compilation-targets/embedded/build-and-flash)
+
+## Build a Cortex-M ELF
+
+From the LLGo source checkout, enter `_demo/embed/targetsbuild` and build the `empty` fixture.
+
+```sh
+llgo build -target=cortex-m-qemu -o hello-cortex.elf ./empty
+```
+
+The resulting `hello-cortex.elf` is a 32-bit ARM executable. The fixture provides stub implementations of `Reset_Handler` and `handleHardFault` to exercise the linker. For a runnable QEMU example, use the upstream debugger fixture, which provides startup code. [Embedded build fixture](https://github.com/xgo-dev/llgo/blob/v1.0.10/_demo/embed/targetsbuild/empty/main.go) · [Cortex-M debugger fixture](https://github.com/xgo-dev/llgo/tree/v1.0.10/test/debug/embedded)
+
+## Identify Nordic device files
+
+For the nRF52840, the chip profile selects Cortex-M4, the nrf52840 linker script, and the nrf52840.s assembly file. The device directory records the Nordic SVD provenance of its register descriptions. Use the profile of the actual board for bootloader layout and flashing details. [Upstream guide](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/targets/device/nrf/README.markdown) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/targets/nrf52840.json)

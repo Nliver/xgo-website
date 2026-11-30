@@ -857,7 +857,7 @@
       }
     },
     "xgo-dev/llgo": {
-      "defaultBranchCommit": "5f6775869880f891c79eec2b94c46100ad7dc52f",
+      "defaultBranchCommit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
       "applicableVersion": "v1.0.10",
       "guideSourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
       "files": [
@@ -912,7 +912,13 @@
           "reviewStatus": "technical-review",
           "siteUrls": [
             "/docs/llgo",
-            "/zh-CN/docs/llgo"
+            "/zh-CN/docs/llgo",
+            "/docs/llgo/language-support/go-support",
+            "/zh-CN/docs/llgo/language-support/go-support",
+            "/docs/llgo/language-support/c-cpp-support",
+            "/zh-CN/docs/llgo/language-support/c-cpp-support",
+            "/docs/llgo/language-support/python-support",
+            "/zh-CN/docs/llgo/language-support/python-support"
           ]
         },
         {
@@ -924,14 +930,28 @@
         {
           "path": "WINDOWS.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Release archives, Windows SDK and ABI-specific native dependencies. Clean-host installs still need verification.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/getting-started/installation",
+            "/zh-CN/docs/llgo/getting-started/installation"
+          ]
         },
         {
           "path": "_demo/c/llama2-c/README.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Read a native inference example.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/examples",
+            "/zh-CN/docs/llgo/bindings-and-examples/examples"
+          ]
         },
         {
           "path": "benchmark/baseline/README.md",
@@ -1008,41 +1028,76 @@
         {
           "path": "doc/Embedded_Cmd.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Firmware outputs and flash commands for selected profiles.",
+          "siteUrls": [
+            "/docs/llgo/compilation-targets/embedded/build-and-flash",
+            "/zh-CN/docs/llgo/compilation-targets/embedded/build-and-flash"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/Inlining.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Frontend body visibility and link-time optimization.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/inlining",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/inlining"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/LLAR-Hub.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "The binding guide distinguishes the registry proposal from published modules.",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llarhub",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "applicableVersion": "source-snapshot"
         },
         {
           "path": "doc/LLGo-Bindings.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "The directory covers existing packages, the binding generator, and native dependencies.",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "applicableVersion": "source-snapshot"
         },
         {
           "path": "doc/LLGo-Link.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "How prefixes and the presence of a body affect symbols.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/reference/linknames",
+            "/zh-CN/docs/llgo/reference-and-internals/reference/linknames"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/LLGoFiles.md",
           "type": "user-documentation",
           "status": "partially-covered",
-          "reason": "The guide builds a local C source and calls it from Go. External compiler flags and platform-specific build variants remain in the upstream proposal.",
+          "reason": "Native source selection, constraints, and wrapper paths.",
           "siteUrls": [
-            "/docs/llgo#compile-a-local-c-source-file",
-            "/zh-CN/docs/llgo#编译本地-c-源文件"
+            "/docs/llgo/reference-and-internals/native-files",
+            "/zh-CN/docs/llgo/reference-and-internals/native-files"
           ],
           "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "applicableVersion": "v1.0.10",
@@ -1051,14 +1106,28 @@
         {
           "path": "doc/Type-Mapping-between-C-and-Go.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Mapping C integers, pointers, and records across the ABI.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/reference/c-types",
+            "/zh-CN/docs/llgo/reference-and-internals/reference/c-types"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/closure.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Go closures, their environment, and C callback constraints.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/runtime",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/runtime"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/command-line/compatibility.md",
@@ -1067,115 +1136,248 @@
           "siteUrl": "/docs/llgo",
           "applicableVersion": "v1.0.10",
           "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
-          "reviewStatus": "technical-review"
+          "reviewStatus": "technical-review",
+          "reason": "Command delegation, implemented build modes, and unsupported backend controls.",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/toolchain/go-compatibility",
+            "/zh-CN/docs/llgo/build-test-debug/toolchain/go-compatibility"
+          ]
         },
         {
           "path": "doc/debugging.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Native and hosted debugging sessions.",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/debugging/debug-sessions",
+            "/zh-CN/docs/llgo/build-test-debug/debugging/debug-sessions"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/defer-tls-gc.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Why a deferred call survives collection.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/runtime",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/runtime"
+          ]
         },
         {
           "path": "doc/design/pclntab-linkphase.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Explains entry-PC ordering, bucket lookup, and the native table fallback.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/symbolization",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/symbolization"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/design/pclntab-packaging.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Documents the three packaging policies, sidecar pairing, and safe loading.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/symbolization",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/symbolization"
+          ]
         },
         {
           "path": "doc/design/stage5-handoff.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Explains native frame-pointer unwinding and call-site attribution.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/symbolization",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/symbolization"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/escape-analysis-comparison.md",
-          "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "type": "user-documentation",
+          "status": "partially-covered",
+          "reason": "Compare results with the standard Go compiler.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/debugging/diagnostics",
+            "/zh-CN/docs/llgo/build-test-debug/debugging/diagnostics"
+          ]
         },
         {
           "path": "doc/escape-analysis.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Read allocation and escape diagnostics.",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/debugging/diagnostics",
+            "/zh-CN/docs/llgo/build-test-debug/debugging/diagnostics"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/native-gc-pacing.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "How often the native collector runs.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/runtime",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/runtime"
+          ]
         },
         {
           "path": "doc/runtime-source-reuse.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Selected GOROOT routines, ownership, and cache inputs.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/runtime",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/runtime"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/size-report.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Final artifacts, section totals and size attribution.",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/debugging/size-reports",
+            "/zh-CN/docs/llgo/build-test-debug/debugging/size-reports"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/syscall-intrinsics-proposal.md",
-          "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "type": "user-documentation",
+          "status": "partially-covered",
+          "reason": "Check operating-system dependencies.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/toolchain/go-compatibility",
+            "/zh-CN/docs/llgo/build-test-debug/toolchain/go-compatibility"
+          ]
         },
         {
           "path": "doc/test-coverage.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Package and application coverage.",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/testing/coverage",
+            "/zh-CN/docs/llgo/build-test-debug/testing/coverage"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/type-layout-testing.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Verify a layout against C.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/reference/c-types",
+            "/zh-CN/docs/llgo/reference-and-internals/reference/c-types"
+          ]
         },
         {
           "path": "doc/wasm-browser-filesystem.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "How browser and Node filesystem calls reach their hosts.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/reference/webassembly",
+            "/zh-CN/docs/llgo/reference-and-internals/reference/webassembly"
+          ]
         },
         {
           "path": "doc/wasm-proposal.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Wasm profiles and host requirements.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/reference/webassembly",
+            "/zh-CN/docs/llgo/reference-and-internals/reference/webassembly",
+            "/docs/llgo/compilation-targets/webassembly",
+            "/zh-CN/docs/llgo/compilation-targets/webassembly"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/wasm-size.md",
-          "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "type": "user-documentation",
+          "status": "partially-covered",
+          "reason": "Optimization, stripping and deployment size for companion artifacts.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/debugging/size-reports",
+            "/zh-CN/docs/llgo/build-test-debug/debugging/size-reports"
+          ]
         },
         {
           "path": "doc/wasm-threaded-gc.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Wasmer pthread collection and timeouts.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/runtime",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/runtime"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "doc/wasm-wasi-threads.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Threaded WASI profile constraints.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/reference/webassembly",
+            "/zh-CN/docs/llgo/reference-and-internals/reference/webassembly"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "internal/crc16/README.md",
@@ -1198,20 +1400,41 @@
         {
           "path": "ltoplugin/README.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Use the optional LLVM plugin.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/inlining",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/inlining"
+          ]
         },
         {
           "path": "runtime/NATIVE_CALLS.md",
           "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "status": "partially-covered",
+          "reason": "Native stacks and foreign-thread entry.",
+          "siteUrls": [
+            "/docs/llgo/reference-and-internals/compiler/runtime",
+            "/zh-CN/docs/llgo/reference-and-internals/compiler/runtime"
+          ],
+          "reviewStatus": "technical-review",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10"
         },
         {
           "path": "runtime/SYNCTEST.md",
-          "type": "compiler-internals",
-          "status": "deferred",
-          "reason": "Compiler internals and design references need a separate technical review."
+          "type": "user-documentation",
+          "status": "partially-covered",
+          "reason": "Test a timer without waiting for wall time.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/build-test-debug/testing/test-packages",
+            "/zh-CN/docs/llgo/build-test-debug/testing/test-packages"
+          ]
         },
         {
           "path": "runtime/internal/clite/ffi/wasm32/README.md",
@@ -1234,8 +1457,15 @@
         {
           "path": "targets/device/nrf/README.markdown",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Identify Nordic device files.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/compilation-targets/embedded/targets",
+            "/zh-CN/docs/llgo/compilation-targets/embedded/targets"
+          ]
         },
         {
           "path": "test/README.md",
@@ -1311,9 +1541,16 @@
         },
         {
           "path": "test/goroot/README.md",
-          "type": "engineering",
-          "status": "excluded",
-          "reason": "Internal build, benchmark, validation, or fixture documentation."
+          "type": "user-documentation",
+          "status": "partially-covered",
+          "reason": "The Go support guide explains source compatibility, result classifications, and which tests to consult.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/language-support/go-support",
+            "/zh-CN/docs/llgo/language-support/go-support"
+          ]
         },
         {
           "path": "test/simd/README.md",
@@ -1329,9 +1566,16 @@
         },
         {
           "path": "test/std/README.md",
-          "type": "engineering",
-          "status": "excluded",
-          "reason": "Internal build, benchmark, validation, or fixture documentation."
+          "type": "user-documentation",
+          "status": "partially-covered",
+          "reason": "Per-package compatibility tests and target-specific evidence.",
+          "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "applicableVersion": "v1.0.10",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/llgo/language-support/go-support",
+            "/zh-CN/docs/llgo/language-support/go-support"
+          ]
         },
         {
           "path": "test/std/TODO.md",
@@ -1345,7 +1589,8 @@
           "status": "excluded",
           "reason": "Internal build, benchmark, validation, or fixture documentation."
         }
-      ]
+      ],
+      "checkedAt": "2026-11-30"
     },
     "goplus/ixgo": {
       "defaultBranchCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
@@ -4593,6 +4838,329 @@
           "path": "_deep/Using-goplus-in-Go/foo/footest_test.gop",
           "status": "deferred",
           "reason": "Unpublished tutorial material. Topic-level decisions are recorded in planning/xgo-upstream-tutorial-map-2026-11-29.md."
+        }
+      ]
+    },
+    "xgo-dev/setup-llgo": {
+      "defaultBranchCommit": "4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91",
+      "guideSourceCommit": "4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91",
+      "applicableVersion": "source-snapshot",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "action.yml",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91",
+          "applicableVersion": "source-snapshot",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem"
+          ],
+          "reviewStatus": "technical-review"
+        }
+      ]
+    },
+    "xgo-dev/cppkg": {
+      "defaultBranchCommit": "239a1a5a433269ce7cae4d0c4267c4dd74d1610f",
+      "guideSourceCommit": "239a1a5a433269ce7cae4d0c4267c4dd74d1610f",
+      "applicableVersion": "source-snapshot",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "madler/zlib/all/conanfile.py",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "239a1a5a433269ce7cae4d0c4267c4dd74d1610f",
+          "applicableVersion": "source-snapshot",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem"
+          ],
+          "reviewStatus": "technical-review"
+        }
+      ]
+    },
+    "xgo-dev/llpkgstore": {
+      "defaultBranchCommit": "dd449df83ebf3ad71366cc18d8300bd10462527e",
+      "guideSourceCommit": "dd449df83ebf3ad71366cc18d8300bd10462527e",
+      "applicableVersion": "source-snapshot",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "cmd/llpkgstore/internal/generate.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "dd449df83ebf3ad71366cc18d8300bd10462527e",
+          "applicableVersion": "source-snapshot",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem"
+          ],
+          "reviewStatus": "technical-review"
+        }
+      ]
+    },
+    "xgo-dev/llgoexamples": {
+      "defaultBranchCommit": "5a409f9516dfc087ffe288edb6ad7bf66ee40597",
+      "guideSourceCommit": "5a409f9516dfc087ffe288edb6ad7bf66ee40597",
+      "applicableVersion": "source-snapshot",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "lib/rust/csv-wrapper/csv_wrapper.h",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "5a409f9516dfc087ffe288edb6ad7bf66ee40597",
+          "applicableVersion": "source-snapshot",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem"
+          ],
+          "reviewStatus": "technical-review"
+        }
+      ]
+    },
+    "goplus/llcppg": {
+      "defaultBranchCommit": "597bc3370a46063fe591a15696545180a8014328",
+      "guideSourceCommit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+      "applicableVersion": "v0.13.7",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "cmd/llcppg/gen.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "applicableVersion": "v0.13.7",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llcppg",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "cmd/llcppg/llcppg.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "applicableVersion": "v0.13.7",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llcppg",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "go.mod",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "applicableVersion": "v0.13.7",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llcppg",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "tool/config.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "applicableVersion": "v0.13.7",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llcppg",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg"
+          ],
+          "reviewStatus": "technical-review"
+        }
+      ]
+    },
+    "llarhub/clang-c": {
+      "defaultBranchCommit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+      "guideSourceCommit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+      "applicableVersion": "v0.10.2",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "CXString.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "applicableVersion": "v0.10.2",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llarhub",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "Index.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "applicableVersion": "v0.10.2",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llarhub",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "llcppg.i.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "applicableVersion": "v0.10.2",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llarhub",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub",
+            "/docs/llgo/bindings-and-examples/ecosystem/llcppg",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg"
+          ],
+          "reviewStatus": "technical-review"
+        }
+      ]
+    },
+    "goplus/lib": {
+      "defaultBranchCommit": "dd86c2e4cdc1799926e4b53434605ea0d824d4fd",
+      "guideSourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+      "applicableVersion": "v0.5.1",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "README.md",
+          "type": "user-documentation",
+          "status": "partially-covered",
+          "sourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "applicableVersion": "v0.5.1",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/lib",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "c/ctypes_unix64.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "064d9f5380620d3731b85f9f51fd6db78f6e4803",
+          "applicableVersion": "v0.7.1",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llcppg",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "py/list.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "applicableVersion": "v0.5.1",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/lib",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "py/object.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "applicableVersion": "v0.5.1",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/lib",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "py/python.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "applicableVersion": "v0.5.1",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/lib",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "py/statistics/gen.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "applicableVersion": "v0.5.1",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/lib",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib"
+          ],
+          "reviewStatus": "technical-review"
+        },
+        {
+          "path": "py/std/gen.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "applicableVersion": "v0.5.1",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/lib",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib"
+          ],
+          "reviewStatus": "technical-review"
+        }
+      ]
+    },
+    "llarhub/llvm-c": {
+      "defaultBranchCommit": "0ff5a908c9ee3ced7025e42abb0846aa9cd11dff",
+      "guideSourceCommit": "c666c41423e799fab8d6ffccaaa087de55990cc9",
+      "applicableVersion": "v0.6.3",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "llcppg.i.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "c666c41423e799fab8d6ffccaaa087de55990cc9",
+          "applicableVersion": "v0.6.3",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llarhub",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub"
+          ],
+          "reviewStatus": "technical-review"
+        }
+      ]
+    },
+    "llarhub/py": {
+      "defaultBranchCommit": "b10a7355dcfb2abefc5508c3bd333b7108a8eac3",
+      "guideSourceCommit": "33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e",
+      "applicableVersion": "v0.5.0",
+      "checkedAt": "2026-11-30",
+      "scope": "Source files used by the LLGo ecosystem guides.",
+      "files": [
+        {
+          "path": "llcppg.i.go",
+          "type": "implementation",
+          "status": "partially-covered",
+          "sourceCommit": "33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e",
+          "applicableVersion": "v0.5.0",
+          "siteUrls": [
+            "/docs/llgo/bindings-and-examples/ecosystem/llarhub",
+            "/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub"
+          ],
+          "reviewStatus": "technical-review"
         }
       ]
     }

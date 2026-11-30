@@ -985,9 +985,19 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "doc/command-line/compatibility.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/c/llama2-c/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/c/llama2-c/run.go"
         }
       ],
-      "sourceCheckedAt": "2026-11-27"
+      "sourceCheckedAt": "2026-11-30"
     },
     "content/docs/en/(xgo)/examples/tinygo-demos.mdx": {
       "sourcePath": "demo/_tinygo/sortdemo/sort.xgo",
@@ -1410,7 +1420,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -2578,7 +2588,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -3348,12 +3358,22 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "doc/command-line/compatibility.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/c/llama2-c/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/c/llama2-c/run.go"
         }
       ],
       "locale": "zh-CN",
       "translationOf": "content/docs/en/llgo/bindings-and-examples/examples.mdx",
       "translationReviewStatus": "pending",
-      "sourceCheckedAt": "2026-11-27"
+      "sourceCheckedAt": "2026-11-30"
     },
     "content/docs/zh-CN/(xgo)/examples/gsh-and-classfiles.mdx": {
       "sourcePath": "demo/gsh-exec/exec.gsh",
@@ -4501,7 +4521,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -4523,7 +4543,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -4559,6 +4579,26 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "doc/_readme/scripts/install_macos.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/actions/setup-deps/action.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/actions/setup-llvm-mingw/action.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/release-build.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/crosscompile/windows_toolchain_test.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -4634,7 +4674,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -4750,7 +4790,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -4806,6 +4846,11 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "internal/wasmworkers/browser_fs.js"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_browser.mjs"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -4854,7 +4899,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -4865,6 +4910,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/type-layout-testing.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/cgo_type_layout_test.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -4930,7 +4985,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -4956,6 +5011,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "targets/emscripten.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/encoding/binary/binary_test.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5026,7 +5091,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5037,6 +5102,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "cmd/internal/compat/manifest.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/syscall-intrinsics-proposal.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/syscall/syscall_darwin_test.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5129,7 +5204,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5145,6 +5220,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "internal/sizereport/size_report.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/design/pclntab-packaging.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/link_options.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5183,7 +5268,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5209,6 +5294,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "cmd/llgo/compat_acceptance_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/SYNCTEST.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/testing/synctest/bubble_go127_test.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5247,7 +5342,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5273,6 +5368,21 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "_demo/embed/testdata/esp32-serial/chello/expect.txt"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/pico.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/rp2040.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/cortex-m-qemu.json"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5284,7 +5394,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5310,6 +5420,36 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "targets/riscv32-esp.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/rp2040.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/targets.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/embed/targetsbuild/build.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/rp2040.ld"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/device/nrf/README.markdown"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/nrf52840.json"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5526,7 +5666,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5572,6 +5712,36 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "internal/build/gojs_loader.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/wasm-browser-filesystem.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/wasmworkers/browser_fs.js"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/wasmworkers/browser_fs_test.mjs"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_workers.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/testdata/wasm-browser-fs/main.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/testdata/wasm-browser-fs/_wrap/files.c"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5615,7 +5785,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5626,6 +5796,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "doc/command-line/compatibility.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/escape-analysis-comparison.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/goescape/precision_test.go"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5706,7 +5886,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5742,6 +5922,26 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "runtime/internal/runtime/proc.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/defer-tls-gc.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ssa/eh.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/native-gc-pacing.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/clite/bdwgc/_wrap/gc_policy.c"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -5753,7 +5953,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -5774,6 +5974,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "cl/inline.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ltoplugin/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ltoplugin/LLGOLTOPlugin.cpp"
         }
       ],
       "sourceRepository": "xgo-dev/llgo",
@@ -6017,7 +6227,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6038,6 +6248,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "cl/inline.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ltoplugin/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ltoplugin/LLGOLTOPlugin.cpp"
         }
       ],
       "locale": "zh-CN",
@@ -6097,7 +6317,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6133,6 +6353,26 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "runtime/internal/runtime/proc.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/defer-tls-gc.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ssa/eh.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/native-gc-pacing.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/clite/bdwgc/_wrap/gc_policy.c"
         }
       ],
       "locale": "zh-CN",
@@ -6317,7 +6557,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6328,6 +6568,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "doc/command-line/compatibility.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/escape-analysis-comparison.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/goescape/precision_test.go"
         }
       ],
       "locale": "zh-CN",
@@ -6367,7 +6617,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6383,6 +6633,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "internal/sizereport/size_report.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/design/pclntab-packaging.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/link_options.go"
         }
       ],
       "locale": "zh-CN",
@@ -6447,7 +6707,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6473,6 +6733,21 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "_demo/embed/testdata/esp32-serial/chello/expect.txt"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/pico.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/rp2040.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/cortex-m-qemu.json"
         }
       ],
       "locale": "zh-CN",
@@ -6487,7 +6762,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6513,6 +6788,36 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "targets/riscv32-esp.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/rp2040.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/targets.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/embed/targetsbuild/build.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/rp2040.ld"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/device/nrf/README.markdown"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/nrf52840.json"
         }
       ],
       "locale": "zh-CN",
@@ -6597,7 +6902,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6622,7 +6927,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6658,6 +6963,26 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "doc/_readme/scripts/install_macos.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/actions/setup-deps/action.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/actions/setup-llvm-mingw/action.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/release-build.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/crosscompile/windows_toolchain_test.go"
         }
       ],
       "locale": "zh-CN",
@@ -6707,7 +7032,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6718,6 +7043,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/type-layout-testing.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/cgo_type_layout_test.go"
         }
       ],
       "locale": "zh-CN",
@@ -6832,7 +7167,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6858,6 +7193,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "targets/emscripten.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/encoding/binary/binary_test.go"
         }
       ],
       "locale": "zh-CN",
@@ -6872,7 +7217,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -6918,6 +7263,36 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "internal/build/gojs_loader.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/wasm-browser-filesystem.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/wasmworkers/browser_fs.js"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/wasmworkers/browser_fs_test.mjs"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_workers.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/testdata/wasm-browser-fs/main.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/testdata/wasm-browser-fs/_wrap/files.c"
         }
       ],
       "locale": "zh-CN",
@@ -6992,7 +7367,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -7018,6 +7393,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "cmd/llgo/compat_acceptance_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/SYNCTEST.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/testing/synctest/bubble_go127_test.go"
         }
       ],
       "locale": "zh-CN",
@@ -7107,7 +7492,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -7118,6 +7503,16 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "cmd/internal/compat/manifest.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/syscall-intrinsics-proposal.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/syscall/syscall_darwin_test.go"
         }
       ],
       "locale": "zh-CN",
@@ -7257,7 +7652,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -7382,7 +7777,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v1.0.10",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "xgo-dev/llgo",
@@ -7438,6 +7833,11 @@
           "repository": "xgo-dev/llgo",
           "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
           "path": "internal/wasmworkers/browser_fs.js"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_browser.mjs"
         }
       ],
       "locale": "zh-CN",
@@ -9613,6 +10013,1561 @@
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/ai.mdx",
       "translationReviewStatus": "pending"
+    },
+    "content/docs/en/llgo/bindings-and-examples/ecosystem/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLAR-Hub.md"
+        },
+        {
+          "repository": "xgo-dev/setup-llgo",
+          "commit": "4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91",
+          "path": "action.yml"
+        },
+        {
+          "repository": "xgo-dev/cppkg",
+          "commit": "239a1a5a433269ce7cae4d0c4267c4dd74d1610f",
+          "path": "madler/zlib/all/conanfile.py"
+        },
+        {
+          "repository": "xgo-dev/llpkgstore",
+          "commit": "dd449df83ebf3ad71366cc18d8300bd10462527e",
+          "path": "cmd/llpkgstore/internal/generate.go"
+        },
+        {
+          "repository": "xgo-dev/llgoexamples",
+          "commit": "5a409f9516dfc087ffe288edb6ad7bf66ee40597",
+          "path": "lib/rust/csv-wrapper/csv_wrapper.h"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef"
+    },
+    "content/docs/en/llgo/bindings-and-examples/ecosystem/llcppg.mdx": {
+      "sourcePath": "cmd/llcppg/gen.go",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v0.13.7",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/gen.go"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/llcppg.go"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "tool/config.go"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGoFiles.md"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "064d9f5380620d3731b85f9f51fd6db78f6e4803",
+          "path": "c/ctypes_unix64.go"
+        }
+      ],
+      "sourceRepository": "goplus/llcppg",
+      "sourceCommit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5"
+    },
+    "content/docs/en/llgo/bindings-and-examples/ecosystem/lib.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v0.5.1",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/python.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/object.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/list.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/std/gen.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/statistics/gen.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/build.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ssa/python.go"
+        }
+      ],
+      "sourceRepository": "goplus/lib",
+      "sourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86"
+    },
+    "content/docs/en/llgo/bindings-and-examples/ecosystem/llarhub.mdx": {
+      "sourcePath": "doc/LLGo-Bindings.md",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLAR-Hub.md"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/llvm-c",
+          "commit": "c666c41423e799fab8d6ffccaaa087de55990cc9",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/py",
+          "commit": "33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "Index.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "xtool/env/llvm/llvm.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "xtool/env/env.go"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "CXString.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/runtime/z_string.go"
+        },
+        {
+          "repository": "llarhub/v8",
+          "commit": "8b6ee771168321d2450fde8008d19923b01290cb",
+          "path": "README.md"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef"
+    },
+    "content/docs/zh-CN/llgo/bindings-and-examples/ecosystem/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLAR-Hub.md"
+        },
+        {
+          "repository": "xgo-dev/setup-llgo",
+          "commit": "4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91",
+          "path": "action.yml"
+        },
+        {
+          "repository": "xgo-dev/cppkg",
+          "commit": "239a1a5a433269ce7cae4d0c4267c4dd74d1610f",
+          "path": "madler/zlib/all/conanfile.py"
+        },
+        {
+          "repository": "xgo-dev/llpkgstore",
+          "commit": "dd449df83ebf3ad71366cc18d8300bd10462527e",
+          "path": "cmd/llpkgstore/internal/generate.go"
+        },
+        {
+          "repository": "xgo-dev/llgoexamples",
+          "commit": "5a409f9516dfc087ffe288edb6ad7bf66ee40597",
+          "path": "lib/rust/csv-wrapper/csv_wrapper.h"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/llgo/bindings-and-examples/ecosystem/index.mdx",
+      "translationReviewStatus": "pending",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef"
+    },
+    "content/docs/zh-CN/llgo/bindings-and-examples/ecosystem/llcppg.mdx": {
+      "sourcePath": "cmd/llcppg/gen.go",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v0.13.7",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/gen.go"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/llcppg.go"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "tool/config.go"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGoFiles.md"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "064d9f5380620d3731b85f9f51fd6db78f6e4803",
+          "path": "c/ctypes_unix64.go"
+        }
+      ],
+      "sourceRepository": "goplus/llcppg",
+      "sourceCommit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/llgo/bindings-and-examples/ecosystem/llcppg.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/llgo/bindings-and-examples/ecosystem/lib.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v0.5.1",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/python.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/object.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/list.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/std/gen.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/statistics/gen.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/build.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ssa/python.go"
+        }
+      ],
+      "sourceRepository": "goplus/lib",
+      "sourceCommit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/llgo/bindings-and-examples/ecosystem/lib.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/llgo/bindings-and-examples/ecosystem/llarhub.mdx": {
+      "sourcePath": "doc/LLGo-Bindings.md",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLAR-Hub.md"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/llvm-c",
+          "commit": "c666c41423e799fab8d6ffccaaa087de55990cc9",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/py",
+          "commit": "33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "Index.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "xtool/env/llvm/llvm.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "xtool/env/env.go"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "CXString.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/runtime/z_string.go"
+        },
+        {
+          "repository": "llarhub/v8",
+          "commit": "8b6ee771168321d2450fde8008d19923b01290cb",
+          "path": "README.md"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/llgo/bindings-and-examples/ecosystem/llarhub.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/llgo/tutorials/export-c-library.mdx": {
+      "sourcePath": "_demo/go/export/export.go",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/export.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/test.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/use/main.c"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/use/Makefile"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/tutorials/export-c-library.mdx": {
+      "sourcePath": "_demo/go/export/export.go",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/export.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/test.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/use/main.c"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/use/Makefile"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/llgo/tutorials/export-c-library.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/llgo/reference-and-internals/compiler/symbolization.mdx": {
+      "sourcePath": "doc/design/pclntab-packaging.md",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/design/pclntab-linkphase.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/design/pclntab-packaging.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/design/stage5-handoff.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/funcinfo_table.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/pcln_mode.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/pclntab_modes_integration_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/lib/runtime/unwind_llgo.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/lib/runtime/symtab.go"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/reference-and-internals/compiler/symbolization.mdx": {
+      "sourcePath": "doc/design/pclntab-packaging.md",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/design/pclntab-linkphase.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/design/pclntab-packaging.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/design/stage5-handoff.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/funcinfo_table.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/pcln_mode.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/pclntab_modes_integration_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/lib/runtime/unwind_llgo.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "runtime/internal/lib/runtime/symtab.go"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/llgo/reference-and-internals/compiler/symbolization.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/llgo/language-support/c-cpp-support.mdx": {
+      "sourcePath": "doc/LLGo-Bindings.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGoFiles.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Link.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/Type-Mapping-between-C-and-Go.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/test.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/_readme/llgo_call_cmath/call_cmath.go"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/gen.go"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/llvm-c",
+          "commit": "c666c41423e799fab8d6ffccaaa087de55990cc9",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/py",
+          "commit": "33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e",
+          "path": "llcppg.i.go"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/en/llgo/language-support/python-support.mdx": {
+      "sourcePath": "doc/LLGo-Bindings.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/_readme/llgo_call_py/call_py.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ssa/python.go"
+        },
+        {
+          "repository": "goplus/llpyg",
+          "commit": "4f55866d8bb259a839bf8030b50aa9249e8d1f79",
+          "path": "cmd/llpyg/llpyg.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/_readme/scripts/run.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/py/matrix/matrix.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/python.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/statistics/statistics.go"
+        },
+        {
+          "repository": "llarhub/py",
+          "commit": "33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e",
+          "path": "llcppg.i.go"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/en/llgo/compilation-targets/webassembly.mdx": {
+      "sourcePath": "doc/wasm-proposal.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/wasi.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/emscripten.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/emscripten-memory64.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/wasm-proposal.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_workers.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_target_profiles.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/gojs_loader.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/gojs_loader_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_wasi_threads.py"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/llgo.yml"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/en/llgo/language-support/go-support.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/goroot/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/command-line/compatibility.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/encoding/binary/binary_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_stdlib.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/llgo.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/runtime-source-reuse.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/cgo/cgo_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_target_profiles.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/plan9asm.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/wasm-proposal.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "cmd/internal/compat/go1.27.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/targets.yml"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/language-support/c-cpp-support.mdx": {
+      "sourcePath": "doc/LLGo-Bindings.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGoFiles.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Link.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/Type-Mapping-between-C-and-Go.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/go/export/test.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/_readme/llgo_call_cmath/call_cmath.go"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/gen.go"
+        },
+        {
+          "repository": "llarhub/clang-c",
+          "commit": "252bab87c2fb7269c003a488eb7ff0ba4a258dc1",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/llvm-c",
+          "commit": "c666c41423e799fab8d6ffccaaa087de55990cc9",
+          "path": "llcppg.i.go"
+        },
+        {
+          "repository": "llarhub/py",
+          "commit": "33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e",
+          "path": "llcppg.i.go"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationReviewStatus": "pending",
+      "translationOf": "content/docs/en/llgo/language-support/c-cpp-support.mdx",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/language-support/python-support.mdx": {
+      "sourcePath": "doc/LLGo-Bindings.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/_readme/llgo_call_py/call_py.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "ssa/python.go"
+        },
+        {
+          "repository": "goplus/llpyg",
+          "commit": "4f55866d8bb259a839bf8030b50aa9249e8d1f79",
+          "path": "cmd/llpyg/llpyg.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/_readme/scripts/run.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "_demo/py/matrix/matrix.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/python.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/statistics/statistics.go"
+        },
+        {
+          "repository": "llarhub/py",
+          "commit": "33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e",
+          "path": "llcppg.i.go"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationReviewStatus": "pending",
+      "translationOf": "content/docs/en/llgo/language-support/python-support.mdx",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/compilation-targets/webassembly.mdx": {
+      "sourcePath": "doc/wasm-proposal.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/wasi.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/emscripten.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/emscripten-memory64.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/wasm-proposal.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_workers.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_target_profiles.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/gojs_loader.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/gojs_loader_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_wasi_threads.py"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/llgo.yml"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationReviewStatus": "pending",
+      "translationOf": "content/docs/en/llgo/compilation-targets/webassembly.mdx",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/language-support/go-support.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/goroot/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/command-line/compatibility.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/std/encoding/binary/binary_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_stdlib.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/llgo.yml"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/runtime-source-reuse.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/cgo/cgo_test.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/test_wasm_target_profiles.sh"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "internal/build/plan9asm.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/wasm-proposal.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "cmd/internal/compat/go1.27.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": ".github/workflows/targets.yml"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationReviewStatus": "pending",
+      "translationOf": "content/docs/en/llgo/language-support/go-support.mdx",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/en/llgo/language-support/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/goroot/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGoFiles.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Bindings.md"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/en/llgo/compilation-targets/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/Embedded_Cmd.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/esp32.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/wasi.json"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/en/llgo/build-test-debug/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/command-line/compatibility.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/debugging.md"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/en/llgo/bindings-and-examples/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/gen.go"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/llcppg.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/python.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLAR-Hub.md"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/en/llgo/reference-and-internals/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/Type-Mapping-between-C-and-Go.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGoFiles.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "CONTRIBUTING.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/README.md"
+        }
+      ],
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/language-support/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "test/goroot/README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGoFiles.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGo-Bindings.md"
+        }
+      ],
+      "translationOf": "content/docs/en/llgo/language-support/index.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/compilation-targets/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/Embedded_Cmd.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/esp32.json"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "targets/wasi.json"
+        }
+      ],
+      "translationOf": "content/docs/en/llgo/compilation-targets/index.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/build-test-debug/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/command-line/compatibility.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/debugging.md"
+        }
+      ],
+      "translationOf": "content/docs/en/llgo/build-test-debug/index.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/bindings-and-examples/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLGo-Bindings.md"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/gen.go"
+        },
+        {
+          "repository": "goplus/llcppg",
+          "commit": "ac29b35cce4e95b053ffe5a4c224edf04d6024c5",
+          "path": "cmd/llcppg/llcppg.go"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/lib",
+          "commit": "af0734b1ccb1821d3cb57ce33d4d4f797fb26c86",
+          "path": "py/python.go"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "426d1fd674c1fc01ef7bfef47d401b8b839fe9ef",
+          "path": "doc/LLAR-Hub.md"
+        }
+      ],
+      "translationOf": "content/docs/en/llgo/bindings-and-examples/index.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
+    },
+    "content/docs/zh-CN/llgo/reference-and-internals/index.mdx": {
+      "sourcePath": "README.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v1.0.10",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/Type-Mapping-between-C-and-Go.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "README.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "doc/LLGoFiles.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "CONTRIBUTING.md"
+        },
+        {
+          "repository": "xgo-dev/llgo",
+          "commit": "52d17197e475f1c1f99d8472091defdfc63526ea",
+          "path": "dev/README.md"
+        }
+      ],
+      "translationOf": "content/docs/en/llgo/reference-and-internals/index.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN",
+      "sourceRepository": "xgo-dev/llgo",
+      "sourceCommit": "52d17197e475f1c1f99d8472091defdfc63526ea"
     }
   },
   "sourceLicense": "Apache-2.0",

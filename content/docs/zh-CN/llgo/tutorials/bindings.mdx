@@ -40,7 +40,7 @@ sqrt(2) = 1.41421
 
 ## 查找其他库的绑定
 
-LLAR Hub 提供 cJSON、libuv、OpenSSL、raylib、SQLite 和 zlib 等库的绑定。其中大多数 C 和 C++ 绑定包由 `llcppg` 生成。选定库后，按绑定包的 README 安装受支持的原生库版本和所需工具。再用 `go get` 添加绑定，在源码中导入它，并用 LLGo 构建。 [上游 LLGo 绑定目录](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/LLGo-Bindings.md)
+LLAR Hub 提供 cJSON、libuv、OpenSSL、raylib、SQLite 和 zlib 等库的绑定。其中大多数 C 和 C++ 绑定包由 `llcppg` 生成。选定库后，根据绑定的 README 和链接指令安装原生库和所需工具。再用 `go get` 添加绑定，在源码中导入它，并用 LLGo 构建。[查找并使用 LLAR Hub 绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llarhub) · [上游 LLGo 绑定目录](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/LLGo-Bindings.md)
 
 Go 模块提供绑定声明。本机头文件描述 C 或 C++ API，编译包含这些头文件的本机代码时需要它们。链接器从已编译的库中解析符号。如果绑定使用 `pkg-config`，它会读取已安装库的元数据，取得编译器和链接器选项。
 

@@ -3,6 +3,9 @@
   "collapsible": true,
   "defaultOpen": true,
   "pages": [
+    "go-support",
+    "c-cpp-support",
+    "python-support",
     "interoperability"
   ]
 }

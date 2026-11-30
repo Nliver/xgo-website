@@ -10,3 +10,7 @@ v1.0.10 兼容性清单记录每个对外命令和选项的状态。LLGo 自行�
 LLGo v1.0.10 后端不支持的选项包括 `-race`、`-msan`、`-asan`、`-pgo`、`-linkshared`、`-n`、`-work`、`-trimpath` 和 `-buildvcs`。`-buildmode` 支持 `exe`、`c-archive` 和 `c-shared`。
 
 将 Go 命令行复制到 LLGo 构建前，请阅读[命令参考](/zh-CN/docs/llgo/build-test-debug/toolchain/commands)。如果收到不支持某个选项的错误，可据此判断该操作是否在 LLGo 的兼容范围内。
+
+## 检查操作系统依赖
+
+调用系统服务的包同时依赖目标操作系统。上游的系统调用内建指令提案讨论了 libc 跳板、直接系统调用和 Windows DLL 调用的编译方式。要判断某个操作是否可用，可先查对应目标的回归测试，再到该系统上运行所用的包。 [上游设计](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/syscall-intrinsics-proposal.md) · [回归测试](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/test/std/syscall/syscall_darwin_test.go)

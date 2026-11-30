@@ -1,4 +1,4 @@
 {
   "title": "Compiler internals",
-  "pages": ["index", "pipeline", "runtime", "inlining"]
+  "pages": ["index", "pipeline", "runtime", "inlining", "symbolization"]
 }

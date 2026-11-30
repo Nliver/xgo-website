@@ -39,13 +39,25 @@ sudo apt-get install libgc-dev pkg-config
 
 <TabsContent value="windows">
 
-解压与主机架构对应的 ZIP（`386`、`amd64` 或 `arm64`），并将其中的 `bin` 目录加入 `PATH`。该发行包同时支持 MSVC 和 MinGW。使用 MSVC 时，请在 Visual Studio 开发人员命令行中准备对应的 Windows SDK 和 vcpkg 库。使用 MinGW 时，请选择匹配的 LLVM 工具链和库。确保头文件、导入库、运行时 DLL 和 pkg-config 元数据对应同一种 ABI 和处理器架构。[v1.0.10 的 Windows 配置说明](https://github.com/xgo-dev/llgo/blob/v1.0.10/WINDOWS.md)
+解压与主机架构对应的 ZIP（`386`、`amd64` 或 `arm64`），并将其中的 `bin` 目录加入 `PATH`。将发行包自带的 DLL 保留在 `llgo.exe` 所在目录。同一个发行包支持两种原生 ABI。LLGo 根据 `PATH` 中的 Clang 或 `CC` 指定的编译器报告的目标三元组选择 ABI。
+
+| 原生 ABI | 工具链和依赖 |
+| --- | --- |
+| MSVC | 使用对应架构的 Visual Studio 开发人员命令行和 Windows SDK。安装原生 LLVM，并选用匹配的 vcpkg 三元组（`x86-windows`、`x64-windows` 或 `arm64-windows`）。 |
+| MinGW | amd64 使用 MSYS2 CLANG64，arm64 使用 CLANGARM64。386 目标按上游的 i686 LLVM MinGW 配置准备。 |
+
+确保编译器、头文件、导入库、运行时 DLL 和 `pkg-config` 元数据来自同一套环境。如果包管理器提供的命令是 `pkgconf.exe`，上游 Windows 指南为两种环境分别提供了 `pkg-config.cmd`，用于选择对应的原生库搜索路径。[v1.0.10 的 Windows 配置说明](https://github.com/xgo-dev/llgo/blob/v1.0.10/WINDOWS.md) · [固定版本的依赖配置](https://github.com/xgo-dev/llgo/blob/v1.0.10/.github/actions/setup-deps/action.yml)
+
+在准备执行构建的同一个终端中进行检查。
 
 ```powershell
+go version
+llgo version
 clang -dumpmachine
 pkg-config --modversion bdw-gc libffi
-llgo version
 ```
+
+在 amd64 上，MinGW Clang 可能报告 `x86_64-w64-mingw32` 或 `x86_64-w64-windows-gnu`，LLGo 将两者统一为后者。MSVC 的目标为 `x86_64-pc-windows-msvc`。如果设置了 `CC`，请用它指定的编译器和目标参数执行上面的目标检查。在同一终端运行下一课生成的程序，确认所需 DLL 可以加载。
 
 </TabsContent>
 

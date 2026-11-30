@@ -3,7 +3,7 @@ title: Build a WebAssembly program
 description: Choose a WASI or Emscripten host contract and run the matching LLGo artifact.
 ---
 
-Build a Go program with LLGo `v1.0.10` for two hosts. The WASI build runs with LLGo's Wasmer fork. The Emscripten build runs with Node.js. Both print `Hello, LLGo`. The shell commands below use Unix syntax. [Install LLGo](/docs/llgo/getting-started/installation)
+Build a Go program with LLGo `v1.0.10` using two WebAssembly target profiles. Run the WASI build with LLGo's Wasmer fork. Run the Emscripten build with Node.js and Chrome or Chromium. The program prints `Hello, LLGo` in each host. The shell commands below use Unix syntax. [Install LLGo](/docs/llgo/getting-started/installation)
 
 ## Prepare the Go package
 
@@ -15,7 +15,7 @@ cd llgo-wasm-hello
 go mod init example.com/llgohello
 ```
 
-```go title="main.go" verify="manual"
+```go title="main.go" verify="llgo build -target=wasi -o hello-wasi.wasm ."
 package main
 
 import "fmt"
@@ -43,7 +43,7 @@ export LLGO_SOURCE="$(cd ../llgo-v1.0.10 && pwd)"
 
 ## Build for WASI
 
-WASI uses the threaded WASI Preview 1 contract in LLGo `v1.0.10`. The first build may download the WASI SDK. Install LLGo's Wasmer fork with the upstream script. On hosts without a prebuilt archive, such as Intel Macs, build the fork from source or run on a supported host. [WASI runner requirements](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/wasm-wasi-threads.md)
+WASI uses the threaded WASI Preview 1 contract in LLGo `v1.0.10`. The first build may download the WASI SDK. The tagged installer selects LLGo's Wasmer fork at `llgo-v7.5.0.2`. On hosts without a prebuilt archive, such as Intel Macs, build that fork release from source or run on a supported host. [WASI runner requirements](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/wasm-wasi-threads.md) · [Tagged Wasmer installer](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/install_wasmer.sh)
 
 ```sh
 bash "$LLGO_SOURCE/dev/install_wasmer.sh"
@@ -81,6 +81,20 @@ Hello, LLGo
 ```
 
 Keep `hello.mjs` and `hello.wasm` with the generated support files, including `wasm_fs.js`, in the same directory. The Node.js runner loads the ES module and finds its companion files there.
+
+## Run the Emscripten build in a browser
+
+Install Chrome or Chromium and keep the Emscripten output files from the preceding step. Run LLGo's browser smoke test from the same working directory. If the script cannot find Chrome or Chromium, set the `CHROME` environment variable to its executable path.
+
+```sh
+node "$LLGO_SOURCE/dev/test_wasm_browser.mjs" ./hello.mjs "Hello, LLGo"
+```
+
+```text
+Hello, LLGo
+```
+
+The script serves the module on localhost, opens it in a headless browser, checks its output, and shuts down the server. For a browser application, load the generated ES module over HTTP. Serve its Wasm file as `application/wasm`. The smoke test uses `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` to enable cross-origin isolation, which threaded Wasm requires for shared memory. [Browser test runner](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/test_wasm_browser.mjs)
 
 ## Choose the JavaScript API deliberately
 

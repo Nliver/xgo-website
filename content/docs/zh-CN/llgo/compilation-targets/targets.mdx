@@ -1,5 +1,6 @@
 ---
 title: 选择 LLGo 目标
+sidebarTitle: 目标平台总览
 description: 构建前比较本机、WebAssembly 和嵌入式目标配置。
 ---
 
@@ -14,3 +15,7 @@ description: 构建前比较本机、WebAssembly 和嵌入式目标配置。
 使用 `llgo env -target=name` 查看目标配置。本机构建默认使用 BDWGC 垃圾回收器。裸机目标使用目标配置指定的垃圾回收器和运行时。
 
 WebAssembly 命令见[构建 WebAssembly 程序](/zh-CN/docs/llgo/tutorials/webassembly)。固件格式及设备运行方式见[嵌入式开发](/zh-CN/docs/llgo/compilation-targets/embedded)。
+
+## 检查目标平台上的标准库包
+
+选择部署目标前，先查看包的测试和逐目标结果。Go 支持指南提供可在本机运行的字节序检查，并链接该发行版本的本机、WebAssembly 和嵌入式 CI 记录。[Go 语言与标准库支持](/zh-CN/docs/llgo/language-support/go-support#各目标上的标准库测试实例)

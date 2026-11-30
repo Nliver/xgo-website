@@ -35,6 +35,8 @@ func addInts(a, b int32) int32 { return a + b }
 
 变量声明中的 `C.` 引用由原生库持有的存储空间。Go 声明应指定变量类型并省略初始值。要让 C 访问由 Go 持有的状态，请导出访问函数。
 
+当 C 调用方单独编译，需要为库生成 C 头文件时，使用 `//export` 指令。[导出供 C 调用的 LLGo 库](/zh-CN/docs/llgo/tutorials/export-c-library)
+
 ## 绑定方法或 Python 函数
 
 使用 `//llgo:link T.Method C.symbol` 绑定 Go 方法。C 函数将接收者作为第一个参数。该指令要求 Go 方法带有函数体。LLGo 会调用绑定的符号，标准 Go 编译器构建的程序仍可执行方法体。

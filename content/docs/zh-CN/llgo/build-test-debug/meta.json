@@ -4,6 +4,7 @@
   "pages": [
     "toolchain",
     "testing",
-    "debugging"
+    "debugging",
+    "[持续集成](/zh-CN/docs/llgo/bindings-and-examples/ecosystem#在-github-actions-中运行包测试)"
   ]
 }
