@@ -1,4 +1,12 @@
 {
-  "title": "Tutorials",
-  "pages": ["from-go", "native-library", "bindings", "python", "analyze-measurements", "webassembly"]
+  "title": "Tutorial paths",
+  "pages": [
+    "from-go",
+    "native-library",
+    "export-c-library",
+    "bindings",
+    "python",
+    "analyze-measurements",
+    "webassembly"
+  ]
 }

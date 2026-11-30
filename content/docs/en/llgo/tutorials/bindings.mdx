@@ -40,7 +40,7 @@ The Go package exposes `math.Sqrt`. LLGo resolves that call to the C symbol `sqr
 
 ## Look up a binding for another library
 
-LLAR Hub publishes bindings for libraries such as cJSON, libuv, OpenSSL, raylib, SQLite, and zlib. Most of its C and C++ binding packages are generated with `llcppg`. For the library you want to use, follow the binding's README to install the supported native library version and any required tools. Then add the binding with `go get`, import it in your source, and build with LLGo. [Upstream LLGo bindings catalog](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/LLGo-Bindings.md)
+LLAR Hub publishes bindings for libraries such as cJSON, libuv, OpenSSL, raylib, SQLite, and zlib. Most of its C and C++ binding packages are generated with `llcppg`. Follow the binding's README and link directives to install the native library and any required tools. Then add the binding with `go get`, import it in your source, and build with LLGo. [Find and use LLAR Hub bindings](/docs/llgo/bindings-and-examples/ecosystem/llarhub) · [Upstream LLGo bindings catalog](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/LLGo-Bindings.md)
 
 The Go module provides the binding declarations. Native headers describe the C or C++ API and are needed when the build compiles native source that includes them. The compiled library supplies the symbols that the linker resolves. When the binding uses `pkg-config`, the library's metadata provides the compiler and linker flags for that installation.
 

@@ -23,6 +23,14 @@ A build with `GOOS=js GOARCH=wasm` selects the Go `syscall/js` API and publishes
 
 On Emscripten builds, `-goroutine-stack-size=2MB` sets the fixed goroutine stack and Asyncify buffer sizes. The main stack has a separate limit. `-pthread-stack-size` is an alias. Emscripten's browser runtime can opt into a bounded worker pool with `LLGO_WASM_WORKERS=2` through `16`. [Upstream runtime notes](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/wasm-proposal.md)
 
+### Filesystem access
+
+In a browser, Go and C code in the same Emscripten module share the runtime's virtual filesystem, including open file descriptors and the working directory. The default in-memory filesystem (MEMFS) stores files for the lifetime of the module. For persistence, configure a persistent mount in the application. The generated module includes the browser filesystem host for Memory32 and Memory64. Custom loaders can still use the generated `wasm_fs.js` attachment API.
+
+Both the single-worker scheduler and the bounded worker pool forward filesystem operations to the Emscripten runtime thread. Changes to the working directory or a shared file descriptor are visible to other workers in the module. Use application-level coordination when goroutines depend on the order of these changes.
+
+In Node.js, Go file operations use `node:fs` and resolve paths on the host. C file operations still use Emscripten's virtual filesystem. Test Go and C filesystem interoperability in the host where you will ship the application. [Browser filesystem behavior](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/wasm-browser-filesystem.md) · [Upstream worker and filesystem tests](https://github.com/xgo-dev/llgo/blob/v1.0.10/dev/test_wasm_workers.sh)
+
 ## Threaded WASI
 
 W32 uses wasi-libc's POSIX thread startup, shared linear memory, and LLGo's threaded garbage collector. It runs without Binaryen Asyncify. The module imports shared `env.memory` and `wasi.thread-spawn` in addition to WASI Preview 1. LLGo's Wasmer fork provides the thread, exception, and compiled-module-cache support required by this profile.

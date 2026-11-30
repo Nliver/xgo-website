@@ -1,0 +1,44 @@
+---
+title: Bindings and ecosystem projects
+description: Choose an LLGo package, binding generator, or build tool for a native dependency.
+---
+
+Start with the interface your library exposes. You may be able to import an existing Go package without generating declarations yourself.
+
+| Task | Where to start |
+| --- | --- |
+| Call C math functions or Python modules from Go | [goplus/lib](/docs/llgo/bindings-and-examples/ecosystem/lib) provides importable packages. Python wrappers also require a matching CPython environment. |
+| Parse C/C++ source, construct LLVM IR, or use the CPython C API directly | [LLAR Hub](/docs/llgo/bindings-and-examples/ecosystem/llarhub) hosts independently versioned bindings. Check the native dependencies for clang-c, llvm-c, or py. |
+| Generate declarations from your own headers | [llcppg](/docs/llgo/bindings-and-examples/ecosystem/llcppg) reads C/C++ declarations. For a single function, you can also [compile a local C wrapper](/docs/llgo/tutorials/native-library). |
+
+## Build and packaging tools
+
+- [setup-llgo](https://github.com/xgo-dev/setup-llgo/blob/4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91/action.yml) selects the LLGo release, Go version, and LLVM major version for a GitHub Actions runner.
+- [cppkg](https://github.com/xgo-dev/cppkg/blob/239a1a5a433269ce7cae4d0c4267c4dd74d1610f/madler/zlib/all/conanfile.py) collects C/C++ packaging recipes, including this Conan recipe for zlib.
+- [llpkgstore](https://github.com/xgo-dev/llpkgstore/blob/dd449df83ebf3ad71366cc18d8300bd10462527e/cmd/llpkgstore/internal/generate.go) contains tooling for generating binding packages.
+- [llgoexamples](https://github.com/xgo-dev/llgoexamples/blob/5a409f9516dfc087ffe288edb6ad7bf66ee40597/lib/rust/csv-wrapper/csv_wrapper.h) illustrates how other languages expose C interfaces, as in this header for a Rust CSV wrapper.
+
+## Run package tests in GitHub Actions
+
+Add this workflow to a repository containing a Go module and package tests. It installs the selected toolchain on an Ubuntu runner, prints the LLGo version, and runs the tests for each package. If your module links additional native libraries, install their dependencies before the test step.
+
+```yaml title=".github/workflows/llgo.yml"
+name: LLGo tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: xgo-dev/setup-llgo@4b2f2c9aed3fd28f139615fe636dee5e2ce5bc91
+        with:
+          llgo-version: v1.0.10
+          go-version: '1.27.4'
+          llvm-version: '22'
+      - run: llgo version
+      - run: llgo test -v ./...
+```
+
+The action revision fixes the installer code. Its [upstream CI run](https://github.com/xgo-dev/setup-llgo/actions/runs/36294207378) records the installer’s own tests. Your repository’s Actions log records the installation and test results for your dependencies.

@@ -1,21 +1,18 @@
 ---
 title: LLGo tutorials
-description: Build practical LLGo programs that cross the Go and native-language boundary.
+description: Follow a Go module from its first native build to a library call, a WebAssembly host, or a firmware image.
 ---
 
-These tutorials assume that `llgo version` succeeds. They are written for developers who already know Go and want to keep familiar packages and module workflows while using LLGo's separate compiler, LLVM backend, and runtime.
-
-Go source compatibility and command compatibility have different boundaries. A package can use ordinary Go syntax and still depend on a command flag, standard-library path, assembly file, or runtime feature that LLGo `v1.0.10` does not implement. Start with [Move an existing Go project to LLGo](/docs/llgo/tutorials/from-go) to identify that boundary before adding native dependencies.
+Start by building a native executable that prints `Hello, LLGo`. Seeing it run confirms that the compiler, linker, and runtime work together on your machine. The tutorials use LLGo `v1.0.10`. [Install the toolchain](/docs/llgo/getting-started/installation) · [Build your first program](/docs/llgo/getting-started/first-program)
 
 ## Choose a path
 
-- [Move an existing Go project to LLGo](/docs/llgo/tutorials/from-go) maps familiar `go` commands to LLGo commands and gives you a first compatibility checklist.
-- [Call a native library](/docs/llgo/tutorials/native-library) binds a C symbol from a local source file when you need a small adapter or private library.
-- [Use LLGo bindings](/docs/llgo/tutorials/bindings) uses a package that already describes a C, C++, or Python library.
-- [Call Python](/docs/llgo/tutorials/python) starts with Python's standard library and then adds NumPy from an explicit environment.
-- [Analyze measurements with Python from XGo](/docs/llgo/tutorials/analyze-measurements)
-- [Build WebAssembly](/docs/llgo/tutorials/webassembly) selects a WASI or Emscripten host contract and runs the matching artifact.
+| Your goal | Suggested order | Check your result |
+| --- | --- | --- |
+| Migrate a Go module | [Build the same module with Go and LLGo](/docs/llgo/tutorials/from-go), then [check package and target support](/docs/llgo/language-support/go-support). | Both executables greet the same user and the package tests pass. Repeat the comparison with your module. |
+| Call a C or C++ library | [Link a local function](/docs/llgo/tutorials/native-library), then [reuse a binding](/docs/llgo/tutorials/bindings) or [generate one from headers](/docs/llgo/bindings-and-examples/ecosystem/llcppg). For a C caller, follow [Export an LLGo library to C](/docs/llgo/tutorials/export-c-library). | The local function returns 42. The export lesson obtains the same value in a C executable. |
+| Use Python from Go or XGo | [Select a CPython environment and call Python from Go](/docs/llgo/tutorials/python). For an XGo project, continue with [Analyze measurements with Python](/docs/llgo/tutorials/analyze-measurements). | Check the square root from Python's math module or compare the calculated mean with your input data. |
+| Run on the web or a WASI host | [Choose a host and its required files](/docs/llgo/compilation-targets/webassembly), then [build and load the module](/docs/llgo/tutorials/webassembly). | Look for the greeting in the selected host's output. Keep the loader and module together when the profile emits both. |
+| Build firmware | [Choose a board or emulator](/docs/llgo/compilation-targets/embedded/targets), then [build the image and monitor the device](/docs/llgo/compilation-targets/embedded/build-and-flash). | Inspect the firmware first. Confirm startup separately by reading the serial output on the selected board or emulator. |
 
-The tutorials use different layers of the project. Read [toolchain commands](/docs/llgo/build-test-debug/toolchain/commands) when you need a command or flag, [Go command compatibility](/docs/llgo/build-test-debug/toolchain/go-compatibility) before copying a Go build script, [native files](/docs/llgo/reference-and-internals/native-files) for file discovery and target-specific sources, and [WebAssembly profiles](/docs/llgo/reference-and-internals/reference/webassembly) when the host determines the output format.
-
-For XGo source compiled through LLGo, see the [XGo interoperability guide](/docs/llgo/language-support/interoperability) and the [LLGo examples](/docs/llgo/bindings-and-examples/examples).
+If a build fails, identify the step that failed before changing the program. Check the selected compiler and target when compiling, native libraries when linking, and the runner or dynamic libraries when starting the executable. [Inspect the environment](/docs/llgo/getting-started/environment) · [Read compiler diagnostics](/docs/llgo/build-test-debug/debugging/diagnostics)

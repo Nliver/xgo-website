@@ -1,11 +1,19 @@
 ---
 title: Embedded LLGo development
-description: Build firmware for an ESP32-C3 and check its serial output in QEMU or on a board.
+description: Choose a board or emulator and build, run, or debug LLGo firmware.
 ---
 
-Build the upstream ESP32-C3 serial example with LLGo `v1.0.10` and check that it prints `Hello World`. You can run the example in QEMU before connecting a board. Set up LLGo and the required host tools first. [Install LLGo](/docs/llgo/getting-started/installation)
+Use LLGo `v1.0.10` to build firmware for a board or emulator. Choose the target by board model or emulator machine. Each target supplies settings such as the compiler architecture, linker script, startup files, and upload method. [Install LLGo](/docs/llgo/getting-started/installation)
 
-Use the example from the tagged upstream repository. Its `main.go` calls C's `printf` through the `github.com/goplus/lib/c` binding. The enclosing `_demo/embed/go.mod` supplies the dependency versions.
+## Choose your target
+
+- For an ESP32-C3, start with the `esp32c3-basic` serial example below. Build the firmware and try it in Espressif QEMU or on a compatible board.
+- For a Cortex-M emulator, build the upstream link test for `cortex-m-qemu`. Use the separate debugger fixture when checking execution in QEMU. [Select an embedded target](/docs/llgo/compilation-targets/embedded/targets)
+- For a board like the Raspberry Pi Pico, look up the exact board profile. For example, `pico` inherits `rp2040` and adds the board's flash size and boot code. Inspect the profile before choosing a firmware format or flashing tool. [Raspberry Pi Pico target](https://github.com/xgo-dev/llgo/blob/v1.0.10/targets/pico.json) · [Target configuration directory](https://github.com/xgo-dev/llgo/tree/v1.0.10/targets)
+
+## Build the first ESP32-C3 example
+
+Build the upstream ESP32-C3 serial example and check that it prints `Hello World`. Its `main.go` calls C's `printf` through the `github.com/goplus/lib/c` binding. The enclosing `_demo/embed/go.mod` supplies the dependency versions.
 
 ```sh
 git clone --depth 1 --branch v1.0.10 https://github.com/xgo-dev/llgo.git
@@ -14,3 +22,4 @@ cd llgo/_demo/embed/testdata/esp32-serial/chello
 
 - Inspect the `esp32c3-basic` profile and build ELF and binary files. [Select an embedded target](/docs/llgo/compilation-targets/embedded/targets)
 - Run the example in QEMU or flash it to a compatible board and open the serial monitor. [Build, flash, and monitor firmware](/docs/llgo/compilation-targets/embedded/build-and-flash)
+- Set a breakpoint on a supported emulator or use a debug probe with a compatible board. [Start a debugging session](/docs/llgo/build-test-debug/debugging/debug-sessions)

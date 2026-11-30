@@ -35,6 +35,8 @@ func addInts(a, b int32) int32 { return a + b }
 
 For a variable, `C.` selects storage owned by the native library. The Go declaration specifies its type and must omit the initializer. To expose Go-owned state to C, export an accessor function.
 
+To build a library with a generated C header for a separately compiled caller, use a `//export` directive. [Export an LLGo library to C](/docs/llgo/tutorials/export-c-library)
+
 ## Bind a method or a Python function
 
 Use `//llgo:link T.Method C.symbol` to bind a Go method. The C function receives the receiver as its first argument. Supply a Go body for this directive. LLGo calls the linked symbol, and a build with the standard Go compiler can use the body.

@@ -35,3 +35,7 @@ go run ./benchmark/crossinline/json > go.out 2>&1 &&
 ```
 
 Success means the reference output contains data and `cmp` finds matching bytes. This checks the fixture's behavior. The upstream compiler tests separately inspect which bodies appear in the caller module and exercise cold and warm dependency archives across LTO modes. [Comparison procedure](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/Inlining.md#validation) · [JSON fixture](https://github.com/xgo-dev/llgo/tree/v1.0.10/benchmark/crossinline/json) · [Body import tests](https://github.com/xgo-dev/llgo/blob/v1.0.10/internal/build/cross_inline_test.go)
+
+## Use the optional LLVM plugin
+
+For full link-time optimization on Linux ELF or macOS Mach-O, LLGo can load an additional LLVM pass plugin. Build the plugin against the LLVM 22 installation used by LLGo. The build flag -lto-pass-plugin takes the resulting shared library. Use the upstream build instructions when experimenting with the plugin. [Upstream guide](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/ltoplugin/README.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/ltoplugin/LLGOLTOPlugin.cpp)

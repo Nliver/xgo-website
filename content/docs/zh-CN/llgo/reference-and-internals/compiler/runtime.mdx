@@ -30,3 +30,11 @@ go run ./dev/runtimeaudit -goos=linux -goarch=amd64 -o=runtime-linux.json
 ```
 
 报告记录所选的 Go 版本、平台和构建标签，并标明运行时声明的来源、编译器引用的声明，以及哪些条目绑定到外部实现。该清单用于确认声明的归属。通过目标平台的编译和运行测试，可以继续验证 ABI 和实际行为。[运行时源码归属审计](https://github.com/xgo-dev/llgo/blob/v1.0.10/doc/runtime-source-reuse.md#ownership-and-upgrade-audit)
+
+## 延迟调用如何在垃圾回收中保留下来
+
+在原生目标上，运行时把 defer 链表的表头保存在 goroutine 的运行时上下文中。线程局部整数用于快速找到上下文。上下文本身是垃圾回收器的根，因此回收器可以沿链找到尚未执行的延迟调用。展开调用栈时，编译器生成的代码会更新表头。 [上游说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/defer-tls-gc.md) · [源码](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/ssa/eh.go)
+
+## 原生垃圾回收器何时触发
+
+使用 BDWGC 8.2 或更高版本的原生程序在初始化和每次回收后设置最低分配预算。回收器同时考虑扫描工作量与按 GOGC 计算的预算。减少短期分配可能改变下次回收的时机。已占用的堆块包含碎片，比较内存用量时应测量实际负载。Windows 使用固定的下限作为计算堆预算的基数。 [上游说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/native-gc-pacing.md) · [源码](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/runtime/internal/clite/bdwgc/_wrap/gc_policy.c)

@@ -531,3 +531,7 @@ for y := 0; y < BOARD_HEIGHT; y++ {
 ```
 
 原始的 `tetris.xgo` 还会在调用 `raylib.endDrawing` 前绘制正在下落的方块和得分。
+
+## 阅读原生模型推理示例
+
+LLGo 的 Llama 2 示例用 Go 调用 C 推理库。调用方读取模型权重和分词器，创建采样器，生成文本，最后释放这三个对象。默认文件名是 stories15M.bin 和 tokenizer.bin，需要单独准备。采样器使用当前时间作为随机种子，因此每次生成的文字可能不同。 [上游说明](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/_demo/c/llama2-c/README.md) · [源码](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/_demo/c/llama2-c/run.go)

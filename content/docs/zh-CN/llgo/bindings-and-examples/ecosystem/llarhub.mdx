@@ -1,0 +1,85 @@
+---
+title: 查找并使用 LLAR Hub 绑定
+description: 为 LLGo 选择 C 和 C++ 绑定，并核查各绑定链接的原生库。
+---
+
+LLAR Hub 在独立的 GitHub 仓库中发布原生库的 Go 绑定。选择满足任务需求的 API 后，再核查绑定需要链接的原生库。Go 模块提供声明，模块中的 `LLGoPackage` 指令告诉 LLGo 去哪里查找提供原生符号的库。[LLAR Hub](https://github.com/llarhub) · [LLGo 绑定目录](https://github.com/xgo-dev/llgo/blob/426d1fd674c1fc01ef7bfef47d401b8b839fe9ef/doc/LLGo-Bindings.md)
+
+## 选择绑定
+
+下表的链接要求来自对应版本的绑定源码。
+
+| 绑定 | 用途 | 原生链接输入 |
+| --- | --- | --- |
+| [clang-c](https://pkg.go.dev/github.com/llarhub/clang-c) `v0.10.2` | 用 libclang 解析 C 和 C++，读取语法树。 | `-lclang`。可用时读取 `llvm-config --libdir`。 [绑定源码](https://github.com/llarhub/clang-c/blob/252bab87c2fb7269c003a488eb7ff0ba4a258dc1/llcppg.i.go) |
+| [llvm-c](https://pkg.go.dev/github.com/llarhub/llvm-c) `v0.6.3` | 创建 LLVM 模块和中间表示（IR），或通过 LLVM C API 使用执行引擎。 | `-lLLVM`。可用时读取 `llvm-config --libdir`。 [绑定源码](https://github.com/llarhub/llvm-c/blob/c666c41423e799fab8d6ffccaaa087de55990cc9/llcppg.i.go) |
+| [py](https://pkg.go.dev/github.com/llarhub/py) `v0.5.0` | 嵌入 CPython，通过 Python/C API 直接操作 Python 对象。 | `LLGO_LIB_PYTHON` 提供的链接参数，或 `pkg-config --libs python3-embed`。 [绑定源码](https://github.com/llarhub/py/blob/33976e71b67a8a8bee0b5ce43b7777fe7bf8d50e/llcppg.i.go) |
+
+导入 NumPy 等 Python 模块及使用其包装接口，请参阅 [goplus/lib](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/lib) 和[从 Go 调用 Python](/zh-CN/docs/llgo/tutorials/python)。
+
+| 任务 | 更多绑定 |
+| --- | --- |
+| 读写数据 | [cjson](https://github.com/llarhub/cjson)、[libxml2](https://github.com/llarhub/libxml2)、[libxslt](https://github.com/llarhub/libxslt)、[sqlite](https://github.com/llarhub/sqlite)、[zlib](https://github.com/llarhub/zlib) |
+| 开发图形应用或游戏 | [raylib](https://github.com/llarhub/raylib) |
+| 网络与异步 I/O | [libuv](https://github.com/llarhub/libuv)、[openssl](https://github.com/llarhub/openssl) |
+| 嵌入脚本语言 | [lua](https://github.com/llarhub/lua)、[v8](https://github.com/llarhub/v8) |
+| 原生运行时与工具链 | [bdw-gc](https://github.com/llarhub/bdw-gc)、[libc](https://github.com/llarhub/libc)、[libcxx](https://github.com/llarhub/libcxx)、[llvm](https://github.com/llarhub/llvm) |
+
+上游目录收录了用于嵌入 JavaScript 引擎的 V8 项目。核查时，[V8 仓库快照](https://github.com/llarhub/v8/tree/8b6ee771168321d2450fde8008d19923b01290cb)仅含 README、许可证和 Git 忽略文件。要在浏览器或 Node.js 中运行 LLGo 程序，可以跟随 [WebAssembly 指南](/zh-CN/docs/llgo/compilation-targets/webassembly)完成构建和加载。
+
+## 调用 libclang
+
+使用 LLGo `v1.0.10`、原生工具链和同一操作系统、架构的 libclang。实测环境为 macOS amd64，使用 Go 1.27.4 和 LLGo 发行归档内的 LLVM 22.1.4。将该 LLVM 安装的 `bin` 目录放在 `PATH` 最前面，使绑定执行 `llvm-config --libdir` 时能找到对应的库。如果还设置了 `LLVM_CONFIG` 来指定 LLGo 编译器使用的 LLVM 工具，请让它指向同一安装中的 `llvm-config`。[编译器工具选择](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/xtool/env/llvm/llvm.go#L47) · [绑定使用的命令查找规则](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/xtool/env/env.go#L80)
+
+```sh
+llgo env LLGO_LLVM_CONFIG LLGO_LLVM_VERSION
+command -v llvm-config
+llvm-config --libdir
+pkg-config --libs bdw-gc
+```
+
+在空目录初始化 Go 模块，然后添加绑定。
+
+```sh
+go mod init example.com/clang-version
+go get github.com/llarhub/clang-c@v0.10.2
+```
+
+将下列程序保存为 `main.go`。它把原生版本字符串复制为 Go 字符串，再用 `Dispose` 释放 libclang 字符串。
+
+```go title="main.go" verify='llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .'
+package main
+
+import (
+	"fmt"
+
+	"github.com/goplus/lib/c"
+	"github.com/llarhub/clang-c"
+)
+
+func main() {
+	version := clang.GetClangVersion()
+	defer version.Dispose()
+	fmt.Println(c.GoString(version.CStr()))
+}
+```
+
+运行程序。如果 BDWGC 安装在链接器的默认搜索路径之外，可以按下例从 `pkg-config` 读取并传入其库目录。
+
+```sh
+llgo run -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" .
+```
+
+实测输出以如下文字开头。LLVM 发行包可能在后面追加版本细节。
+
+```text
+clang version 22.1.4
+```
+
+如果链接器找不到 libclang，检查 `llvm-config --libdir` 返回的目录是否包含 libclang，并用 `command -v llvm-config` 确认选中了预期的安装。用 `llgo build -x .` 查看编译和链接命令。如果链接成功但运行时加载失败，可以在 macOS 上用 `otool -L` 检查可执行文件记录的共享库路径。[排查原生链接问题](/zh-CN/docs/llgo/tutorials/bindings)
+
+## LLAR Hub 注册表提案
+
+设计提案描述了 `llar.io/project` 标识、`.index` 注册表，以及链接器通过 LLAR 获取原生产物的流程。构建上面的绑定时，使用各绑定声明的原生库和链接设置。[LLAR Hub 提案](https://github.com/xgo-dev/llgo/blob/426d1fd674c1fc01ef7bfef47d401b8b839fe9ef/doc/LLAR-Hub.md)
+
+没有现成绑定时，请参阅[生成 C 和 C++ 绑定](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/llcppg)。

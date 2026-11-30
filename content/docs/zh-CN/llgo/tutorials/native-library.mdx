@@ -116,3 +116,5 @@ const (
 需要用构建约束选择原生源文件，或绑定指针、结构体、回调和变量时，可以查阅相关参考。 [LLGoFiles](/zh-CN/docs/llgo/reference-and-internals/native-files) · [调用约定](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)
 
 如果目标库已经有 Go 包声明了原生调用，可以直接从这个包入手。 [使用 LLGo 绑定](/zh-CN/docs/llgo/tutorials/bindings)
+
+如果调用方是 C 程序，可以构建 LLGo 共享库，再使用生成的头文件编译 C 程序。[把 LLGo 库导出给 C](/zh-CN/docs/llgo/tutorials/export-c-library) · [C 和 C++ 支持](/zh-CN/docs/llgo/language-support/c-cpp-support)

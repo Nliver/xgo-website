@@ -30,3 +30,7 @@ In a C parameter list, `T[N]` decays to a pointer, so declare the Go parameter a
 For native structs, see [calling conventions and host layout](/docs/llgo/reference-and-internals/reference/calling-conventions).
 
 When a `structs.HostLayout` record crosses a J32, W32, or other Memory32 boundary, pointer and `uintptr` fields still have the Go host width. Define an explicit 32-bit integer field in the host-facing record and convert it when entering or leaving the native boundary. Do not rely on HostLayout to narrow those fields.
+
+## Verify a layout against C
+
+When a binding reads the wrong field, compare what the native compiler and LLVM emitted for the same target. A Go expression such as unsafe.Sizeof may have been folded into a constant before LLGo generated LLVM types. The upstream layout tests compile C records separately and compare their sizes and field offsets with those from translated Go declarations. Match the target and compiler flags, especially flags that change enum width. [Upstream notes](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/doc/type-layout-testing.md) · [Source](https://github.com/xgo-dev/llgo/blob/52d17197e475f1c1f99d8472091defdfc63526ea/internal/build/cgo_type_layout_test.go)

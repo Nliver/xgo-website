@@ -1,4 +1,8 @@
 {
   "title": "入门",
-  "pages": ["installation", "first-program", "environment"]
+  "pages": [
+    "installation",
+    "environment",
+    "first-program"
+  ]
 }

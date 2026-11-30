@@ -4,6 +4,7 @@
   "pages": [
     "toolchain",
     "testing",
-    "debugging"
+    "debugging",
+    "[Continuous integration](/docs/llgo/bindings-and-examples/ecosystem#run-package-tests-in-github-actions)"
   ]
 }
