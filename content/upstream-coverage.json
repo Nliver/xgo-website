@@ -30,7 +30,7 @@
             "/docs/interoperability/go",
             "/docs/toolchain/repl",
             "/docs/llgo/language-support/interoperability",
-            "/docs/examples/overview",
+            "/docs/examples",
             "/docs/blog",
             "/docs/blog/goodbye-printf",
             "/docs/blog/xgo-design-philosophy",
@@ -43,7 +43,7 @@
             "/docs/mcp",
             "/docs/yap",
             "/docs/cobra",
-            "/docs/ecosystem/gsh",
+            "/docs/toolchain/gsh",
             "/docs/spx/examples/aircraft-war",
             "/docs/spx/examples/flappy-calf",
             "/docs/spx/examples/maze-play",
@@ -67,7 +67,7 @@
           "status": "topic-adaptation",
           "siteUrls": [
             "/docs/interoperability/go",
-            "/docs/examples/overview",
+            "/docs/examples",
             "/docs/examples/mixed-go-generics"
           ],
           "reviewStatus": "technical-review"
@@ -96,7 +96,7 @@
           "status": "migrated-with-edits",
           "siteUrls": [
             "/docs/toolchain/classfiles",
-            "/docs/examples/overview",
+            "/docs/examples",
             "/docs/examples/gsh-and-classfiles",
             "/docs/blog",
             "/docs/blog/xgo-design-philosophy",
@@ -336,7 +336,7 @@
           "siteUrls": [
             "/docs/blog/dql",
             "/docs/reference/dql",
-            "/docs/ecosystem/hdq"
+            "/docs/versions/hdq"
           ],
           "reviewStatus": "technical-review"
         },
@@ -472,7 +472,7 @@
             "status": "topic-adaptation",
             "reason": "The toolchain guide demonstrates building the standalone command, listing fetch types and extracting links from URLs or standard input. A Go example registers a converter and applies it to saved HTML through fetcher.From. The deprecated library has a migration guide.",
             "siteUrls": [
-              "/docs/ecosystem/hdq",
+              "/docs/versions/hdq",
               "/docs/toolchain/html-query-cli",
               "/docs/toolchain/html-query-cli#convert-saved-html-in-go"
             ],
@@ -745,7 +745,7 @@
             "status": "topic-adaptation",
             "reason": "All tracked demo paths have site source records. Runtime coverage varies by toolchain and platform, as noted on demo pages.",
             "siteUrls": [
-              "/docs/examples/overview"
+              "/docs/examples"
             ]
           },
           {

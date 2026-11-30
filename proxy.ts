@@ -3,9 +3,14 @@ import { isMarkdownPreferred, rewritePath } from 'fumadocs-core/negotiation';
 import { createI18nMiddleware } from 'fumadocs-core/i18n/middleware';
 import { blogRoute, docsRoute, i18n } from '@/lib/shared';
 
-const markdownRoutes = [docsRoute, `/zh-CN${docsRoute}`, blogRoute, `/zh-CN${blogRoute}`].map((route) =>
-  rewritePath(`${route}{/*path}`, `/llms.mdx${route}{/*path}.md`),
-);
+const markdownRoutes = [
+  [docsRoute, docsRoute],
+  [`/en${docsRoute}`, docsRoute],
+  [`/zh-CN${docsRoute}`, `/zh-CN${docsRoute}`],
+  [blogRoute, blogRoute],
+  [`/en${blogRoute}`, blogRoute],
+  [`/zh-CN${blogRoute}`, `/zh-CN${blogRoute}`],
+].map(([route, target]) => rewritePath(`${route}{/*path}`, `/llms.mdx${target}{/*path}.md`));
 const handleI18n = createI18nMiddleware(i18n);
 
 export default function proxy(request: NextRequest, event?: NextFetchEvent) {
@@ -16,6 +21,7 @@ export default function proxy(request: NextRequest, event?: NextFetchEvent) {
       if (result) return NextResponse.rewrite(new URL(result, request.nextUrl), { headers: { Vary: 'Accept' } });
     }
   }
+  if (pathname === '/en' || pathname.startsWith('/en/')) return NextResponse.next();
   return handleI18n(request, event as NextFetchEvent) as NextResponse;
 }
 

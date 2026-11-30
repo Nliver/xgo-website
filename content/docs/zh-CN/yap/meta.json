@@ -1,9 +1,0 @@
-{
-  "title": "YAP",
-  "description": "用 XGo 处理 HTTP 路由。",
-  "root": true,
-  "icon": "Server",
-  "pages": [
-    "index"
-  ]
-}

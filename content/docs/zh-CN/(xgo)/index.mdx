@@ -36,7 +36,7 @@ XGo 是一门读起来像日常英语的编程语言。它也有强大的工程�
 [公式里的语言与 XGo 有什么关系？](/zh-CN/docs/concepts/why-xgo#xgo-希望连接哪些生态)
 
 <Cards>
-  <Card title="语言导览" href="/zh-CN/docs/tutorials/language-tour" description="从一行程序开始，调用 Go 包，再看精灵如何响应事件。" />
+  <Card title="语言导览" href="/zh-CN/docs/tutorials/language-tour" description="从第一个程序读到命令行综合练习，按学习路线进入各课。" />
   <Card title="按例学习 XGo" href="/zh-CN/docs/tutorials/by-example" description="选择一个语言特性，运行短程序，对照它的输出。" />
   <Card title="从 Go 到 XGo" href="/zh-CN/docs/interoperability/go" description="复用已有的 Go 函数，测试混合包，再从 Go 程序调用它。" />
   <Card title="语言参考" href="/zh-CN/docs/reference/language" description="查找语法、类型和内建函数，核对示例背后的规则。" />
@@ -46,13 +46,11 @@ XGo 是一门读起来像日常英语的编程语言。它也有强大的工程�
 
 ## XGo 适合谁 [#实作指南]
 
-你的第一个程序可以只有一行 `println "Hello world"`。同样是打招呼，在游戏里可以用精灵的词汇来写。SPX 精灵启动时，在 `onStart` 事件处理函数中用 `say "Hello XGo"` 就能向玩家问好。XGo 把这种设计称为“特定领域友好”（Specific Domain Friendliness）。
+XGo 面向工程开发、STEM 教育和数据科学。可以从一个具体问题开始，顺着示例里的几行代码找到答案。
 
-[实作指南](/zh-CN/docs/tutorials/how-to)按 XGo 重点面向的三个方向组织。
-
-- **工程开发**。沿用团队维护的 Go 代码，并测试基于它构建的新功能。可以从[复用 Go 包](/zh-CN/docs/interoperability/go#如何在-xgo-项目中复用已有的-go-包)、[测试 JSON 接口](/zh-CN/docs/yap)或[处理外部命令执行失败](/zh-CN/docs/ecosystem/gsh)开始。
-- **STEM 教育**。让学生每改一次代码就能看见效果。[制作碰撞得分游戏](/zh-CN/docs/spx/tutorials/score-game)，用键盘移动精灵，观察两个精灵相碰时的分数变化。
-- **数据科学**。保留熟悉的 Python 库，也方便与 Go 团队分享计算过程。[用 LLGo 和 Python 分析测量数据](/zh-CN/docs/llgo/tutorials/analyze-measurements)，修改一个读数，再核对平均值。
+- **工程开发。** Go 和 XGo 函数互相调用，第一行输出会来自哪个文件？[跟踪混合包中的函数调用](/zh-CN/docs/applications/engineering)
+- **STEM 教育。** 一个角色说完台词，另一个角色怎么知道该接话？[跟踪两个角色的对话](/zh-CN/docs/applications/stem-education)
+- **数据科学。** 五个读数中有一个增加 1，平均值会增加多少？[核对 Python 算出的平均值](/zh-CN/docs/applications/data-science)
 
 ## 生态项目
 
@@ -71,16 +69,20 @@ XGo 是一门读起来像日常英语的编程语言。它也有强大的工程�
 
 | 栏目 | 从哪里读起 |
 | --- | --- |
-| [开始使用](/zh-CN/docs/getting-started/installation) | [安装 XGo](/zh-CN/docs/getting-started/installation) · [第一个程序](/zh-CN/docs/getting-started/hello-world) · [在线运行环境](/zh-CN/docs/toolchain/playground) |
-| [从 Go 到 XGo](/zh-CN/docs/interoperability/go) | [两种语言的写法](/zh-CN/docs/concepts/xgo-and-go) · [Go 资料索引](/zh-CN/docs/interoperability/go-resources) |
-| [教程](/zh-CN/docs/tutorials/language-tour) | [从第一课循序学习](/zh-CN/docs/tutorials/first-program) · [实作指南](/zh-CN/docs/tutorials/how-to) · [按例学习](/zh-CN/docs/tutorials/by-example) |
-| [语言参考](/zh-CN/docs/reference/language) | [精简规范](/zh-CN/docs/reference/mini-specification) · [完整规范](/zh-CN/docs/reference/full-specification) |
-| [类文件与框架](/zh-CN/docs/toolchain/classfiles) | [用 gox.mod 匹配文件名](/zh-CN/docs/toolchain/gox-mod) · [编写类框架](/zh-CN/docs/toolchain/build-a-class-framework) |
-| [工具与工程实践](/zh-CN/docs/toolchain/command-reference) | [测试一个包](/zh-CN/docs/toolchain/test-package) · [调试与性能分析](/zh-CN/docs/toolchain/debug-and-profile) |
-| [生态系统](/zh-CN/docs/ecosystem) | [了解框架与工具](/zh-CN/docs/ecosystem) · [浏览演示程序](/zh-CN/docs/examples/overview) |
-| [版本与迁移](/zh-CN/docs/versions) | 核对工具链修订，迁移旧项目。 |
-| [答疑与资源](/zh-CN/docs/resources) | 按报错找到排查步骤，或查一条常用语法。 |
-| [AI 与编程助手](/zh-CN/docs/ai) | 查找页面，获取 Markdown 正文，或下载文档全文。 |
+| [工程开发](/zh-CN/docs/applications/engineering) | 跟踪 Go 和 XGo 文件之间的调用。 |
+| [STEM 教育](/zh-CN/docs/applications/stem-education) | 让两个角色轮流回答问题。 |
+| [数据科学](/zh-CN/docs/applications/data-science) | 手算核对 Python 返回的平均值。 |
+| [开始使用](/zh-CN/docs/getting-started/installation) | 安装 XGo，运行第一个程序。 |
+| [教程](/zh-CN/docs/tutorials/language-tour) | 按顺序学习，再做一个[汇总测量数据的命令行工具](/zh-CN/docs/tutorials/readings-cli)。 |
+| [Go 互操作](/zh-CN/docs/concepts/xgo-and-go) | 对照两种语言的写法，练习[在一个包里混用 Go 和 XGo 文件](/zh-CN/docs/interoperability/go)。 |
+| [语言参考](/zh-CN/docs/reference/language) | 按主题查语法，也可以查阅[完整规范](/zh-CN/docs/reference/full-specification)。 |
+| [类文件与框架](/zh-CN/docs/toolchain/classfiles) | 了解框架怎样按文件名识别类，尝试[编写一个类框架](/zh-CN/docs/toolchain/build-a-class-framework)。 |
+| [工具与工程实践](/zh-CN/docs/toolchain/command-reference) | 查命令、[测试包](/zh-CN/docs/toolchain/test-package)，或[用 GSH 处理外部命令的错误](/zh-CN/docs/toolchain/gsh)。 |
+| [示例](/zh-CN/docs/examples) | 按主题找程序示例，涵盖基础语法、数据查询等。 |
+| [生态系统](/zh-CN/docs/ecosystem) | 按游戏、Web 服务或命令行应用找到合适的项目和框架。 |
+| [发布说明与迁移](/zh-CN/docs/versions) | 查看 XGo 的发布记录，或[迁移旧版 HDQ 查询](/zh-CN/docs/versions/hdq)。 |
+| [答疑与资源](/zh-CN/docs/resources) | 按报错查排查步骤，或查一条常用语法。 |
+| [AI 与编程助手](/zh-CN/docs/ai) | 获取单页 Markdown 正文，或下载整套文档。 |
 | [贡献与反馈](/zh-CN/docs/contributing) | 报告问题或为具体页面提出修改。 |
 
 ## 关于本中文版

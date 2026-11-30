@@ -2,17 +2,19 @@
   "title": "教程",
   "pages": [
     "language-tour",
-    "---循序学习 XGo---",
+    "---写出第一个小程序---",
     "first-program",
     "functions",
     "control-flow",
     "error-handling",
+    "---处理数据与建模---",
     "process-collections",
     "exact-arithmetic",
     "structs-and-methods",
+    "---组织项目与并发执行---",
     "organize-projects",
     "concurrency",
-    "how-to",
+    "readings-cli",
     "by-example"
   ]
 }

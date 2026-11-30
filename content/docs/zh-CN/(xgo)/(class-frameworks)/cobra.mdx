@@ -1,5 +1,6 @@
 ---
 title: 用 Cobra xcmd 编写命令行工具
+sidebarTitle: Cobra xcmd
 description: 用 Cobra xcmd 类文件定义 version 子命令和布尔选项。
 ---
 
@@ -44,3 +45,5 @@ version 1.0 verbose: true
 ## 添加参数和子命令
 
 处理程序需要位置参数时，使用 `run args => { ... }`。要定义嵌套命令 `mod init`，在 `mod_cmd.gox` 中定义父命令，在 `mod_init_cmd.gox` 中定义子命令。
+
+各版本支持的命令和选项见[Cobra xcmd 发行说明](/zh-CN/docs/versions/cobra-releases)。

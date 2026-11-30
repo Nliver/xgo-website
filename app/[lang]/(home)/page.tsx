@@ -4,7 +4,7 @@ import { XGoLogo } from '@/components/xgo-logo';
 import { getPageImageUrl, homePaths } from '@/lib/shared';
 
 const englishRoutes = [
-  ['Language tutorials', 'Declare variables, format strings, and define your own functions.', '/docs/tutorials/first-program'],
+  ['Language tutorials', 'Follow nine lessons and build a command-line tool that summarizes a data file.', '/docs/tutorials/language-tour'],
   ['Language reference', 'Look up syntax for function calls, strings, slices, and maps.', '/docs/reference/language'],
   ['Working with Go', 'Use a Go package and build a project with both Go and XGo files.', '/docs/interoperability/go'],
   ['Concurrency', 'Collect results from a goroutine and use select to read a ready channel.', '/docs/tutorials/concurrency'],
@@ -12,7 +12,7 @@ const englishRoutes = [
   ['Ecosystem projects', 'Explore LLGo, iXGo, and tools for building games with SPX.', '/docs/ecosystem'],
 ] as const;
 const chineseRoutes = [
-  ['语言教程', '声明变量、格式化字符串，并定义自己的函数。', '/zh-CN/docs/tutorials/first-program'],
+  ['语言教程', '按顺序学习九课，再编写一个汇总数据文件的命令行工具。', '/zh-CN/docs/tutorials/language-tour'],
   ['语言参考', '查找函数调用、字符串、切片和映射的语法。', '/zh-CN/docs/reference/language'],
   ['与 Go 协作', '使用 Go 包，并在同一个项目中混合 Go 和 XGo 文件。', '/zh-CN/docs/interoperability/go'],
   ['并发编程', '用通道收集 goroutine 的结果，再用 select 读取就绪的通道。', '/zh-CN/docs/tutorials/concurrency'],

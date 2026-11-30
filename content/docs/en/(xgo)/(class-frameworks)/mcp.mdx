@@ -1,5 +1,6 @@
 ---
 title: MCP server and tests in XGo
+sidebarTitle: MCP
 description: Build a greeting tool using MCP classfiles and test it locally with mcptest.
 ---
 
@@ -67,3 +68,5 @@ xgo test -v .
 The test runner reports `PASS`. The assertion checks that the tool response contains the text `Hello, Ken!`. To run the server for a client, use `xgo run .`. MCP also provides `_res.gox` classfiles for resources and resource templates, and `_prompt.gox` classfiles for prompts.
 
 See [Classfiles](/docs/toolchain/classfiles) for how suffixes select classes in a framework.
+
+Before upgrading a server dependency, check the [MCP release notes](/docs/versions/mcp-releases).

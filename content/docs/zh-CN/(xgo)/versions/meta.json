@@ -1,8 +1,12 @@
 {
   "title": "版本与迁移",
   "pages": [
-    "index",
     "changelog",
-    "compatibility"
+    "compatibility",
+    "hdq",
+    "---类框架发行说明---",
+    "mcp-releases",
+    "yap-releases",
+    "cobra-releases"
   ]
 }

@@ -36,7 +36,7 @@ You can write your first XGo program before learning Go. [Try a greeting in your
 [How these languages fit into XGo](/docs/concepts/why-xgo#what-the-language-aims-to-connect)
 
 <Cards>
-  <Card title="Language tour" href="/docs/tutorials/language-tour" description="Start with a one-line program, call a Go package, and see how a sprite responds to an event." />
+  <Card title="Language tour" href="/docs/tutorials/language-tour" description="Follow the reading order from your first program to a command-line project." />
   <Card title="XGo by Example" href="/docs/tutorials/by-example" description="Pick a language feature, run a short program, and compare its output." />
   <Card title="From Go to XGo" href="/docs/interoperability/go" description="Use an existing Go function, test a mixed package, and build a Go consumer." />
   <Card title="Language reference" href="/docs/reference/language" description="Look up syntax, types, built-ins, and the rules behind an example." />
@@ -46,13 +46,11 @@ You can write your first XGo program before learning Go. [Try a greeting in your
 
 ## Who XGo is for [#how-to-guides]
 
-Your first program can be as small as `println "Hello world"`. In a game, you can express the same idea in a sprite’s own vocabulary. When an SPX sprite starts, its `onStart` handler can use `say "Hello XGo"` to greet the player. XGo calls this *Specific Domain Friendliness*.
+XGo is designed for engineering, STEM education, and data science. Each example starts with a specific question you can answer by tracing a short program.
 
-The [How-to guides](/docs/tutorials/how-to) follow the three areas XGo was designed for.
-
-- **Engineering.** Use Go code you already maintain and test what you build around it. [Reuse a Go package](/docs/interoperability/go#how-to-use-an-existing-go-package-in-xgo), [test a JSON endpoint](/docs/yap), or [handle a shell command that fails](/docs/ecosystem/gsh).
-- **STEM education.** Give learners a visible result for each change they make. [Build a collision-scoring game](/docs/spx/tutorials/score-game), move a sprite with the keyboard, and watch the score when two sprites touch.
-- **Data science.** Keep a familiar Python library in a calculation you can share with a Go team. [Analyze measurements with LLGo and Python](/docs/llgo/tutorials/analyze-measurements), then change one reading and check the mean.
+- **Engineering.** When Go and XGo functions call each other, which one prints first? [Trace a mixed Go and XGo package](/docs/applications/engineering)
+- **STEM education.** When one sprite finishes speaking, how does the next one know to reply? [Follow a conversation between two sprites](/docs/applications/stem-education)
+- **Data science.** If one of five measurements increases by one, how far does the mean move? [Check a calculation with Python](/docs/applications/data-science)
 
 ## Ecosystem projects
 
@@ -71,16 +69,20 @@ Each card opens the documentation for that project. For web applications, comman
 
 | Section | Where to begin |
 | --- | --- |
-| [Getting started](/docs/getting-started/installation) | [Install XGo](/docs/getting-started/installation) · [Hello World](/docs/getting-started/hello-world) · [Playground](/docs/toolchain/playground) |
-| [From Go to XGo](/docs/interoperability/go) | [Compare the languages](/docs/concepts/xgo-and-go) · [Go resources for XGo users](/docs/interoperability/go-resources) |
-| [Tutorials](/docs/tutorials/language-tour) | [Nine lessons in order](/docs/tutorials/first-program) · [How-to guides](/docs/tutorials/how-to) · [XGo by Example](/docs/tutorials/by-example) |
-| [Language reference](/docs/reference/language) | [Mini specification](/docs/reference/mini-specification) · [Full specification](/docs/reference/full-specification) |
-| [Classfiles and frameworks](/docs/toolchain/classfiles) | [Match filenames with gox.mod](/docs/toolchain/gox-mod) · [Build a class framework](/docs/toolchain/build-a-class-framework) |
-| [Tools and project guides](/docs/toolchain/command-reference) | [Test a package](/docs/toolchain/test-package) · [Debug and profile](/docs/toolchain/debug-and-profile) |
-| [Ecosystem](/docs/ecosystem) | [Explore frameworks and tools](/docs/ecosystem) · [Browse demos](/docs/examples/overview) |
-| [Versions and migration](/docs/versions) | Check the source revision and migrate an older project. |
-| [Troubleshooting and resources](/docs/resources) | Diagnose an error or find a syntax reminder. |
-| [AI and coding agents](/docs/ai) | Find a page, fetch its Markdown, or download the full documentation. |
+| [Engineering](/docs/applications/engineering) | Trace a function call between two source files. |
+| [STEM education](/docs/applications/stem-education) | Change a sprite’s reply in a conversation. |
+| [Data science](/docs/applications/data-science) | Check an arithmetic mean calculated by Python. |
+| [Getting started](/docs/getting-started/installation) | Install XGo and run your first program. |
+| [Tutorials](/docs/tutorials/language-tour) | Follow the lessons in order, then build a [command-line tool that summarizes readings](/docs/tutorials/readings-cli). |
+| [Go interoperability](/docs/concepts/xgo-and-go) | Compare the languages and [mix Go and XGo files in a package](/docs/interoperability/go). |
+| [Language reference](/docs/reference/language) | Look up individual features or consult the [full specification](/docs/reference/full-specification). |
+| [Classfiles and frameworks](/docs/toolchain/classfiles) | Match filenames to framework roles and [write a class framework](/docs/toolchain/build-a-class-framework). |
+| [Tools and project guides](/docs/toolchain/command-reference) | Look up a command, [test a package](/docs/toolchain/test-package), or [handle shell command failures with GSH](/docs/toolchain/gsh). |
+| [Examples](/docs/examples) | Browse working programs by topic, from core syntax to data queries. |
+| [Ecosystem](/docs/ecosystem) | Choose a tool or framework for a game, web service, or command-line application. |
+| [Release notes and migration](/docs/versions) | Find XGo release notes and [migrate an HDQ query](/docs/versions/hdq). |
+| [Troubleshooting and resources](/docs/resources) | Look up an error or find a syntax reminder. |
+| [AI and coding agents](/docs/ai) | Read individual pages or download the documentation as Markdown. |
 | [Contributing](/docs/contributing) | Report a problem or propose a change to a page. |
 
 ## About this edition
