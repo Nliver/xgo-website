@@ -16,7 +16,7 @@ mkdir caller
 
 将以下代码保存到模块根目录的 `main.go` 中。`//export Add32` 指令让 LLGo 导出名为 `Add32` 的 C 入口。
 
-```go title="main.go" verify="llgo build -buildmode=c-shared -o libadd.dylib . && xcrun clang -I. caller/main.c -L. -ladd -o caller/demo && ./caller/demo"
+```go title="main.go" verify='llgo build -buildmode=c-shared -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o libadd.dylib . && xcrun clang -I. caller/main.c -L. -ladd -o caller/demo && ./caller/demo'
 package main
 
 //export Add32
@@ -27,10 +27,12 @@ func Add32(a, b int32) int32 {
 func main() {}
 ```
 
-在模块根目录构建共享库。
+共享库会链接 LLGo 运行时，运行时使用 BDWGC（Boehm 垃圾回收器）。先运行 `pkg-config --libs bdw-gc`，确认能找到该库。如果检查失败，且 BDWGC 安装在自定义位置，请将 `bdw-gc.pc` 所在目录加入 `PKG_CONFIG_PATH`。
+
+在模块根目录构建共享库，将 `pkg-config` 返回的库搜索路径传给外部链接器。
 
 ```sh
-llgo build -buildmode=c-shared -o libadd.dylib .
+llgo build -buildmode=c-shared -ldflags="-extldflags=$(pkg-config --libs-only-L bdw-gc)" -o libadd.dylib .
 ```
 
 LLGo 生成 `libadd.dylib` 和 `libadd.h`。生成的头文件声明了 `int32_t Add32(int32_t a, int32_t b)`。编译 C 程序时包含这个头文件，使调用方使用 LLGo 生成的函数签名。[调用约定和类型映射](/zh-CN/docs/llgo/reference-and-internals/reference/calling-conventions)
