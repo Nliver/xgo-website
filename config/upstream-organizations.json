@@ -1,0 +1,12 @@
+{
+  "organizations": [
+    "goplus",
+    "xgo-dev",
+    "llarhub"
+  ],
+  "activityWindowHours": 24,
+  "stateRef": "automation/upstream-state",
+  "maxRepositoriesPerOrganization": 500,
+  "maxCommitsPerRepository": 500,
+  "maxDiffBytesPerRepository": 1200000
+}
