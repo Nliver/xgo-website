@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { unified } from 'unified';
+import remarkMdx from 'remark-mdx';
+import remarkParse from 'remark-parse';
 import { buildDocumentContext, isAllowedPage, readPagesIndex } from './document-context.mjs';
 import { createLlmClient, validateCandidate } from './llm-client.mjs';
 
@@ -21,6 +24,32 @@ function pageContentIsSafe(content, pagePath) {
   if (Buffer.byteLength(content) > maxBytes) throw new Error(`Generated page ${pagePath} exceeds ${maxBytes} bytes.`);
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(content)) throw new Error(`Generated page ${pagePath} contains a control character.`);
   if (!/^---\n[\s\S]*\n---(?:\n|$)/.test(content)) throw new Error(`Generated page ${pagePath} is missing frontmatter.`);
+  const parseableContent = content.replace(/<!--[\s\S]*?-->/g, '');
+  let tree;
+  try {
+    tree = unified().use(remarkParse).use(remarkMdx).parse(parseableContent);
+  } catch (error) {
+    throw new Error(`Generated page ${pagePath} is not valid Markdown: ${error.message}`);
+  }
+  const executableTypes = new Set(['mdxjsEsm', 'mdxFlowExpression', 'mdxTextExpression', 'mdxJsxAttributeValueExpression']);
+  const allowedComponents = new Set(['a', 'abbr', 'b', 'br', 'code', 'del', 'div', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'kbd', 'li', 'ol', 'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul', 'Callout', 'Card', 'Cards', 'File', 'Files', 'Folder', 'PlatformLogo', 'RunnableXGo', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'XBuilderLogo', 'XGoLogo']);
+  const visited = new WeakSet();
+  const visit = (node) => {
+    if (!node || typeof node !== 'object' || visited.has(node)) return;
+    visited.add(node);
+    if (executableTypes.has(node.type)) throw new Error(`Generated page ${pagePath} contains executable MDX (${node.type}).`);
+    if ((node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && (!node.name || !allowedComponents.has(node.name))) {
+      throw new Error(`Generated page ${pagePath} contains an unsupported JSX component (${node.name ?? 'unknown'}).`);
+    }
+    if (node.type === 'mdxJsxAttribute' && node.name === 'dangerouslySetInnerHTML') throw new Error(`Generated page ${pagePath} contains an unsafe JSX attribute.`);
+    for (const value of Object.values(node)) {
+      if (value && typeof value === 'object') {
+        if (Array.isArray(value)) value.forEach(visit);
+        else visit(value);
+      }
+    }
+  };
+  visit(tree);
 }
 
 function pairedTranslationPath(englishPath) {
@@ -144,6 +173,31 @@ function listNightlyFiles(root) {
   return files.sort();
 }
 
+function reconcileRepositoryState(root, result) {
+  const statePath = path.join(root, 'upstream-sync/nightly/repository-state.json');
+  if (!fs.existsSync(statePath)) return;
+  const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  if (!state || typeof state !== 'object' || !state.repositories || typeof state.repositories !== 'object') {
+    throw new Error('Persistent nightly state must contain a repositories object.');
+  }
+  const successful = new Set(result.candidates.map((candidate) => `${candidate.repository}:${candidate.sourceCommit}`));
+  const failures = new Map(result.failures.filter((failure) => failure.repository && failure.sourceCommit).map((failure) => [`${failure.repository}:${failure.sourceCommit}`, failure.message]));
+  for (const change of result.sourceChanges) {
+    const key = `${change.repository}:${change.sourceCommit}`;
+    if (successful.has(key) || !state.repositories[change.repository]) continue;
+    const previous = change.previousCommit ?? change.fromSha ?? null;
+    const current = state.repositories[change.repository];
+    const { lastCandidateId: _lastCandidateId, lastStableTag: _lastStableTag, ...preserved } = current;
+    state.repositories[change.repository] = {
+      ...preserved,
+      lastScannedSha: previous,
+      status: 'pending',
+      lastError: failures.get(key) ?? 'Documentation candidate was not generated and will be retried.',
+    };
+  }
+  fs.writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
+}
+
 export function buildNightlyCandidate({ root = process.cwd(), result } = {}) {
   const files = [];
   for (const candidate of result.candidates) {
@@ -186,6 +240,7 @@ export function buildNightlyCandidate({ root = process.cwd(), result } = {}) {
   fs.mkdirSync(path.join(root, 'upstream-sync/nightly'), { recursive: true });
   fs.writeFileSync(path.join(root, 'upstream-sync/nightly/report.md'), report);
   fs.writeFileSync(path.join(root, 'upstream-sync/nightly/generation-report.md'), report);
+  reconcileRepositoryState(root, result);
   if (result.sourceChanges.length === 0) {
     const generatedPath = path.join(root, 'upstream-sync/nightly/generated.json');
     if (fs.existsSync(generatedPath)) fs.rmSync(generatedPath);
@@ -196,6 +251,7 @@ export function buildNightlyCandidate({ root = process.cwd(), result } = {}) {
   const candidateId = crypto.createHash('sha256').update(result.sourceChanges.map((change) => change.candidateId ?? `${change.repository}:${change.sourceCommit}`).join('|')).digest('hex').slice(0, 16);
   const candidate = {
     candidateId,
+    ...(typeof process.env.NIGHTLY_BASE_SHA === 'string' && /^[a-f0-9]{40}$/.test(process.env.NIGHTLY_BASE_SHA) ? { baseSha: process.env.NIGHTLY_BASE_SHA } : {}),
     title: 'docs(sync): review nightly upstream documentation updates',
     report,
     shouldOpen: result.sourceChanges.length > 0,
@@ -233,7 +289,7 @@ const candidateSchema = {
   required: ['candidateId', 'repository', 'sourceCommit', 'stableRelease', 'decision', 'summary', 'pages', 'evidence', 'verification', 'openQuestions'],
   properties: {
     candidateId: { type: 'string', pattern: '^[a-f0-9]{16}$' }, repository: { type: 'string' }, sourceCommit: { type: 'string', pattern: '^[a-f0-9]{40}$' }, stableRelease: { type: ['string', 'null'] }, decision: { type: 'string', enum: ['update-stable', 'update-preview', 'add-page', 'manual-investigation', 'no-doc-change'] }, summary: { type: 'string' },
-    pages: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['englishPath', 'operation', 'reason', 'englishContent'], properties: { englishPath: { type: 'string' }, translationPath: { type: ['string', 'null'] }, operation: { type: 'string', enum: ['update', 'add'] }, reason: { type: 'string' }, englishContent: { type: 'string' }, translationContent: { type: ['string', 'null'] } } } },
+    pages: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['englishPath', 'translationPath', 'operation', 'reason', 'englishContent', 'translationContent'], properties: { englishPath: { type: 'string' }, translationPath: { type: ['string', 'null'] }, operation: { type: 'string', enum: ['update', 'add'] }, reason: { type: 'string' }, englishContent: { type: 'string' }, translationContent: { type: ['string', 'null'] } } } },
     evidence: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['commit', 'path', 'claim', 'sourceUrl'], properties: { commit: { type: 'string' }, path: { type: 'string' }, claim: { type: 'string' }, sourceUrl: { type: 'string' } } } },
     verification: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['kind', 'command', 'expected', 'required'], properties: { kind: { type: 'string' }, command: { type: 'string' }, expected: { type: 'string' }, required: { type: 'boolean' } } } }, openQuestions: { type: 'array', items: { type: 'string' } },
   },

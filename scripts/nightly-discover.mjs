@@ -101,6 +101,13 @@ export function mapChangesToPages({ repository, changes, sourceIndex } = {}) {
   return { affectedPages: [...affectedPages].sort(), unmappedChanges: unmappedChanges.sort() };
 }
 
+export function parseGitLog(output) {
+  return output.split('\x01').filter((record) => record.trim()).map((record) => {
+    const [sha, parents, date, subject, body = ''] = record.trimEnd().split('\x00');
+    return { sha, parents: parents ? parents.split(' ') : [], date, subject, body: body.trim() };
+  }).reverse();
+}
+
 function runGit(args, cwd, env = process.env, { maxBuffer = 20 * 1024 * 1024 } = {}) {
   const result = spawnSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer });
   if (result.error || result.status !== 0) throw new Error(`git ${args[0]} failed: ${result.error?.message ?? result.stderr.trim()}`);
@@ -141,11 +148,7 @@ export function collectGitRange({ repository, branch, fromSha, toSha, token, dif
       }
     }
     const commits = fromSha && fromSha !== toSha
-      ? runGit(['log', '--format=%H%x00%P%x00%aI%x00%s%x00%b%x01', `${fromSha}..${toSha}`, '--'], directory, env)
-        .split('\x01').filter(Boolean).map((record) => {
-          const [sha, parents, date, subject, body] = record.split('\x00');
-          return { sha, parents: parents ? parents.split(' ') : [], date, subject, body: body.trim() };
-        }).reverse()
+      ? parseGitLog(runGit(['log', '--format=%x01%H%x00%P%x00%aI%x00%s%x00%b', `${fromSha}..${toSha}`, '--'], directory, env))
       : [];
     const names = fromSha && fromSha !== toSha
       ? runGit(['diff', '--name-status', '-M', fromSha, toSha, '--'], directory, env).split('\n').filter(Boolean).map((line) => {
@@ -239,9 +242,9 @@ export async function discoverRepositories({ config, github, state = {}, now = n
       if (!branch || !/^[\w./-]+$/.test(branch)) continue;
       const recentCommits = await github.listCommits(fullName, branch, since, config.maxCommitsPerRepository);
       const previous = state.repositories?.[fullName];
-      const latest = recentCommits[0]?.sha ?? previous?.lastScannedSha ?? (typeof github.getCommit === 'function' ? (await github.getCommit(fullName, branch))?.sha : null);
+      const latest = recentCommits[0]?.sha ?? (typeof github.getCommit === 'function' ? (await github.getCommit(fullName, branch))?.sha : null) ?? previous?.lastScannedSha;
       const head = latest ?? null;
-      const active = recentCommits.length > 0;
+      const active = recentCommits.length > 0 || Boolean(head && head !== previous?.lastScannedSha);
       discovered.push({ repository: fullName, organization, defaultBranch: branch, active, since, headSha: head ?? null, lastScannedSha: previous?.lastScannedSha ?? null, recentCommits: recentCommits.map((commit) => ({ sha: commit.sha, date: commitDate(commit), subject: commit.commit?.message?.split('\n')[0] ?? '', url: commit.html_url ?? null })) });
     }
   }
@@ -265,6 +268,10 @@ export async function discoverNightly({ root = process.cwd(), config: suppliedCo
   for (const discovered of repositories) {
     const previous = discovered.lastScannedSha;
     if (!discovered.headSha) continue;
+    if (bootstrap) {
+      nextState.repositories[discovered.repository] = { defaultBranch: discovered.defaultBranch, lastScannedSha: discovered.headSha, lastScannedAt: now.toISOString(), status: 'baseline' };
+      continue;
+    }
     if (previous && previous === discovered.headSha) continue;
     if (!previous) {
       nextState.repositories[discovered.repository] = { defaultBranch: discovered.defaultBranch, lastScannedSha: discovered.headSha, lastScannedAt: now.toISOString(), status: 'baseline' };

@@ -54,8 +54,13 @@ test('generated pages require frontmatter and source-range evidence', (t) => {
   assert.doesNotThrow(() => validateGeneratedFiles({ root, candidate: candidate(), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }));
   assert.throws(() => validateGeneratedFiles({ root, candidate: candidate({ pages: [{ ...candidate().pages[0], englishContent: 'bad' }] }), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }), /frontmatter/);
   assert.throws(() => validateGeneratedFiles({ root, candidate: candidate({ evidence: [{ ...candidate().evidence[0], commit: 'b'.repeat(40) }] }), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }), /outside/);
+  assert.doesNotThrow(() => validateGeneratedFiles({ root, candidate: candidate({ pages: [{ ...candidate().pages[0], englishContent: '---\ntitle: LLGo\n---\n\n<Card href="/docs/llgo">LLGo</Card>' }] }), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }));
+  assert.doesNotThrow(() => validateGeneratedFiles({ root, candidate: candidate({ pages: [{ ...candidate().pages[0], englishContent: '---\ntitle: LLGo\n---\n\n<p><span>LLGo</span></p>' }] }), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }));
   fs.writeFileSync(path.join(root, 'content/docs/en/llgo/index.mdx'), '---\ntitle: LLGo\n---\n\n<!-- BEGIN USER-SPECIFIED -->\nKeep this.\n<!-- END USER-SPECIFIED -->');
   assert.throws(() => validateGeneratedFiles({ root, candidate: candidate({ pages: [{ ...candidate().pages[0], englishContent: '---\ntitle: LLGo\n---\n\n<!-- BEGIN USER-SPECIFIED -->\nChanged.\n<!-- END USER-SPECIFIED -->' }] }), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }), /USER-SPECIFIED/);
+  assert.throws(() => validateGeneratedFiles({ root, candidate: candidate({ pages: [{ ...candidate().pages[0], englishContent: '---\ntitle: LLGo\n---\n\nexport const injected = true' }] }), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }), /executable MDX/);
+  assert.throws(() => validateGeneratedFiles({ root, candidate: candidate({ pages: [{ ...candidate().pages[0], englishContent: '---\ntitle: LLGo\n---\n\n{process.env.SECRET}' }] }), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }), /executable MDX/);
+  assert.throws(() => validateGeneratedFiles({ root, candidate: candidate({ pages: [{ ...candidate().pages[0], englishContent: '---\ntitle: LLGo\n---\n\n<Unknown>unsafe</Unknown>' }] }), sourceChange: { repository: 'xgo-dev/llgo', sourceCommit: sha } }), /unsupported JSX/);
 });
 
 test('nightly candidate includes review metadata and skips empty runs', (t) => {
@@ -66,7 +71,7 @@ test('nightly candidate includes review metadata and skips empty runs', (t) => {
   const result = { mode: 'model', generatorVersion: '1.1.0', sourceChanges: [{ repository: 'xgo-dev/llgo', sourceCommit: sha, candidateId: 'b'.repeat(16) }], candidates: [candidate()], failures: [] };
   const generated = buildNightlyCandidate({ root, result });
   assert.equal(generated.files.some((file) => file.path === 'content/sources.json'), true);
-  const omittedTranslation = buildNightlyCandidate({ root, result: { ...result, candidates: [candidate({ translationPath: null })] } });
+  const omittedTranslation = buildNightlyCandidate({ root, result: { ...result, candidates: [candidate({ pages: [{ ...candidate().pages[0], translationPath: null }] })] } });
   assert.equal(omittedTranslation.files.some((file) => file.path === 'content/docs/zh-CN/llgo/index.mdx'), true);
   const generatedSources = JSON.parse(generated.files.find((file) => file.path === 'content/sources.json').content);
   assert.equal(generatedSources.pages['content/docs/en/llgo/index.mdx'].candidateSourceCommit, sha);

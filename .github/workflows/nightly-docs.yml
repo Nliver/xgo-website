@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 env:
   STATE_REF: automation/upstream-state
@@ -33,6 +33,7 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '26.x'
@@ -41,9 +42,19 @@ jobs:
         env:
           STATE_REF: ${{ env.STATE_REF }}
         run: |
-          if git fetch --no-tags origin "refs/heads/${STATE_REF}:refs/remotes/origin/${STATE_REF}"; then
+          set -euo pipefail
+          state_ref="refs/heads/${STATE_REF}"
+          if git ls-remote --exit-code --heads origin "$state_ref" >/dev/null; then
+            git fetch --no-tags origin "${state_ref}:refs/remotes/origin/${STATE_REF}"
             mkdir -p upstream-sync/nightly
             git show "origin/${STATE_REF}:upstream-sync/nightly/repository-state.json" > upstream-sync/nightly/repository-state.json
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "Unable to inspect persistent state ref ${STATE_REF}." >&2
+              exit "$status"
+            fi
+            echo "Persistent state ref ${STATE_REF} does not exist yet. Starting with empty state."
           fi
       - name: Discover active repositories and collect complete commit ranges
         env:
@@ -72,6 +83,7 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '26.x'
@@ -90,7 +102,10 @@ jobs:
           LLM_REASONING_EFFORT: ${{ vars.LLM_REASONING_EFFORT || 'medium' }}
           LLM_TIMEOUT_SECONDS: ${{ vars.LLM_TIMEOUT_SECONDS || '900' }}
           LLM_MAX_TOPICS_PER_RUN: ${{ vars.LLM_MAX_TOPICS_PER_RUN || '40' }}
-        run: node scripts/nightly-generate.mjs --write --materialize
+        run: |
+          set -euo pipefail
+          export NIGHTLY_BASE_SHA="$(git rev-parse HEAD)"
+          node scripts/nightly-generate.mjs --write --materialize
       - name: Verify generated documentation
         if: ${{ hashFiles('upstream-sync/nightly/generated.json') != '' }}
         run: |
@@ -110,6 +125,9 @@ jobs:
     needs: generate
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -136,9 +154,16 @@ jobs:
             rm -rf "$state_dir"
           }
           trap cleanup EXIT
-          if git fetch --no-tags origin "refs/heads/${STATE_REF}:refs/remotes/origin/${STATE_REF}"; then
+          state_ref="refs/heads/${STATE_REF}"
+          if git ls-remote --exit-code --heads origin "$state_ref" >/dev/null; then
+            git fetch --no-tags origin "${state_ref}:refs/remotes/origin/${STATE_REF}"
             git worktree add --detach "$state_dir" "origin/${STATE_REF}"
           else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "Unable to inspect persistent state ref ${STATE_REF}." >&2
+              exit "$status"
+            fi
             git worktree add --detach "$state_dir" "$GITHUB_SHA"
             git -C "$state_dir" switch --orphan "$STATE_REF"
             git -C "$state_dir" rm -rf .

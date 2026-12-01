@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const hash = (value) => crypto.createHash('sha256').update(value).digest('hex');
+const shaPattern = /^[a-f0-9]{40}$/;
 const repositoryPattern = /^[\w.-]+\/[\w.-]+$/;
 const branchPattern = /^automation\/nightly-docs-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[a-f0-9]{8})?$/;
 
@@ -73,17 +74,65 @@ function ensureInside(root, file) {
   return target;
 }
 
-function materializeFiles(checkout, candidate) {
-  for (const file of candidate.files) {
+export function mergeSourceMetadata(existingContent, candidateContent) {
+  let existing;
+  let candidate;
+  try {
+    existing = JSON.parse(existingContent);
+    candidate = JSON.parse(candidateContent);
+  } catch {
+    throw new Error('Nightly sources metadata must contain valid JSON.');
+  }
+  if (!existing || typeof existing !== 'object' || !existing.pages || typeof existing.pages !== 'object' ||
+      !candidate || typeof candidate !== 'object' || !candidate.pages || typeof candidate.pages !== 'object') {
+    throw new Error('Nightly sources metadata must contain a pages object.');
+  }
+  const pages = { ...existing.pages, ...candidate.pages };
+  for (const [pagePath, existingMetadata] of Object.entries(existing.pages)) {
+    const candidateMetadata = candidate.pages[pagePath];
+    if (!candidateMetadata || typeof candidateMetadata !== 'object' || !existingMetadata || typeof existingMetadata !== 'object') continue;
+    pages[pagePath] = { ...existingMetadata, ...candidateMetadata };
+    for (const field of ['candidateSourceCommit', 'candidateChangedSources']) {
+      if (candidateMetadata[field] === undefined && existingMetadata[field] !== undefined) {
+        pages[pagePath][field] = existingMetadata[field];
+      }
+    }
+  }
+  return `${JSON.stringify({ ...existing, ...candidate, pages }, null, 2)}\n`;
+}
+
+export function materializeFiles(checkout, candidate) {
+  const existingStatePath = path.join(checkout, 'upstream-sync/nightly/branch-state.json');
+  let existingState = {};
+  if (fs.existsSync(existingStatePath)) {
+    try {
+      existingState = JSON.parse(fs.readFileSync(existingStatePath, 'utf8'));
+    } catch {
+      throw new Error('Existing nightly branch has an invalid branch-state.json.');
+    }
+    if (!existingState || typeof existingState !== 'object' ||
+        (existingState.files !== undefined && (!existingState.files || typeof existingState.files !== 'object' || Array.isArray(existingState.files)))) {
+      throw new Error('Existing nightly branch has an invalid branch-state.json.');
+    }
+  }
+  const materialized = candidate.files.map((file) => {
+    if (file.path !== 'content/sources.json') return file;
+    const sourcePath = path.join(checkout, file.path);
+    if (!fs.existsSync(sourcePath)) return file;
+    return { ...file, content: mergeSourceMetadata(fs.readFileSync(sourcePath, 'utf8'), file.content) };
+  });
+  for (const file of materialized) {
     const target = ensureInside(checkout, file.path);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     if (fs.existsSync(target) && fs.lstatSync(target).isSymbolicLink()) throw new Error(`Candidate target is a symbolic link: ${file.path}`);
     fs.writeFileSync(target, file.content);
   }
-  const state = Object.fromEntries(candidate.files.map((file) => [file.path, hash(file.content)]));
-  const stateFile = path.join(checkout, 'upstream-sync/nightly/branch-state.json');
-  fs.mkdirSync(path.dirname(stateFile), { recursive: true });
-  fs.writeFileSync(stateFile, `${JSON.stringify({ candidateId: candidate.candidateId, files: state }, null, 2)}\n`);
+  const state = { ...(existingState.files ?? {}) };
+  for (const file of materialized) {
+    if (file.path !== 'upstream-sync/nightly/branch-state.json') state[file.path] = hash(file.content);
+  }
+  fs.mkdirSync(path.dirname(existingStatePath), { recursive: true });
+  fs.writeFileSync(existingStatePath, `${JSON.stringify({ candidateId: candidate.candidateId, files: state }, null, 2)}\n`);
 }
 
 function readBranchFile(runner, checkout, file) {
@@ -137,6 +186,9 @@ export function createNightlyPr({ root = process.cwd(), env = process.env, runne
   if (!branchPattern.test(targetBranch)) throw new Error('Existing nightly PR has an invalid branch name.');
   runCommand(runner, 'git', ['fetch', '--no-tags', 'origin', `refs/heads/${base}:refs/remotes/origin/${base}`], { cwd: root, env: gitEnv });
   const baseSha = runCommand(runner, 'git', ['rev-parse', `origin/${base}`], { cwd: root, env: gitEnv });
+  if (candidate.baseSha !== undefined && (!shaPattern.test(candidate.baseSha) || candidate.baseSha !== baseSha)) {
+    throw new Error('Nightly candidate was generated from a stale default-branch revision. Retry the nightly run.');
+  }
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'xgo-nightly-pr-'));
   const checkout = path.join(temporary, 'checkout');
   try {
@@ -147,11 +199,17 @@ export function createNightlyPr({ root = process.cwd(), env = process.env, runne
     const files = candidatePaths(candidate);
     runCommand(runner, 'git', ['-C', checkout, 'add', '--', ...files, 'upstream-sync/nightly/branch-state.json'], { cwd: root, env: gitEnv });
     const changed = runCommand(runner, 'git', ['-C', checkout, 'diff', '--cached', '--name-only'], { cwd: root, env: gitEnv });
-    if (!changed) return { action: 'no-change', branch: targetBranch, candidateId: candidate.candidateId };
-    runCommand(runner, 'git', ['-C', checkout, '-c', 'core.hooksPath=/dev/null', '-c', 'user.name=XGo documentation automation', '-c', 'user.email=xgo-docs-automation@users.noreply.github.com', 'commit', '-m', 'docs(sync): review upstream documentation updates'], { cwd: root, env: gitEnv });
-    runCommand(runner, 'git', ['push', 'origin', `HEAD:refs/heads/${targetBranch}`], { cwd: checkout, env: gitEnv });
     const title = candidate.title ?? 'docs(sync): review upstream documentation updates';
     const reportPath = path.join(root, 'upstream-sync/nightly/report.md');
+    if (!changed) {
+      if (open) {
+        runCommand(runner, 'gh', ['pr', 'edit', String(open.number), '--repo', repository, '--title', title, '--body-file', reportPath], { cwd: root, env: githubEnv });
+        return { action: 'updated', branch: targetBranch, number: open.number, candidateId: candidate.candidateId };
+      }
+      return { action: 'no-change', branch: targetBranch, candidateId: candidate.candidateId };
+    }
+    runCommand(runner, 'git', ['-C', checkout, '-c', 'core.hooksPath=/dev/null', '-c', 'user.name=XGo documentation automation', '-c', 'user.email=xgo-docs-automation@users.noreply.github.com', 'commit', '-m', 'docs(sync): review upstream documentation updates'], { cwd: root, env: gitEnv });
+    runCommand(runner, 'git', ['push', 'origin', `HEAD:refs/heads/${targetBranch}`], { cwd: checkout, env: gitEnv });
     if (open) {
       runCommand(runner, 'gh', ['pr', 'edit', String(open.number), '--repo', repository, '--title', title, '--body-file', reportPath], { cwd: root, env: githubEnv });
       return { action: 'updated', branch: targetBranch, number: open.number, candidateId: candidate.candidateId };
