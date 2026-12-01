@@ -567,6 +567,12 @@ describe('actual documentation content and provenance', () => {
     expect(html).toContain('href="/zh-CN/docs/getting-started/hello-world"');
   });
 
+  it.each(['en', 'zh-CN'] as const)('serves blog articles only under the blog route in %s', async (locale) => {
+    const props = pageProps(locale, ['blog', 'goodbye-printf']);
+    await expect(DocsPage(props)).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+    await expect(generateDocsMetadata(props)).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+  });
+
   it('rejects unknown document pages and metadata with Next.js notFound', async () => {
     const unknownEnglishPage = await DocsPage(pageProps('en', ['missing-page']));
     expect(() => renderToStaticMarkup(unknownEnglishPage)).toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
