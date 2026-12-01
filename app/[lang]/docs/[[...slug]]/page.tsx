@@ -10,16 +10,21 @@ function translatedPage(slug?: string[]) {
   if (redirectTo) redirect(redirectTo.locale === 'en' ? redirectTo.url + '?translation=zh-CN' : redirectTo.url);
   notFound();
 }
-export default async function Page(props: { params: Promise<{ lang?: string; slug?: string[] }> }) {
-  const { slug, lang } = await props.params;
+type DocsParams = Promise<{ lang?: string; slug?: string[] }>;
+
+async function resolveDocsParams(params: DocsParams) {
+  const { slug, lang } = await params;
+  if (slug?.[0] === 'blog') notFound();
   const locale = getLocale(lang);
   const page = locale === 'zh-CN' ? translatedPage(slug) : undefined;
-  return <DocumentationPage slug={page?.slugs ?? slug} locale={locale} />;
+  return { slug: page?.slugs ?? slug, locale };
+}
+
+export default async function Page({ params }: { params: DocsParams }) {
+  return <DocumentationPage {...await resolveDocsParams(params)} />;
 }
 export function generateStaticParams() { return getDocsPages().map((page) => ({ lang: page.locale, slug: page.slugs })); }
-export async function generateMetadata(props: { params: Promise<{ lang?: string; slug?: string[] }> }) {
-  const { slug, lang } = await props.params;
-  const locale = getLocale(lang);
-  const page = locale === 'zh-CN' ? translatedPage(slug) : undefined;
-  return documentationMetadata(page?.slugs ?? slug, locale);
+export async function generateMetadata({ params }: { params: DocsParams }) {
+  const { slug, locale } = await resolveDocsParams(params);
+  return documentationMetadata(slug, locale);
 }

@@ -31,10 +31,10 @@
             "/docs/toolchain/repl",
             "/docs/llgo/language-support/interoperability",
             "/docs/examples",
-            "/docs/blog",
-            "/docs/blog/goodbye-printf",
-            "/docs/blog/xgo-design-philosophy",
-            "/docs/blog/what-is-xgo",
+            "/blog",
+            "/blog/goodbye-printf",
+            "/blog/xgo-design-philosophy",
+            "/blog/what-is-xgo",
             "/docs/ecosystem",
             "/docs/llgo",
             "/docs/ixgo",
@@ -98,9 +98,9 @@
             "/docs/toolchain/classfiles",
             "/docs/examples",
             "/docs/examples/gsh-and-classfiles",
-            "/docs/blog",
-            "/docs/blog/xgo-design-philosophy",
-            "/docs/blog/specific-domain-friendliness"
+            "/blog",
+            "/blog/xgo-design-philosophy",
+            "/blog/specific-domain-friendliness"
           ],
           "reviewStatus": "technical-review"
         },
@@ -135,7 +135,7 @@
             "/docs/reference/types",
             "/docs/interoperability/go",
             "/docs/toolchain/playground",
-            "/docs/blog",
+            "/blog",
             "/docs/tutorials/exact-arithmetic",
             "/docs/tutorials/process-collections",
             "/docs/tutorials/structs-and-methods",
@@ -149,8 +149,8 @@
           "status": "migrated-with-edits",
           "siteUrls": [
             "/docs/reference/domain-text-literals",
-            "/docs/blog",
-            "/docs/blog/domain-text-literals-design"
+            "/blog",
+            "/blog/domain-text-literals-design"
           ],
           "reviewStatus": "technical-review"
         },
@@ -210,7 +210,7 @@
           "siteUrls": [
             "/docs/tutorials/first-program",
             "/docs/tutorials/control-flow",
-            "/docs/blog/goodbye-printf"
+            "/blog/goodbye-printf"
           ],
           "reviewStatus": "technical-review"
         },
@@ -240,7 +240,7 @@
           "status": "migrated-with-edits",
           "siteUrls": [
             "/docs/reference/overloads",
-            "/docs/blog/overloading-in-xgo"
+            "/blog/overloading-in-xgo"
           ],
           "reviewStatus": "technical-review"
         },
@@ -305,7 +305,7 @@
           "status": "migrated-with-edits",
           "siteUrls": [
             "/docs/reference/template-receiver-method",
-            "/docs/blog/template-receiver-methods"
+            "/blog/template-receiver-methods"
           ],
           "reviewStatus": "technical-review"
         },
@@ -324,8 +324,8 @@
           "status": "topic-adaptation",
           "siteUrls": [
             "/docs/concepts/xgo-and-go",
-            "/docs/blog/xgo-design-philosophy",
-            "/docs/blog/xgo-and-go-design-goals"
+            "/blog/xgo-design-philosophy",
+            "/blog/xgo-and-go-design-goals"
           ],
           "reviewStatus": "technical-review"
         },
@@ -334,7 +334,7 @@
           "type": "user-documentation",
           "status": "migrated-with-edits",
           "siteUrls": [
-            "/docs/blog/dql",
+            "/blog/dql",
             "/docs/reference/dql",
             "/docs/versions/hdq"
           ],
@@ -350,7 +350,7 @@
           "type": "user-documentation",
           "status": "migrated-with-edits",
           "siteUrls": [
-            "/docs/blog/tpl",
+            "/blog/tpl",
             "/docs/reference/tpl"
           ],
           "reviewStatus": "technical-review"
@@ -360,7 +360,7 @@
           "type": "user-documentation",
           "status": "migrated-with-edits",
           "siteUrls": [
-            "/docs/blog/xgo-code-style",
+            "/blog/xgo-code-style",
             "/docs/toolchain/code-style"
           ],
           "reviewStatus": "technical-review"
@@ -821,7 +821,7 @@
             "reason": "The current upstream Markdown has no references to these images. The domain literal reference and design article cover this topic in text.",
             "siteUrls": [
               "/docs/reference/domain-text-literals",
-              "/docs/blog/domain-text-literals-design"
+              "/blog/domain-text-literals-design"
             ],
             "paths": [
               "doc/images/dtl/image-1.png",
