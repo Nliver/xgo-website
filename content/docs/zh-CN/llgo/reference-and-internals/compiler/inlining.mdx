@@ -90,6 +90,8 @@ go run . > go.out 2>&1 &&
 
 ## 使用可选 LLVM 插件
 
+该插件仅支持目标平台为 Linux（ELF）或 macOS（Mach-O）的完整 LTO 构建（`-lto=full`）。
+
 进入[配置好的 LLGo 开发环境](/zh-CN/docs/llgo/reference-and-internals/contributing/development)，从源码根目录构建插件。需要 CMake 3.20 或更新版本，以及链接器所用 LLVM 22 的开发文件。
 
 ```sh

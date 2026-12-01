@@ -35,10 +35,9 @@ If you manage the tools yourself, install Go 1.27.0, LLVM/Clang/LLD 22, `pkg-con
 
 ## Build and run the compiler
 
-From the development shell, return to the root and build the checkout.
+Run the following commands from the repository root. If you opened a mise or Pixi shell in `dev/`, run `cd ..` first.
 
 ```sh
-cd ..
 go run ./cmd/llgo version
 go build -o llgo ./cmd/llgo
 LLGO_ROOT="$PWD" ./llgo run ./_demo/c/hello
@@ -48,4 +47,4 @@ The first command prints the compiler identity. The last compiles and runs the c
 
 In an unlocked shell, repeated Bash work can use `./dev/llgo.sh version` or pass another LLGo command to that wrapper. That script supplies `-tags=dev`, which overrides the locked shell's `GOFLAGS=-tags=byollvm`. When you need the pinned LLVM configuration, use the already-built checkout binary or `go run ./cmd/llgo version` inside the locked mise or Pixi shell. The wrapper locates the checkout, builds its CLI, sets `LLGO_ROOT`, and invokes the command from your working directory. To exercise the configured compiler and native dependencies together, run `bash dev/check_devenv.sh` or, on PowerShell, `.\dev\check_devenv.ps1`.
 
-To contribute a fix, open a focused pull request from your fork against `xgo-dev/llgo:main`. [Choose checks for your change](/docs/llgo/reference-and-internals/contributing/validation)
+If your fix changes behavior, add a regression test that covers the change. Open a focused pull request from your fork against `xgo-dev/llgo:main`. [Choose checks for your change](/docs/llgo/reference-and-internals/contributing/validation)

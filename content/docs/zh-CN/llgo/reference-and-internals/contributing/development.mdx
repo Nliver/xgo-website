@@ -35,10 +35,9 @@ pixi shell --locked
 
 ## 构建并运行编译器
 
-在开发环境的 shell 中返回仓库根目录，然后构建当前源码。
+从仓库根目录运行以下命令。如果当前在 mise 或 Pixi shell 的 `dev/` 目录中，先运行 `cd ..` 返回仓库根目录。
 
 ```sh
-cd ..
 go run ./cmd/llgo version
 go build -o llgo ./cmd/llgo
 LLGO_ROOT="$PWD" ./llgo run ./_demo/c/hello
@@ -48,4 +47,4 @@ LLGO_ROOT="$PWD" ./llgo run ./_demo/c/hello
 
 在未锁定的 shell 中反复使用 Bash 时，可以运行 `./dev/llgo.sh version`，也可以把其他 LLGo 命令交给这个脚本。该脚本会传入 `-tags=dev`，覆盖锁定的 mise 或 Pixi shell 中的 `GOFLAGS=-tags=byollvm`。需要使用锁定的 LLVM 配置时，请在锁定环境中使用已经构建的源码树编译器，或运行 `go run ./cmd/llgo version`。脚本会定位源码树、构建命令行工具、设置 `LLGO_ROOT`，然后从你的工作目录运行命令。要一起检查编译器和原生依赖，运行 `bash dev/check_devenv.sh`，或在 PowerShell 中运行 `.\dev\check_devenv.ps1`。
 
-提交修复时，从自己的 fork 向 `xgo-dev/llgo:main` 发起只包含本次修复的拉取请求。[为改动选择验证项目](/zh-CN/docs/llgo/reference-and-internals/contributing/validation)
+如果修复改变了程序行为，请添加覆盖该变化的回归测试。然后从自己的 fork 向 `xgo-dev/llgo:main` 发起只包含本次修复的拉取请求。[为改动选择验证项目](/zh-CN/docs/llgo/reference-and-internals/contributing/validation)
