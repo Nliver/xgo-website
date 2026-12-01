@@ -90,6 +90,8 @@ go run . > go.out 2>&1 &&
 
 ## Use the optional LLVM plugin
 
+The plugin supports only full LTO builds (`-lto=full`) targeting Linux (ELF) or macOS (Mach-O).
+
 From the root of the [LLGo development checkout](/docs/llgo/reference-and-internals/contributing/development), build the plugin with CMake 3.20 or later and the LLVM 22 development installation used by your linker.
 
 ```sh
