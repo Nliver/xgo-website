@@ -39,18 +39,6 @@ onStart => {
 
 ## 运行事件、状态与动画教程
 
-在对应目录中运行 `xgo run .`。
+打开下一个游戏前，先回到源码根目录。从 Weather 和 Dragon 开始，让精灵互发消息并更新分数。接着动手制作自己的计分游戏，再学习克隆、子弹和命中动画。[SPX 学习路径](/zh-CN/docs/spx/tutorials)
 
-| 目录 | 任务 | 可以观察的行为 |
-| --- | --- | --- |
-| `tutorial/01-Weather` | 跟踪 `broadcast` 和 `onMsg`。 | Kai 和 Jaime 通过互发消息展开对话。 |
-| `tutorial/02-Dragon` | 找到显示精灵变量 `score` 的舞台监视器。 | Dragon 碰到 Shark 时，分数会变化。 |
-| `tutorial/03-Clone` | 比较各个克隆自己的 `id` 与共享的 `gid`。 | 点击 Calf 创建克隆，点击箭头移除最近的克隆。 |
-| `tutorial/04-Bullet` | 跟踪一个克隆从创建到清理的过程。 | 游戏运行时会生成临时的子弹精灵。 |
-| `tutorial/05-Animation` | 查看素材中的造型序列。 | 精灵播放动画时会切换造型。 |
-
-在 Weather 教程中，`Kai.spx` 的启动事件处理器广播消息 `1`。`Jaime.spx` 中的 `onMsg "1"` 处理器收到消息后，广播消息 `2`。`Kai.spx` 中的 `onMsg "2"` 处理器接着回应。精灵文件在语言层的行为见[类文件规范](/zh-CN/docs/toolchain/classfile-specification)。
-
-要新建自己的项目，请参阅 [SPX 命令行工作流](/zh-CN/docs/spx/cli)。要给角色动画添加音效，请参阅 [SPX 动画音效指南](/zh-CN/docs/spx/animation-audio)。
-
-要用方向键控制小车驶向信标并通过碰撞计分，请阅读[制作碰撞计分游戏](/zh-CN/docs/spx/tutorials/score-game)。
+新建项目时可参阅[命令行工作流](/zh-CN/docs/spx/cli)。要看精灵脚本怎样与舞台和造型对应，参阅[精灵素材、输入与碰撞](/zh-CN/docs/spx/guides/assets-and-collisions)。精灵文件遵循的语言规则见[类文件规范](/zh-CN/docs/toolchain/classfile-specification)。

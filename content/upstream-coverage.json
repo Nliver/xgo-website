@@ -1606,10 +1606,17 @@
           "reviewStatus": "technical-review",
           "siteUrls": [
             "/docs/ixgo",
+            "/zh-CN/docs/ixgo",
+            "/docs/ixgo/getting-started",
+            "/docs/ixgo/tutorials/test-a-package",
+            "/docs/ixgo/tutorials/export-a-package",
             "/docs/ixgo/embedding",
-            "/zh-CN/docs/ixgo"
+            "/docs/ixgo/cli-reference",
+            "/docs/ixgo/web-playgrounds",
+            "/docs/ixgo/troubleshooting",
+            "/docs/ixgo/contributing"
           ],
-          "reason": "The interpreter and host guides cover CLI and REPL startup, basic XGo embedding, and optional adapters. Package export, advanced CLI flags, and the patched Go runtime workflow remain separate candidate topics."
+          "reason": "The guide covers local and web entry points, package tests and exports, embedding, command options, and the optional patched-runtime CI job. ABI-specific behavior, platform-specific execution, and the linkname build mode remain outside the tested examples."
         },
         {
           "path": "directcall/README.md",
@@ -1619,7 +1626,9 @@
           "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
           "reviewStatus": "technical-review",
           "siteUrls": [
-            "/docs/ixgo/embedding#call-a-standard-library-function-and-return-a-closure"
+            "/docs/ixgo/embedding#call-a-standard-library-function-and-return-a-closure",
+            "/docs/ixgo/adapters",
+            "/docs/ixgo/contributing"
           ],
           "reason": "The host guide demonstrates package export registration and use of a bundled direct-call adapter, plus the aggregate import and logging exception. The regeneration workflow concerns maintenance of the upstream bundles."
         },
@@ -1631,7 +1640,8 @@
           "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
           "reviewStatus": "technical-review",
           "siteUrls": [
-            "/docs/ixgo/embedding#call-a-standard-library-function-and-return-a-closure"
+            "/docs/ixgo/embedding#call-a-standard-library-function-and-return-a-closure",
+            "/docs/ixgo/adapters"
           ],
           "reason": "The Go host calls a stateful interpreted closure by registering its exact signature. The guide also covers built-in signatures, reflection fallback, and the registration lifetime."
         },
@@ -1681,14 +1691,26 @@
         {
           "path": "docs/develop/account-app-integration.md",
           "type": "engineering",
-          "status": "deferred",
-          "reason": "Contributor and tool-development guides follow the end-user guides."
+          "status": "partially-covered",
+          "reason": "The guide points first-party developers to registration, callbacks, scopes and the appropriate authorization flow; it does not test the account service.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/xbuilder/developer"
+          ]
         },
         {
           "path": "docs/develop/account-app-integration.zh.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "The guide points first-party developers to registration, callbacks, scopes and the appropriate authorization flow; it does not test the account service.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/zh-CN/docs/xbuilder/developer"
+          ]
         },
         {
           "path": "docs/develop/account-local-debugging.md",
@@ -1723,8 +1745,14 @@
         {
           "path": "docs/develop/gui-apps.md",
           "type": "engineering",
-          "status": "deferred",
-          "reason": "Contributor and tool-development guides follow the end-user guides."
+          "status": "partially-covered",
+          "reason": "The contributor guide locates the product/account apps and the browser embedding demo. Build and deployment configuration remain with the upstream.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/xbuilder/developer"
+          ]
         },
         {
           "path": "docs/develop/in-editor-router/index.md",
@@ -1825,26 +1853,50 @@
         {
           "path": "docs/product/ai-interaction.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "The guide introduces the runtime AI player, its calls and error handling, and distinguishes editor Copilot from in-game requests. Service responses and account quota behavior need a service-backed check.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/xbuilder/guides/ai"
+          ]
         },
         {
           "path": "docs/product/ai-interaction.zh.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "The guide introduces the runtime AI player, its calls and error handling, and distinguishes editor Copilot from in-game requests. Service responses and account quota behavior need a service-backed check.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/zh-CN/docs/xbuilder/guides/ai"
+          ]
         },
         {
           "path": "docs/product/animation.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "The task groups two costumes, preserves the originals, adjusts duration and binds the result to the idle state. Skeletal animation and generated assets are outside this task.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/xbuilder/getting-started/animate-sprite"
+          ]
         },
         {
           "path": "docs/product/animation.zh.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "The task groups two costumes, preserves the originals, adjusts duration and binds the result to the idle state. Skeletal animation and generated assets are outside this task.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/zh-CN/docs/xbuilder/getting-started/animate-sprite"
+          ]
         },
         {
           "path": "docs/product/assets-gen.md",
@@ -1900,16 +1952,26 @@
           "path": "docs/product/code-editor.md",
           "type": "user-documentation",
           "status": "partially-covered",
-          "siteUrl": "/docs/xbuilder",
           "applicableVersion": "source-snapshot",
           "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
-          "reviewStatus": "technical-review"
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/xbuilder",
+            "/docs/xbuilder/getting-started/debug-and-export"
+          ],
+          "reason": "The greeting project uses source diagnostics, runtime output, and rerun. The AI guide covers reviewing code changes; the full API browser and editing features remain outside this walkthrough."
         },
         {
           "path": "docs/product/code-editor.zh.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "The greeting project uses source diagnostics, runtime output, and rerun. The AI guide covers reviewing code changes; the full API browser and editing features remain outside this walkthrough.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/zh-CN/docs/xbuilder/getting-started/debug-and-export"
+          ]
         },
         {
           "path": "docs/product/community.md",
@@ -1963,28 +2025,50 @@
           "path": "docs/product/index.md",
           "type": "user-documentation",
           "status": "partially-covered",
-          "siteUrl": "/docs/xbuilder",
           "applicableVersion": "source-snapshot",
           "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
-          "reviewStatus": "technical-review"
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/xbuilder",
+            "/docs/xbuilder/getting-started"
+          ],
+          "reason": "The project path covers creation, preview, animation, camera framing and XBP export. The project guide covers cloud save and publication."
         },
         {
           "path": "docs/product/index.zh.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "The project path covers creation, preview, animation, camera framing and XBP export. The project guide covers cloud save and publication.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/zh-CN/docs/xbuilder/getting-started"
+          ]
         },
         {
           "path": "docs/product/physics.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "The guide covers map physics, the four sprite modes and their editor controls, and a floor and falling sprite setup. The runtime collision shape and gravity behavior were reviewed against the release implementation; a hosted browser physics run is pending.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/xbuilder/guides/widgets-and-physics"
+          ]
         },
         {
           "path": "docs/product/physics.zh.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "The guide covers map physics, the four sprite modes and their editor controls, and a floor and falling sprite setup. The runtime collision shape and gravity behavior were reviewed against the release implementation; a hosted browser physics run is pending.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/zh-CN/docs/xbuilder/guides/widgets-and-physics"
+          ]
         },
         {
           "path": "docs/product/project-type.md",
@@ -2025,14 +2109,26 @@
         {
           "path": "docs/product/widget.md",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "The guide creates a monitor, selects the stage or sprite target and a property, checks the displayed value, and distinguishes viewport from stage space.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/docs/xbuilder/guides/widgets-and-physics"
+          ]
         },
         {
           "path": "docs/product/widget.zh.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "The guide creates a monitor, selects the stage or sprite target and a property, checks the displayed value, and distinguishes viewport from stage space.",
+          "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "applicableVersion": "source-snapshot",
+          "reviewStatus": "technical-review",
+          "siteUrls": [
+            "/zh-CN/docs/xbuilder/guides/widgets-and-physics"
+          ]
         },
         {
           "path": "gui/AGENTS.md",
@@ -2314,8 +2410,14 @@
         {
           "path": "docs/en/dev/engine/architecture.md",
           "type": "engineering",
-          "status": "deferred",
-          "reason": "Contributor and tool-development guides follow the end-user guides."
+          "status": "partially-covered",
+          "reason": "Maps public sprite APIs, packed configuration, Web commands, and the Godot module to their implementation and tests. Detailed engine lifecycle and platform internals remain upstream.",
+          "siteUrls": [
+            "/docs/spx/contributing"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/en/dev/engine/buildlauncher.md",
@@ -2327,10 +2429,11 @@
           "path": "docs/en/dev/engine/cmd_make.md",
           "type": "engineering",
           "status": "partially-covered",
-          "reason": "The first-game and command-line guides cover runtime setup, demo selection, and the matching Web runtime modes. Engine builds and maintenance workflows remain to be documented.",
+          "reason": "Explains host setup, matching Web modes, target selection, and the separate Godot checkout. Full engine and platform build workflows remain upstream.",
           "siteUrls": [
             "/docs/spx",
-            "/docs/spx/cli"
+            "/docs/spx/cli",
+            "/docs/spx/contributing"
           ],
           "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "applicableVersion": "v4.0.2",
@@ -2345,8 +2448,15 @@
         {
           "path": "docs/en/dev/engine/coordinate_system.md",
           "type": "engineering",
-          "status": "deferred",
-          "reason": "Contributor and tool-development guides follow the end-user guides."
+          "status": "partially-covered",
+          "reason": "Covers stage positions, pointer coordinates, camera positioning, and costume pivots. Engine transform internals remain upstream.",
+          "siteUrls": [
+            "/docs/spx/coordinate-systems",
+            "/docs/spx/guides/assets-and-collisions"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/en/dev/engine/input_replay.md",
@@ -2357,8 +2467,16 @@
         {
           "path": "docs/en/dev/engine/physic_api.md",
           "type": "engineering",
-          "status": "deferred",
-          "reason": "Contributor and tool-development guides follow the end-user guides."
+          "status": "partially-covered",
+          "reason": "Explains costume and trigger sensing, current overlap, contact onset, and grounded state. The full physics and tile-map design remains upstream.",
+          "siteUrls": [
+            "/docs/spx/guides/assets-and-collisions",
+            "/docs/spx/tutorials/messages-and-state",
+            "/docs/spx/contributing"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/en/dev/engine/release.md",
@@ -2405,8 +2523,14 @@
         {
           "path": "docs/en/dev/engine/web_worker_mode.md",
           "type": "engineering",
-          "status": "deferred",
-          "reason": "Contributor and tool-development guides follow the end-user guides."
+          "status": "partially-covered",
+          "reason": "Covers worker-mode setup, command selection, and browser shared-memory prerequisites. Engine architecture and other design alternatives remain upstream.",
+          "siteUrls": [
+            "/docs/spx/cli"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/en/dev/game/animation_audio.md",
@@ -2424,9 +2548,10 @@
           "path": "docs/en/dev/game/cmd_spx.md",
           "type": "user-documentation",
           "status": "partially-covered",
-          "reason": "The guide verifies project creation and headless execution and explains desktop and Web command selection. Mobile and minigame exports remain to be documented.",
+          "reason": "Covers project initialization, runtime and export modes, output locations, target prerequisites, diagnostics, and focused command tests. Device exports and installation are not covered end to end.",
           "siteUrls": [
-            "/docs/spx/cli"
+            "/docs/spx/cli",
+            "/docs/spx/contributing"
           ],
           "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "applicableVersion": "v4.0.2",
@@ -2436,18 +2561,26 @@
           "path": "docs/en/dev/image_assets.md",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "type": "user-documentation",
-          "status": "deferred",
-          "reason": "Translate into a dedicated task guide and verify against the documented toolchain."
+          "status": "partially-covered",
+          "reason": "Identifies static WebP costumes and successive WebP frames in a pinned CI fixture. Atlas, encoding tradeoffs, and memory use remain upstream.",
+          "siteUrls": [
+            "/docs/spx/guides/assets-and-collisions"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/en/dev/index.md",
           "type": "user-documentation",
           "status": "partially-covered",
-          "reason": "The SPX entry links the first game, command-line workflow, and animation audio. Other reader and engine topics remain in the inventory.",
+          "reason": "The reader guide connects the numbered tutorial projects, assets, command-line workflows, and contributor tests. Additional engine-maintainer material is tracked separately.",
           "siteUrls": [
             "/docs/spx",
+            "/docs/spx/tutorials",
+            "/docs/spx/guides",
             "/docs/spx/cli",
-            "/docs/spx/animation-audio"
+            "/docs/spx/contributing"
           ],
           "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "applicableVersion": "v4.0.2",
@@ -2486,8 +2619,14 @@
         {
           "path": "docs/zh/dev/engine/architecture.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "Maps public sprite APIs, packed configuration, Web commands, and the Godot module to their implementation and tests. Detailed engine lifecycle and platform internals remain upstream.",
+          "siteUrls": [
+            "/zh-CN/docs/spx/contributing"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/zh/dev/engine/buildlauncher.md",
@@ -2499,10 +2638,11 @@
           "path": "docs/zh/dev/engine/cmd_make.md",
           "type": "localized-documentation",
           "status": "partially-covered",
-          "reason": "The first-game and command-line guides cover runtime setup, demo selection, and the matching Web runtime modes. Engine builds and maintenance workflows remain to be documented.",
+          "reason": "Explains host setup, matching Web modes, target selection, and the separate Godot checkout. Full engine and platform build workflows remain upstream.",
           "siteUrls": [
             "/zh-CN/docs/spx",
-            "/zh-CN/docs/spx/cli"
+            "/zh-CN/docs/spx/cli",
+            "/zh-CN/docs/spx/contributing"
           ],
           "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "applicableVersion": "v4.0.2",
@@ -2517,8 +2657,15 @@
         {
           "path": "docs/zh/dev/engine/coordinate_system.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "Covers stage positions, pointer coordinates, camera positioning, and costume pivots. Engine transform internals remain upstream.",
+          "siteUrls": [
+            "/zh-CN/docs/spx/coordinate-systems",
+            "/zh-CN/docs/spx/guides/assets-and-collisions"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/zh/dev/engine/input_replay.md",
@@ -2529,8 +2676,16 @@
         {
           "path": "docs/zh/dev/engine/physic_api.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "Explains costume and trigger sensing, current overlap, contact onset, and grounded state. The full physics and tile-map design remains upstream.",
+          "siteUrls": [
+            "/zh-CN/docs/spx/guides/assets-and-collisions",
+            "/zh-CN/docs/spx/tutorials/messages-and-state",
+            "/zh-CN/docs/spx/contributing"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/zh/dev/engine/release.md",
@@ -2577,8 +2732,14 @@
         {
           "path": "docs/zh/dev/engine/web_worker_mode.md",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "Covers worker-mode setup, command selection, and browser shared-memory prerequisites. Engine architecture and other design alternatives remain upstream.",
+          "siteUrls": [
+            "/zh-CN/docs/spx/cli"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/zh/dev/game/animation_audio.md",
@@ -2596,9 +2757,10 @@
           "path": "docs/zh/dev/game/cmd_spx.md",
           "type": "localized-documentation",
           "status": "partially-covered",
-          "reason": "The guide verifies project creation and headless execution and explains desktop and Web command selection. Mobile and minigame exports remain to be documented.",
+          "reason": "Covers project initialization, runtime and export modes, output locations, target prerequisites, diagnostics, and focused command tests. Device exports and installation are not covered end to end.",
           "siteUrls": [
-            "/zh-CN/docs/spx/cli"
+            "/zh-CN/docs/spx/cli",
+            "/zh-CN/docs/spx/contributing"
           ],
           "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "applicableVersion": "v4.0.2",
@@ -2608,18 +2770,26 @@
           "path": "docs/zh/dev/image_assets.md",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "type": "localized-documentation",
-          "status": "deferred",
-          "reason": "Review together with the corresponding English page in the translation batch."
+          "status": "partially-covered",
+          "reason": "Identifies static WebP costumes and successive WebP frames in a pinned CI fixture. Atlas, encoding tradeoffs, and memory use remain upstream.",
+          "siteUrls": [
+            "/zh-CN/docs/spx/guides/assets-and-collisions"
+          ],
+          "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "applicableVersion": "v4.0.2",
+          "reviewStatus": "technical-review"
         },
         {
           "path": "docs/zh/dev/index.md",
           "type": "localized-documentation",
           "status": "partially-covered",
-          "reason": "The SPX entry links the first game, command-line workflow, and animation audio. Other reader and engine topics remain in the inventory.",
+          "reason": "The reader guide connects the numbered tutorial projects, assets, command-line workflows, and contributor tests. Additional engine-maintainer material is tracked separately.",
           "siteUrls": [
             "/zh-CN/docs/spx",
+            "/zh-CN/docs/spx/tutorials",
+            "/zh-CN/docs/spx/guides",
             "/zh-CN/docs/spx/cli",
-            "/zh-CN/docs/spx/animation-audio"
+            "/zh-CN/docs/spx/contributing"
           ],
           "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "applicableVersion": "v4.0.2",
