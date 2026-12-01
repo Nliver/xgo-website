@@ -5,10 +5,10 @@
   "icon": "Gamepad2",
   "pages": [
     "index",
-    "cli",
-    "animation-audio",
-    "coordinate-systems",
     "tutorials",
-    "examples"
+    "guides",
+    "cli",
+    "examples",
+    "contributing"
   ]
 }

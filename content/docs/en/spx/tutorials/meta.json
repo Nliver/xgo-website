@@ -1,6 +1,8 @@
 {
   "title": "Tutorials",
   "pages": [
-    "score-game"
+    "messages-and-state",
+    "score-game",
+    "clones-and-animation"
   ]
 }

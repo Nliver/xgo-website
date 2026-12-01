@@ -5,6 +5,8 @@
   "icon": "XBuilderMark",
   "pages": [
     "index",
-    "project-model"
+    "getting-started",
+    "guides",
+    "developer"
   ]
 }

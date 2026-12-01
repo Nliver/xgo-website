@@ -1540,11 +1540,11 @@
     },
     "content/docs/en/ixgo/index.mdx": {
       "sourcePath": "README.md",
-      "contentType": "tutorial",
+      "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/ixgo",
@@ -1588,7 +1588,11 @@
         }
       ],
       "sourceRepository": "goplus/ixgo",
-      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e"
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "additionalSourcePaths": [
+        "context.go",
+        "xgobuild/build.go"
+      ]
     },
     "content/docs/en/xbuilder/index.mdx": {
       "sourcePath": "README.md",
@@ -1596,7 +1600,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/builder",
@@ -1677,6 +1681,16 @@
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "path": "tutorial/00-Hello/assets/index.json"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/navbar/EditorAutoSaveStateIcon.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/preview/EditorPreview.test.ts"
         }
       ],
       "sourceRepository": "goplus/builder",
@@ -1684,11 +1698,13 @@
     },
     "content/docs/en/spx/index.mdx": {
       "sourcePath": "README.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
       "contentType": "tutorial",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v4.0.2",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/spx",
@@ -1718,6 +1734,16 @@
         {
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/sprites/Calf/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/index_pack.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "path": "tutorial/01-Weather/Kai.spx"
         },
         {
@@ -1743,16 +1769,9 @@
         {
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "tutorial/05-Animation/Bullet.spx"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "LICENSE"
+          "path": "tutorial/05-Animation/SmallEnemy.spx"
         }
-      ],
-      "sourceRepository": "goplus/spx",
-      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1"
+      ]
     },
     "content/docs/en/(xgo)/(class-frameworks)/mcp.mdx": {
       "sourcePath": "README.md",
@@ -2711,11 +2730,11 @@
     },
     "content/docs/zh-CN/ixgo/index.mdx": {
       "sourcePath": "README.md",
-      "contentType": "tutorial",
+      "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/ixgo",
@@ -2762,7 +2781,11 @@
       "translationReviewStatus": "pending",
       "locale": "zh-CN",
       "sourceRepository": "goplus/ixgo",
-      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e"
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "additionalSourcePaths": [
+        "context.go",
+        "xgobuild/build.go"
+      ]
     },
     "content/docs/zh-CN/xbuilder/index.mdx": {
       "sourcePath": "README.md",
@@ -2770,7 +2793,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/builder",
@@ -2861,6 +2884,16 @@
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "path": "tutorial/00-Hello/assets/index.json"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/navbar/EditorAutoSaveStateIcon.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/preview/EditorPreview.test.ts"
         }
       ],
       "translationOf": "content/docs/en/xbuilder/index.mdx",
@@ -2871,11 +2904,13 @@
     },
     "content/docs/zh-CN/spx/index.mdx": {
       "sourcePath": "README.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
       "contentType": "tutorial",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v4.0.2",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/spx",
@@ -2905,6 +2940,16 @@
         {
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/sprites/Calf/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/index_pack.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
           "path": "tutorial/01-Weather/Kai.spx"
         },
         {
@@ -2930,27 +2975,22 @@
         {
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "tutorial/05-Animation/Bullet.spx"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "LICENSE"
+          "path": "tutorial/05-Animation/SmallEnemy.spx"
         }
       ],
-      "translationOf": "content/docs/en/spx/index.mdx",
-      "translationReviewStatus": "pending",
       "locale": "zh-CN",
-      "sourceRepository": "goplus/spx",
-      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1"
+      "translationOf": "content/docs/en/spx/index.mdx",
+      "translationReviewStatus": "pending"
     },
     "content/docs/en/spx/cli.mdx": {
-      "sourcePath": "README.md",
+      "sourcePath": "docs/en/dev/game/cmd_spx.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
       "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v4.0.2",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/spx",
@@ -2965,32 +3005,7 @@
         {
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "docs/en/dev/index.md"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "cmd/spx/internal/command/args.go"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "cmd/spx/internal/command/init.go"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "cmd/spx/internal/command/dispatch.go"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "cmd/spx/internal/command/run.go"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "internal/release/runtime.lock.json"
+          "path": "docs/en/dev/engine/web_worker_mode.md"
         },
         {
           "repository": "goplus/spx",
@@ -3000,19 +3015,74 @@
         {
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "LICENSE"
+          "path": "internal/release/runtime.lock.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/main.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/args.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/cmd.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/dispatch.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/init.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/run.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_web.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_android_impl.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_ios_impl.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_web_test.go"
         }
-      ],
-      "sourceRepository": "goplus/spx",
-      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1"
+      ]
     },
     "content/docs/zh-CN/spx/cli.mdx": {
-      "sourcePath": "README.md",
+      "sourcePath": "docs/zh/dev/game/cmd_spx.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
       "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "v4.0.2",
-      "sourceCheckedAt": "2026-11-26",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/spx",
@@ -3027,32 +3097,7 @@
         {
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "docs/zh/dev/index.md"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "cmd/spx/internal/command/args.go"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "cmd/spx/internal/command/init.go"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "cmd/spx/internal/command/dispatch.go"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "cmd/spx/internal/command/run.go"
-        },
-        {
-          "repository": "goplus/spx",
-          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "internal/release/runtime.lock.json"
+          "path": "docs/zh/dev/engine/web_worker_mode.md"
         },
         {
           "repository": "goplus/spx",
@@ -3062,14 +3107,67 @@
         {
           "repository": "goplus/spx",
           "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
-          "path": "LICENSE"
+          "path": "internal/release/runtime.lock.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/main.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/args.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/cmd.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/dispatch.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/init.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/run.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_web.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_android_impl.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_ios_impl.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_web_test.go"
         }
       ],
-      "translationOf": "content/docs/en/spx/cli.mdx",
-      "translationReviewStatus": "pending",
       "locale": "zh-CN",
-      "sourceRepository": "goplus/spx",
-      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1"
+      "translationOf": "content/docs/en/spx/cli.mdx",
+      "translationReviewStatus": "pending"
     },
     "content/docs/en/spx/animation-audio.mdx": {
       "sourcePath": "README.md",
@@ -4541,7 +4639,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/builder",
@@ -4612,6 +4710,36 @@
           "repository": "goplus/builder",
           "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
           "path": "gui/src/models/spx/project.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "docs/develop/project-loading/index.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/editor/navbar/EditorAutoSaveStateIcon.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/editor/editing.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/project/index.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/project/ProjectPublishModal.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/project/ProjectPublishModal.test.ts"
         }
       ],
       "sourceRepository": "goplus/builder",
@@ -6377,7 +6505,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-27",
+      "sourceCheckedAt": "2026-11-30",
       "externalSources": [
         {
           "repository": "goplus/builder",
@@ -6448,6 +6576,36 @@
           "repository": "goplus/builder",
           "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
           "path": "gui/src/models/spx/project.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "docs/develop/project-loading/index.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/editor/navbar/EditorAutoSaveStateIcon.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/editor/editing.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/project/index.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/project/ProjectPublishModal.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "92c702b93c8bd29f4af279872a7593a16ef2f48f",
+          "path": "gui/src/components/project/ProjectPublishModal.test.ts"
         }
       ],
       "locale": "zh-CN",
@@ -8573,7 +8731,7 @@
       "contentType": "tutorial",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "sourceCheckedAt": "2026-11-29"
+      "sourceCheckedAt": "2026-11-30"
     },
     "content/docs/zh-CN/spx/tutorials/score-game.mdx": {
       "sourcePath": "tutorial/02-Dragon/Dragon.spx",
@@ -8640,7 +8798,7 @@
       "contentType": "tutorial",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
-      "sourceCheckedAt": "2026-11-29",
+      "sourceCheckedAt": "2026-11-30",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/spx/tutorials/score-game.mdx",
       "translationReviewStatus": "pending"
@@ -12357,6 +12515,2060 @@
       "sourceCheckedAt": "2026-11-30",
       "locale": "zh-CN",
       "translationOf": "content/docs/en/(xgo)/applications/data-science.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/ixgo/getting-started/index.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "README.md",
+      "additionalSourcePaths": [
+        "go.mod",
+        "cmd/ixgo/exec/main.go",
+        "cmd/internal/run/run.go",
+        "cmd/internal/repl/repl.go",
+        "cmd/internal/repl/xgo.go",
+        "cmd/internal/version/version.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "tutorial"
+    },
+    "content/docs/zh-CN/ixgo/getting-started/index.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "README.md",
+      "additionalSourcePaths": [
+        "go.mod",
+        "cmd/ixgo/exec/main.go",
+        "cmd/internal/run/run.go",
+        "cmd/internal/repl/repl.go",
+        "cmd/internal/repl/xgo.go",
+        "cmd/internal/version/version.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "tutorial",
+      "translationOf": "content/docs/en/ixgo/getting-started/index.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN"
+    },
+    "content/docs/en/ixgo/tutorials/index.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/test/test.go",
+      "additionalSourcePaths": [
+        "cmd/internal/export/export.go",
+        "context.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "guide"
+    },
+    "content/docs/zh-CN/ixgo/tutorials/index.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/test/test.go",
+      "additionalSourcePaths": [
+        "cmd/internal/export/export.go",
+        "context.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "guide",
+      "translationOf": "content/docs/en/ixgo/tutorials/index.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN"
+    },
+    "content/docs/en/ixgo/tutorials/test-a-package.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/build/build.go",
+      "additionalSourcePaths": [
+        "cmd/internal/run/run.go",
+        "cmd/internal/test/test.go",
+        "cmd/internal/load/load.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "tutorial"
+    },
+    "content/docs/zh-CN/ixgo/tutorials/test-a-package.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/build/build.go",
+      "additionalSourcePaths": [
+        "cmd/internal/run/run.go",
+        "cmd/internal/test/test.go",
+        "cmd/internal/load/load.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "tutorial",
+      "translationOf": "content/docs/en/ixgo/tutorials/test-a-package.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN"
+    },
+    "content/docs/en/ixgo/tutorials/export-a-package.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/export/export.go",
+      "additionalSourcePaths": [
+        "cmd/internal/export/exportpkg.go",
+        "package.go",
+        "context.go",
+        "pkg/fmt/go127_export.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "tutorial"
+    },
+    "content/docs/zh-CN/ixgo/tutorials/export-a-package.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/export/export.go",
+      "additionalSourcePaths": [
+        "cmd/internal/export/exportpkg.go",
+        "package.go",
+        "context.go",
+        "pkg/fmt/go127_export.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "tutorial",
+      "translationOf": "content/docs/en/ixgo/tutorials/export-a-package.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN"
+    },
+    "content/docs/en/ixgo/cli-reference.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/ixgo/exec/main.go",
+      "additionalSourcePaths": [
+        "cmd/internal/flags/flag.go",
+        "cmd/internal/build/build.go",
+        "cmd/internal/run/run.go",
+        "cmd/internal/test/flagdefs.go",
+        "cmd/internal/export/export.go",
+        "cmd/internal/repl/repl.go",
+        "cmd/internal/version/version.go",
+        "cmd/qexp/main.go",
+        "context.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "reference"
+    },
+    "content/docs/zh-CN/ixgo/cli-reference.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/ixgo/exec/main.go",
+      "additionalSourcePaths": [
+        "cmd/internal/flags/flag.go",
+        "cmd/internal/build/build.go",
+        "cmd/internal/run/run.go",
+        "cmd/internal/test/flagdefs.go",
+        "cmd/internal/export/export.go",
+        "cmd/internal/repl/repl.go",
+        "cmd/internal/version/version.go",
+        "cmd/qexp/main.go",
+        "context.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "reference",
+      "translationOf": "content/docs/en/ixgo/cli-reference.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN"
+    },
+    "content/docs/en/ixgo/web-playgrounds.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "README.md",
+      "additionalSourcePaths": [
+        "cmd/internal/repl/xgo.go",
+        "cmd/internal/run/run.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "guide"
+    },
+    "content/docs/zh-CN/ixgo/web-playgrounds.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "README.md",
+      "additionalSourcePaths": [
+        "cmd/internal/repl/xgo.go",
+        "cmd/internal/run/run.go"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "guide",
+      "translationOf": "content/docs/en/ixgo/web-playgrounds.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN"
+    },
+    "content/docs/en/ixgo/troubleshooting.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/build/build.go",
+      "additionalSourcePaths": [
+        "cmd/internal/test/flagdefs.go",
+        "cmd/internal/export/export.go",
+        "cmd/internal/export/loader.go",
+        "cmd/internal/flags/flag.go",
+        "context.go",
+        "README.md"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "guide"
+    },
+    "content/docs/zh-CN/ixgo/troubleshooting.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/build/build.go",
+      "additionalSourcePaths": [
+        "cmd/internal/test/flagdefs.go",
+        "cmd/internal/export/export.go",
+        "cmd/internal/export/loader.go",
+        "cmd/internal/flags/flag.go",
+        "context.go",
+        "README.md"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "guide",
+      "translationOf": "content/docs/en/ixgo/troubleshooting.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN"
+    },
+    "content/docs/en/ixgo/contributing.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/export/direct_call_test.go",
+      "additionalSourcePaths": [
+        ".github/workflows/go.yml",
+        "README.md",
+        "go.mod"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "guide"
+    },
+    "content/docs/zh-CN/ixgo/contributing.mdx": {
+      "sourceRepository": "goplus/ixgo",
+      "sourceCommit": "61dfa28e05d30b5e60b3cfa83b3c79e870cd629e",
+      "sourcePath": "cmd/internal/export/direct_call_test.go",
+      "additionalSourcePaths": [
+        ".github/workflows/go.yml",
+        "README.md",
+        "go.mod"
+      ],
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "contentType": "guide",
+      "translationOf": "content/docs/en/ixgo/contributing.mdx",
+      "translationReviewStatus": "pending",
+      "locale": "zh-CN"
+    },
+    "content/docs/en/spx/tutorials/index.mdx": {
+      "sourcePath": "tutorial/00-Hello/Calf.spx",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/01-Weather/Kai.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/01-Weather/Jaime.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/02-Dragon/Dragon.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/04-Bullet/Bullet.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/SmallEnemy.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/init.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query.go"
+        }
+      ]
+    },
+    "content/docs/en/spx/tutorials/messages-and-state.mdx": {
+      "sourcePath": "tutorial/01-Weather/Kai.spx",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/01-Weather/Kai.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/01-Weather/Jaime.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/02-Dragon/Dragon.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/02-Dragon/assets/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/02-Dragon/assets/index_pack.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/run.go"
+        }
+      ]
+    },
+    "content/docs/en/spx/tutorials/clones-and-animation.mdx": {
+      "sourcePath": "tutorial/03-Clone/Calf.spx",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/main.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/Arrow.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/assets/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/04-Bullet/MyAircraft.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/04-Bullet/Bullet.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/SmallEnemy.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/Bullet.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/assets/sprites/SmallEnemy/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/assets/index_pack.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_impl.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_animation_data.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/packed_resources.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/project_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/run.go"
+        }
+      ]
+    },
+    "content/docs/en/spx/guides/index.mdx": {
+      "sourcePath": "docs/en/dev/index.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/index.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/engine/coordinate_system.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/image_assets.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/game/animation_audio.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/game/cmd_spx.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/engine/physic_api.md"
+        }
+      ]
+    },
+    "content/docs/en/spx/guides/assets-and-collisions.mdx": {
+      "sourcePath": "tutorial/00-Hello/assets/index.json",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/sprites/Calf/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/index_pack.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/packed_resources.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/project_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/config.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "input.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_events.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_physics.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/engine/physic_api.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/image_assets.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "test/CI/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "test/CI/assets/sprites/Calf/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "godot_modules/spx/tests/test_spx_res_mgr.h"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/04-Bullet/MyAircraft.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/SmallEnemy.spx"
+        }
+      ]
+    },
+    "content/docs/en/spx/contributing.mdx": {
+      "sourcePath": "CONTRIBUTING.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "CONTRIBUTING.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/engine/architecture.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/en/dev/engine/cmd_make.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "Makefile"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/release/runtime.lock.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/packed_resources.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/project_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_physics.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_web.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_web_test.go"
+        }
+      ]
+    },
+    "content/docs/en/spx/examples/index.mdx": {
+      "sourcePath": "README.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "SPX v1.0.0, v1.1.0 and v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "goplus/AircraftWar",
+          "commit": "e92768138e5732d2264c9f42dbbedefac74fa960",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/AircraftWar",
+          "commit": "e92768138e5732d2264c9f42dbbedefac74fa960",
+          "path": "main.spx"
+        },
+        {
+          "repository": "goplus/AircraftWar",
+          "commit": "e92768138e5732d2264c9f42dbbedefac74fa960",
+          "path": "MyAircraft.spx"
+        },
+        {
+          "repository": "goplus/FlappyCalf",
+          "commit": "4ee62694ef952b51f03938ccbd969c1083c40256",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/FlappyCalf",
+          "commit": "4ee62694ef952b51f03938ccbd969c1083c40256",
+          "path": "main.spx"
+        },
+        {
+          "repository": "goplus/FlappyCalf",
+          "commit": "4ee62694ef952b51f03938ccbd969c1083c40256",
+          "path": "Pipe.spx"
+        },
+        {
+          "repository": "goplus/FlappyCalf",
+          "commit": "4ee62694ef952b51f03938ccbd969c1083c40256",
+          "path": "Calf.spx"
+        },
+        {
+          "repository": "goplus/MazePlay",
+          "commit": "48b33bae8adeed19d07d982768e2e5edabda9a14",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/MazePlay",
+          "commit": "48b33bae8adeed19d07d982768e2e5edabda9a14",
+          "path": "main.spx"
+        },
+        {
+          "repository": "goplus/MazePlay",
+          "commit": "48b33bae8adeed19d07d982768e2e5edabda9a14",
+          "path": "Calf.spx"
+        }
+      ]
+    },
+    "content/docs/zh-CN/spx/tutorials/index.mdx": {
+      "sourcePath": "tutorial/00-Hello/Calf.spx",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/01-Weather/Kai.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/01-Weather/Jaime.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/02-Dragon/Dragon.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/04-Bullet/Bullet.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/SmallEnemy.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/init.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query.go"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/spx/tutorials/index.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/spx/tutorials/messages-and-state.mdx": {
+      "sourcePath": "tutorial/01-Weather/Kai.spx",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/01-Weather/Kai.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/01-Weather/Jaime.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/02-Dragon/Dragon.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/02-Dragon/assets/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/02-Dragon/assets/index_pack.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/run.go"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/spx/tutorials/messages-and-state.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/spx/tutorials/clones-and-animation.mdx": {
+      "sourcePath": "tutorial/03-Clone/Calf.spx",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/main.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/Arrow.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/03-Clone/assets/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/04-Bullet/MyAircraft.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/04-Bullet/Bullet.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/SmallEnemy.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/Bullet.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/assets/sprites/SmallEnemy/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/assets/index_pack.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_impl.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_animation_data.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/packed_resources.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/project_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/run.go"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/spx/tutorials/clones-and-animation.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/spx/guides/index.mdx": {
+      "sourcePath": "docs/zh/dev/index.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/index.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/engine/coordinate_system.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/image_assets.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/game/animation_audio.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/game/cmd_spx.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/engine/physic_api.md"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/spx/guides/index.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx": {
+      "sourcePath": "tutorial/00-Hello/assets/index.json",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "reference",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/sprites/Calf/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/assets/index_pack.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/packed_resources.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/project_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/config.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "input.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_events.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_physics.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/engine/physic_api.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/image_assets.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "test/CI/Calf.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "test/CI/assets/sprites/Calf/index.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "godot_modules/spx/tests/test_spx_res_mgr.h"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/04-Bullet/MyAircraft.spx"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/05-Animation/SmallEnemy.spx"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/spx/guides/assets-and-collisions.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/spx/contributing.mdx": {
+      "sourcePath": "CONTRIBUTING.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "CONTRIBUTING.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/engine/architecture.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "docs/zh/dev/engine/cmd_make.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "Makefile"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/release/runtime.lock.json"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/packed_resources.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "internal/core/project/project_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_physics.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "sprite_query_test.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_web.go"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "cmd/spx/internal/command/export_web_test.go"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/spx/contributing.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/spx/examples/index.mdx": {
+      "sourcePath": "README.md",
+      "sourceRepository": "goplus/spx",
+      "sourceCommit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "SPX v1.0.0, v1.1.0 and v4.0.2",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/spx",
+          "commit": "f9af8b87b54c43ee8e3951bf5029310021db7dd1",
+          "path": "tutorial/00-Hello/Calf.spx"
+        },
+        {
+          "repository": "goplus/AircraftWar",
+          "commit": "e92768138e5732d2264c9f42dbbedefac74fa960",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/AircraftWar",
+          "commit": "e92768138e5732d2264c9f42dbbedefac74fa960",
+          "path": "main.spx"
+        },
+        {
+          "repository": "goplus/AircraftWar",
+          "commit": "e92768138e5732d2264c9f42dbbedefac74fa960",
+          "path": "MyAircraft.spx"
+        },
+        {
+          "repository": "goplus/FlappyCalf",
+          "commit": "4ee62694ef952b51f03938ccbd969c1083c40256",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/FlappyCalf",
+          "commit": "4ee62694ef952b51f03938ccbd969c1083c40256",
+          "path": "main.spx"
+        },
+        {
+          "repository": "goplus/FlappyCalf",
+          "commit": "4ee62694ef952b51f03938ccbd969c1083c40256",
+          "path": "Pipe.spx"
+        },
+        {
+          "repository": "goplus/FlappyCalf",
+          "commit": "4ee62694ef952b51f03938ccbd969c1083c40256",
+          "path": "Calf.spx"
+        },
+        {
+          "repository": "goplus/MazePlay",
+          "commit": "48b33bae8adeed19d07d982768e2e5edabda9a14",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/MazePlay",
+          "commit": "48b33bae8adeed19d07d982768e2e5edabda9a14",
+          "path": "main.spx"
+        },
+        {
+          "repository": "goplus/MazePlay",
+          "commit": "48b33bae8adeed19d07d982768e2e5edabda9a14",
+          "path": "Calf.spx"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/spx/examples/index.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/xbuilder/getting-started/index.mdx": {
+      "sourcePath": "README.md",
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/index.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/animation.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/camera.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/project/ProjectCreateModal.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/preview/EditorPreview.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/navbar/EditorNavbar.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/common/xbp.test.ts"
+        }
+      ]
+    },
+    "content/docs/zh-CN/xbuilder/getting-started/index.mdx": {
+      "sourcePath": "README.md",
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/index.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/animation.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/camera.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/project/ProjectCreateModal.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/preview/EditorPreview.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/navbar/EditorNavbar.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/common/xbp.test.ts"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/xbuilder/getting-started/index.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/xbuilder/getting-started/animate-sprite.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/product/animation.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/animation.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/CostumesEditor.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/AnimationEditor.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/asset/animation/GroupCostumesModal.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/AnimationDetail.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/animation/AnimationSettings.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/animation/state/BoundStateEditor.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/spx/animation.test.ts"
+        }
+      ]
+    },
+    "content/docs/zh-CN/xbuilder/getting-started/animate-sprite.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/product/animation.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/animation.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/CostumesEditor.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/AnimationEditor.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/asset/animation/GroupCostumesModal.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/AnimationDetail.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/animation/AnimationSettings.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/sprite/animation/state/BoundStateEditor.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/spx/animation.test.ts"
+        }
+      ],
+      "translationOf": "content/docs/en/xbuilder/getting-started/animate-sprite.mdx",
+      "locale": "zh-CN",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/xbuilder/getting-started/debug-and-export.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/product/code-editor.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/code-editor.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/develop/project-loading/index.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/preview/EditorPreview.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/preview/EditorPreview.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/panels/ConsolePanel.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/project/runner/spx-log.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/navbar/EditorNavbar.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/navbar/EditorAutoSaveStateIcon.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/common/xbp.test.ts"
+        }
+      ]
+    },
+    "content/docs/zh-CN/xbuilder/getting-started/debug-and-export.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/product/code-editor.md",
+      "contentType": "tutorial",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/code-editor.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/develop/project-loading/index.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/preview/EditorPreview.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/preview/EditorPreview.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/panels/ConsolePanel.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/project/runner/spx-log.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/navbar/EditorNavbar.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/navbar/EditorAutoSaveStateIcon.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/common/xbp.test.ts"
+        }
+      ],
+      "translationOf": "content/docs/en/xbuilder/getting-started/debug-and-export.mdx",
+      "locale": "zh-CN",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/xbuilder/guides/index.mdx": {
+      "sourcePath": "README.md",
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/index.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/widget.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/ai-interaction.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/develop/gui-apps.md"
+        }
+      ]
+    },
+    "content/docs/zh-CN/xbuilder/guides/index.mdx": {
+      "sourcePath": "README.md",
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/index.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/widget.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/ai-interaction.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/develop/gui-apps.md"
+        }
+      ],
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/xbuilder/guides/index.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/xbuilder/guides/widgets-and-physics.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/product/widget.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/widget.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/physics.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/camera.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/stage/widget/WidgetsEditor.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/stage/widget/detail/MonitorDetail.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/spx/widget/widget.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/map-editor/MapBasicConfig.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/map-editor/MapPhysicsInput.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/map-editor/SpriteBasicConfig.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/common/config/sprite/SpritePhysics.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/spx-code-editor/lsp/worker.test.ts"
+        }
+      ]
+    },
+    "content/docs/zh-CN/xbuilder/guides/widgets-and-physics.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/product/widget.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/widget.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/physics.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/camera.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/stage/widget/WidgetsEditor.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/stage/widget/detail/MonitorDetail.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/spx/widget/widget.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/map-editor/MapBasicConfig.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/map-editor/MapPhysicsInput.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/map-editor/SpriteBasicConfig.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/common/config/sprite/SpritePhysics.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/spx-code-editor/lsp/worker.test.ts"
+        }
+      ],
+      "translationOf": "content/docs/en/xbuilder/guides/widgets-and-physics.mdx",
+      "locale": "zh-CN",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/xbuilder/guides/ai.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/product/ai-interaction.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/ai-interaction.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/code-editor.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/copilot/index.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/copilot/CodeChange.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/copilot/CodeBlock.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/copilot/index.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/utils/project.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/project/runner/ProjectRunner.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/spx-code-editor/lsp/worker.test.ts"
+        }
+      ]
+    },
+    "content/docs/zh-CN/xbuilder/guides/ai.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/product/ai-interaction.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/ai-interaction.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/product/code-editor.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/copilot/index.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/copilot/CodeChange.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/copilot/CodeBlock.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/copilot/index.test.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/utils/project.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/project/runner/ProjectRunner.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/components/editor/spx-code-editor/lsp/worker.test.ts"
+        }
+      ],
+      "translationOf": "content/docs/en/xbuilder/guides/ai.mdx",
+      "locale": "zh-CN",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/xbuilder/developer.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/develop/gui-apps.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/develop/gui-apps.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/develop/account-app-integration.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/vite.config.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/widgets/dev.html"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/widgets/spx-runner/SpxRunner.ce.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/widgets/spx-runner/index.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/widgets/xgo-code-editor/index.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/common/cloud.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/main.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/account/main.ts"
+        }
+      ]
+    },
+    "content/docs/zh-CN/xbuilder/developer.mdx": {
+      "sourceRepository": "goplus/builder",
+      "sourceCommit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+      "sourcePath": "docs/develop/gui-apps.md",
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "applicableVersion": "source-snapshot",
+      "sourceCheckedAt": "2026-11-30",
+      "externalSources": [
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/develop/gui-apps.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "docs/develop/account-app-integration.md"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/vite.config.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/widgets/dev.html"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/widgets/spx-runner/SpxRunner.ce.vue"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/widgets/spx-runner/index.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/widgets/xgo-code-editor/index.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/models/common/cloud.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/xbuilder/main.ts"
+        },
+        {
+          "repository": "goplus/builder",
+          "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
+          "path": "gui/src/apps/account/main.ts"
+        }
+      ],
+      "translationOf": "content/docs/en/xbuilder/developer.mdx",
+      "locale": "zh-CN",
       "translationReviewStatus": "pending"
     }
   },

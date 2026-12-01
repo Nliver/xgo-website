@@ -216,7 +216,7 @@ describe('site navigation and metadata', () => {
   it.each(['en', 'zh-CN'] as const)('renders sidebar ownership and pagination for framework and project guides in %s', async (locale) => {
     const docs = locale === 'en' ? '/docs' : '/zh-CN/docs';
     const cases = [
-      ['SPX', 'spx/tutorials/score-game', locale === 'en' ? 'spx/animation-audio' : 'spx/coordinate-systems', 'spx/examples/aircraft-war'],
+      ['SPX', 'spx/tutorials/score-game', 'spx/tutorials/messages-and-state', 'spx/tutorials/clones-and-animation'],
       ['LLGo', 'llgo/tutorials/analyze-measurements', 'llgo/tutorials/python', 'llgo/tutorials/webassembly'],
       ['XGo', 'yap', 'mcp', 'cobra'],
     ] as const;

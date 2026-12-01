@@ -5,7 +5,9 @@
   "icon": "Terminal",
   "pages": [
     "index",
-    "embedding",
-    "adapters"
+    "getting-started",
+    "tutorials",
+    "(go-hosts)",
+    "(reference-and-development)"
   ]
 }
