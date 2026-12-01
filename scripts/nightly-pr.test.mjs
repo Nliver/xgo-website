@@ -52,7 +52,11 @@ test('protects first-time candidate paths edited, added or deleted on the draft'
   for (const file of ['edited', 'deleted', 'untouched']) fs.writeFileSync(path.join(cwd, file), 'base');
   git('add', '.');
   git('commit', '-qm', 'base');
+  git('branch', 'nightly-draft');
+  fs.writeFileSync(path.join(cwd, 'untouched'), 'updated only on the base branch');
+  git('commit', '-qam', 'advance base');
   const base = git('rev-parse', 'HEAD');
+  git('switch', '-q', 'nightly-draft');
   for (const file of ['added', 'edited']) fs.writeFileSync(path.join(cwd, file), 'reviewer');
   fs.unlinkSync(path.join(cwd, 'deleted'));
   git('add', '-A');

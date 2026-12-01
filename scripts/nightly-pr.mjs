@@ -148,7 +148,7 @@ export function protectManualEdits(runner, checkout, candidate, baseSha) {
   for (const file of candidate.files) {
     const expected = state.files[file.path];
     if (!expected) {
-      const diff = runner('git', ['diff', '--quiet', baseSha, 'HEAD', '--', file.path], { cwd: checkout });
+      const diff = runner('git', ['diff', '--quiet', `${baseSha}...HEAD`, '--', file.path], { cwd: checkout });
       if (diff.status === 0) continue;
       if (diff.status !== 1) throw new Error('Unable to compare nightly branch with its base for ' + file.path);
       throw new Error('Existing nightly branch contains a manual edit in ' + file.path);
