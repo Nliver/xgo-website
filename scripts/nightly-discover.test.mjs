@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { buildSourceIndex, collectGitRange, discoverNightly, discoverRepositories, mapChangesToPages, parseGitLog } from './nightly-discover.mjs';
 
@@ -25,9 +26,80 @@ test('change mapping handles renames and reports paths without pages', () => {
   assert.deepEqual(result.unmappedChanges, ['internal/compiler.go']);
 });
 
-test('git log parser ignores trailing newline and preserves commit fields', () => {
-  const result = parseGitLog(`${'b'.repeat(40)}\x00${'a'.repeat(40)}\x002026-12-01T00:00:00Z\x00subject\x00body\x01\n`);
-  assert.deepEqual(result, [{ sha: 'b'.repeat(40), parents: ['a'.repeat(40)], date: '2026-12-01T00:00:00Z', subject: 'subject', body: 'body' }]);
+test('git log parser handles the production multi-commit format and empty bodies', () => {
+  const result = parseGitLog([
+    `\x01${'b'.repeat(40)}\x00${'a'.repeat(40)}\x002026-12-01T00:00:00Z\x00second subject\x00second body\n`,
+    `\x01${'c'.repeat(40)}\x00\x002026-11-30T00:00:00Z\x00first subject\x00\n`,
+  ].join(''));
+  assert.deepEqual(result, [
+    { sha: 'c'.repeat(40), parents: [], date: '2026-11-30T00:00:00Z', subject: 'first subject', body: '' },
+    { sha: 'b'.repeat(40), parents: ['a'.repeat(40)], date: '2026-12-01T00:00:00Z', subject: 'second subject', body: 'second body' },
+  ]);
+});
+
+function createGitFixture() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'xgo-nightly-git-'));
+  const remote = path.join(root, 'remote');
+  const tempRoot = path.join(root, 'tmp');
+  fs.mkdirSync(remote, { recursive: true });
+  fs.mkdirSync(tempRoot, { recursive: true });
+  const git = (args) => {
+    const result = spawnSync('git', args, { cwd: remote, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  git(['init', '--quiet', '-b', 'main']);
+  git(['config', 'user.email', 'test@example.com']);
+  git(['config', 'user.name', 'Test User']);
+  return { root, remote, tempRoot, git };
+}
+
+test('collectGitRange reads multiple commits from a temporary upstream repository', () => {
+  const fixture = createGitFixture();
+  try {
+    fs.writeFileSync(path.join(fixture.remote, 'README.md'), 'one\n');
+    fixture.git(['add', 'README.md']);
+    fixture.git(['commit', '--quiet', '-m', 'first commit']);
+    const fromSha = fixture.git(['rev-parse', 'HEAD']);
+    fs.writeFileSync(path.join(fixture.remote, 'README.md'), 'one\ntwo\n');
+    fs.writeFileSync(path.join(fixture.remote, 'guide.md'), 'guide\n');
+    fixture.git(['add', '.']);
+    fixture.git(['commit', '--quiet', '-m', 'second commit', '-m', 'with details']);
+    const toSha = fixture.git(['rev-parse', 'HEAD']);
+    const result = collectGitRange({ repository: 'goplus/xgo', branch: 'main', fromSha, toSha, diffLimit: 10_000, tempRoot: fixture.tempRoot, remoteUrl: `file://${fixture.remote}` });
+    assert.equal(result.commits.length, 1);
+    assert.equal(result.commits[0].sha, toSha);
+    assert.equal(result.commits[0].subject, 'second commit');
+    assert.equal(result.commits[0].body, 'with details');
+    assert.deepEqual(result.changes, [{ status: 'M', path: 'README.md' }, { status: 'A', path: 'guide.md' }]);
+    assert.match(result.patch, /README\.md/);
+    assert.equal(result.truncated, false);
+    assert.equal(result.patchBytes, Buffer.byteLength(result.patch));
+    assert.equal(result.patchHash.length, 64);
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test('collectGitRange truncates large patches without buffering them in spawnSync', () => {
+  const fixture = createGitFixture();
+  try {
+    fs.writeFileSync(path.join(fixture.remote, 'large.txt'), 'small\n');
+    fixture.git(['add', 'large.txt']);
+    fixture.git(['commit', '--quiet', '-m', 'base']);
+    const fromSha = fixture.git(['rev-parse', 'HEAD']);
+    fs.writeFileSync(path.join(fixture.remote, 'large.txt'), `${'x'.repeat(200_000)}\n`);
+    fixture.git(['add', 'large.txt']);
+    fixture.git(['commit', '--quiet', '-m', 'large change']);
+    const toSha = fixture.git(['rev-parse', 'HEAD']);
+    const result = collectGitRange({ repository: 'goplus/xgo', branch: 'main', fromSha, toSha, diffLimit: 100, tempRoot: fixture.tempRoot, remoteUrl: `file://${fixture.remote}` });
+    assert.equal(result.patch, null);
+    assert.equal(result.truncated, true);
+    assert.ok(result.patchBytes > 100);
+    assert.equal(result.patchHash.length, 64);
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
 });
 
 test('repository discovery reads all organizations, filters archived forks and marks active commits', async () => {
@@ -48,13 +120,12 @@ test('repository discovery reads all organizations, filters archived forks and m
   assert.equal(result[2].headSha, 'c'.repeat(40));
 });
 
-test('bootstrap resets every discovered repository to a baseline', async () => {
+test('bootstrap initializes empty state and rejects an existing checkpoint', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'xgo-nightly-bootstrap-'));
   try {
     fs.mkdirSync(path.join(root, 'content'), { recursive: true });
     fs.mkdirSync(path.join(root, 'upstream-sync/nightly'), { recursive: true });
     fs.writeFileSync(path.join(root, 'content/sources.json'), JSON.stringify({ pages: {} }));
-    fs.writeFileSync(path.join(root, 'upstream-sync/nightly/repository-state.json'), JSON.stringify({ repositories: { 'goplus/xgo': { lastScannedSha: 'a'.repeat(40) } } }));
     const result = await discoverNightly({ root, bootstrap: true, config: { ...config, organizations: ['goplus'] }, now: new Date('2026-12-01T01:00:00Z'), fetcher: async (url) => {
       if (url.includes('/orgs/')) return { ok: true, json: async () => [{ full_name: 'goplus/xgo', default_branch: 'main' }] };
       if (url.includes('/commits?')) return { ok: true, json: async () => [{ sha: 'c'.repeat(40), commit: { author: { date: '2026-12-01T00:00:00Z' }, message: 'new' } }] };
@@ -63,6 +134,8 @@ test('bootstrap resets every discovered repository to a baseline', async () => {
     assert.equal(result.changes.length, 0);
     assert.equal(result.state.repositories['goplus/xgo'].lastScannedSha, 'c'.repeat(40));
     assert.equal(result.state.repositories['goplus/xgo'].status, 'baseline');
+    fs.writeFileSync(path.join(root, 'upstream-sync/nightly/repository-state.json'), JSON.stringify({ repositories: { 'goplus/xgo': { lastScannedSha: 'a'.repeat(40) } } }));
+    await assert.rejects(discoverNightly({ root, bootstrap: true, config }), /requires empty repository state/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

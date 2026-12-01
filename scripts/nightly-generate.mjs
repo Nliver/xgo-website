@@ -24,14 +24,13 @@ function pageContentIsSafe(content, pagePath) {
   if (Buffer.byteLength(content) > maxBytes) throw new Error(`Generated page ${pagePath} exceeds ${maxBytes} bytes.`);
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(content)) throw new Error(`Generated page ${pagePath} contains a control character.`);
   if (!/^---\n[\s\S]*\n---(?:\n|$)/.test(content)) throw new Error(`Generated page ${pagePath} is missing frontmatter.`);
-  const parseableContent = content.replace(/<!--[\s\S]*?-->/g, '');
   let tree;
   try {
-    tree = unified().use(remarkParse).use(remarkMdx).parse(parseableContent);
+    tree = unified().use(remarkParse).use(remarkMdx).parse(content);
   } catch (error) {
     throw new Error(`Generated page ${pagePath} is not valid Markdown: ${error.message}`);
   }
-  const executableTypes = new Set(['mdxjsEsm', 'mdxFlowExpression', 'mdxTextExpression', 'mdxJsxAttributeValueExpression']);
+  const executableTypes = new Set(['mdxjsEsm', 'mdxFlowExpression', 'mdxTextExpression', 'mdxJsxAttributeValueExpression', 'mdxJsxExpressionAttribute']);
   const allowedComponents = new Set(['a', 'abbr', 'b', 'br', 'code', 'del', 'div', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'kbd', 'li', 'ol', 'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul', 'Callout', 'Card', 'Cards', 'File', 'Files', 'Folder', 'PlatformLogo', 'RunnableXGo', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'XBuilderLogo', 'XGoLogo']);
   const visited = new WeakSet();
   const visit = (node) => {
@@ -82,15 +81,15 @@ export function validateGeneratedFiles({ root = process.cwd(), candidate, source
     if (!isAllowedPage(page.englishPath)) throw new Error(`Invalid English page path ${page.englishPath}.`);
     if (page.operation === 'update' && !fs.existsSync(path.join(root, page.englishPath))) throw new Error(`Updated page does not exist ${page.englishPath}.`);
     if (page.operation === 'add' && fs.existsSync(path.join(root, page.englishPath))) throw new Error(`Added page already exists ${page.englishPath}.`);
-    pageContentIsSafe(page.englishContent, page.englishPath);
     preserveUserSpecifiedBlocks(root, page.englishPath, page.englishContent);
+    pageContentIsSafe(page.englishContent, page.englishPath);
     const translationPath = page.translationPath ?? pairedTranslationPath(page.englishPath);
     if (translationPath && !isAllowedPage(translationPath)) throw new Error(`Invalid translation page path ${translationPath}.`);
     if (sourcePages && !sourcePages[page.englishPath]) throw new Error(`Generated page ${page.englishPath} has no source metadata.`);
     if (translationPath && fs.existsSync(path.join(root, translationPath))) {
       if (typeof page.translationContent !== 'string') throw new Error(`Existing translation ${translationPath} needs translationContent.`);
-      pageContentIsSafe(page.translationContent, translationPath);
       preserveUserSpecifiedBlocks(root, translationPath, page.translationContent);
+      pageContentIsSafe(page.translationContent, translationPath);
       if (sourcePages && !sourcePages[translationPath]) throw new Error(`Generated page ${translationPath} has no source metadata.`);
     } else if (page.translationContent !== undefined && page.translationContent !== null) {
       pageContentIsSafe(page.translationContent, translationPath ?? page.englishPath);

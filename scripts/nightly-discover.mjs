@@ -15,6 +15,22 @@ function hash(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
 }
 
+function hashFile(filePath) {
+  const digest = crypto.createHash('sha256');
+  const descriptor = fs.openSync(filePath, 'r');
+  const buffer = Buffer.allocUnsafe(64 * 1024);
+  try {
+    let bytesRead = 0;
+    do {
+      bytesRead = fs.readSync(descriptor, buffer, 0, buffer.length, null);
+      if (bytesRead > 0) digest.update(buffer.subarray(0, bytesRead));
+    } while (bytesRead > 0);
+    return digest.digest('hex');
+  } finally {
+    fs.closeSync(descriptor);
+  }
+}
+
 function validPath(value) {
   return typeof value === 'string' && value.length > 0 && !value.startsWith('/') &&
     value.split('/').every((part) => part && part !== '.' && part !== '..') && pathPattern.test(value);
@@ -114,6 +130,20 @@ function runGit(args, cwd, env = process.env, { maxBuffer = 20 * 1024 * 1024 } =
   return result.stdout;
 }
 
+function runGitToFile(args, cwd, outputPath, env = process.env) {
+  const descriptor = fs.openSync(outputPath, 'w');
+  let result;
+  try {
+    result = spawnSync('git', args, { cwd, env, stdio: ['ignore', descriptor, 'pipe'] });
+  } finally {
+    fs.closeSync(descriptor);
+  }
+  const stderr = result?.stderr ? result.stderr.toString().trim() : '';
+  if (result?.error || result?.status !== 0) {
+    throw new Error(`git ${args[0]} failed: ${result?.error?.message ?? stderr}`);
+  }
+}
+
 function gitEnvironment(token) {
   if (!token) return process.env;
   const auth = Buffer.from(`x-access-token:${token}`).toString('base64');
@@ -125,16 +155,18 @@ function gitEnvironment(token) {
   };
 }
 
-export function collectGitRange({ repository, branch, fromSha, toSha, token, diffLimit, tempRoot = os.tmpdir() } = {}) {
+export function collectGitRange({ repository, branch, fromSha, toSha, token, diffLimit, tempRoot = os.tmpdir(), remoteUrl = `https://github.com/${repository}.git` } = {}) {
   assertRepository(repository);
   if (!/^[\w./-]+$/.test(branch) || !shaPattern.test(toSha)) throw new Error('Invalid branch or target SHA.');
   if (fromSha !== null && fromSha !== undefined && !shaPattern.test(fromSha)) throw new Error('Invalid baseline SHA.');
+  if (typeof remoteUrl !== 'string' || remoteUrl.length === 0) throw new Error('Invalid upstream remote URL.');
   const directory = fs.mkdtempSync(path.join(tempRoot, 'xgo-nightly-git-'));
   const env = gitEnvironment(token);
   try {
     runGit(['init', '--quiet', directory], process.cwd(), env);
-    runGit(['remote', 'add', 'upstream', `https://github.com/${repository}.git`], directory, env);
-    runGit(['fetch', '--no-tags', '--filter=blob:none', '--quiet', 'upstream', `+refs/heads/${branch}:refs/remotes/upstream/${branch}`], directory, env);
+    runGit(['remote', 'add', 'upstream', remoteUrl], directory, env);
+    const fetchOptions = remoteUrl.startsWith('http://') || remoteUrl.startsWith('https://') ? ['--filter=blob:none'] : [];
+    runGit(['fetch', '--no-tags', ...fetchOptions, '--quiet', 'upstream', `+refs/heads/${branch}:refs/remotes/upstream/${branch}`], directory, env);
     if (fromSha && fromSha !== toSha) {
       try {
         runGit(['cat-file', '-e', `${fromSha}^{commit}`], directory, env);
@@ -158,14 +190,18 @@ export function collectGitRange({ repository, branch, fromSha, toSha, token, dif
         return { status, path: fields[0] };
       })
       : [];
-    const patch = fromSha && fromSha !== toSha ? runGit(['diff', '--binary', '--no-ext-diff', fromSha, toSha, '--'], directory, env, { maxBuffer: Math.max(diffLimit + 1024, 1024 * 1024) }) : '';
+    const patchPath = path.join(directory, 'diff.patch');
+    if (fromSha && fromSha !== toSha) runGitToFile(['diff', '--binary', '--no-ext-diff', fromSha, toSha, '--'], directory, patchPath, env);
+    else fs.writeFileSync(patchPath, '');
+    const patchBytes = fs.statSync(patchPath).size;
+    const patchHash = hashFile(patchPath);
     return {
       commits,
       changes: names,
-      patch: Buffer.byteLength(patch) <= diffLimit ? patch : null,
-      patchBytes: Buffer.byteLength(patch),
-      patchHash: hash(patch),
-      truncated: Buffer.byteLength(patch) > diffLimit,
+      patch: patchBytes <= diffLimit ? fs.readFileSync(patchPath, 'utf8') : null,
+      patchBytes,
+      patchHash,
+      truncated: patchBytes > diffLimit,
     };
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
@@ -259,6 +295,7 @@ export async function discoverNightly({ root = process.cwd(), config: suppliedCo
   const coverage = fs.existsSync(coveragePath) ? JSON.parse(fs.readFileSync(coveragePath, 'utf8')) : {};
   const statePath = path.join(root, 'upstream-sync/nightly/repository-state.json');
   const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : { repositories: {} };
+  if (bootstrap && Object.keys(state.repositories ?? {}).length) throw new Error('Bootstrap requires empty repository state. Run normal discovery to preserve existing checkpoints.');
   const github = createGithubClient({ token, fetcher });
   const repositories = await discoverRepositories({ config, github, state, now });
   const sourceIndex = buildSourceIndex({ sources, coverage, root });

@@ -141,14 +141,18 @@ function readBranchFile(runner, checkout, file) {
   return result.stdout;
 }
 
-function protectManualEdits(runner, checkout, candidate) {
+export function protectManualEdits(runner, checkout, candidate, baseSha) {
   const stateText = readBranchFile(runner, checkout, 'upstream-sync/nightly/branch-state.json');
-  if (!stateText) return;
-  const state = parseJson(stateText, 'branch-state.json');
+  const state = stateText === undefined ? { files: {} } : parseJson(stateText, 'branch-state.json');
   if (!state.files || typeof state.files !== 'object') throw new Error('Existing nightly branch has an invalid branch-state.json.');
   for (const file of candidate.files) {
     const expected = state.files[file.path];
-    if (!expected) continue;
+    if (!expected) {
+      const diff = runner('git', ['diff', '--quiet', baseSha, 'HEAD', '--', file.path], { cwd: checkout });
+      if (diff.status === 0) continue;
+      if (diff.status !== 1) throw new Error('Unable to compare nightly branch with its base for ' + file.path);
+      throw new Error('Existing nightly branch contains a manual edit in ' + file.path);
+    }
     const actual = readBranchFile(runner, checkout, file.path);
     if (actual === undefined || hash(actual) !== expected) throw new Error(`Existing nightly branch contains a manual edit in ${file.path}. Review it before updating.`);
   }
@@ -173,16 +177,12 @@ export function createNightlyPr({ root = process.cwd(), env = process.env, runne
   if (candidate.shouldOpen === false) return { action: 'no-change', candidateId: candidate.candidateId };
   copyReport(root, candidate);
   const date = now.toISOString().slice(0, 10);
-  let branch = `automation/nightly-docs-${date}`;
+  const branch = `automation/nightly-docs-${date}`;
   const githubEnv = { ...env, GH_TOKEN: token };
   const gitEnv = { ...env, GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader', GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}` };
   const pulls = parseJson(runCommand(runner, 'gh', ['api', '--paginate', '--slurp', `repos/${repository}/pulls?state=open&base=${encodeURIComponent(base)}&per_page=100`], { cwd: root, env: githubEnv }), 'open pull requests');
   const open = selectOpenPullRequest(Array.isArray(pulls) ? pulls.flat() : [], repository);
-  if (!open) {
-    const existing = runner('git', ['ls-remote', '--exit-code', 'origin', `refs/heads/${branch}`], { cwd: root, env: gitEnv, encoding: 'utf8' });
-    if (existing.status === 0) branch = `${branch}-${candidate.candidateId.slice(0, 8)}`;
-  }
-  const targetBranch = open?.head?.ref ?? branch;
+  let targetBranch = open?.head?.ref ?? branch;
   if (!branchPattern.test(targetBranch)) throw new Error('Existing nightly PR has an invalid branch name.');
   runCommand(runner, 'git', ['fetch', '--no-tags', 'origin', `refs/heads/${base}:refs/remotes/origin/${base}`], { cwd: root, env: gitEnv });
   const baseSha = runCommand(runner, 'git', ['rev-parse', `origin/${base}`], { cwd: root, env: gitEnv });
@@ -194,7 +194,7 @@ export function createNightlyPr({ root = process.cwd(), env = process.env, runne
   try {
     if (open) runCommand(runner, 'git', ['fetch', '--no-tags', 'origin', `refs/heads/${targetBranch}:refs/remotes/origin/${targetBranch}`], { cwd: root, env: gitEnv });
     runCommand(runner, 'git', ['worktree', 'add', '--detach', checkout, open ? `origin/${targetBranch}` : baseSha], { cwd: root, env: gitEnv });
-    if (open) protectManualEdits(runner, checkout, candidate);
+    if (open) protectManualEdits(runner, checkout, candidate, baseSha);
     materializeFiles(checkout, candidate);
     const files = candidatePaths(candidate);
     runCommand(runner, 'git', ['-C', checkout, 'add', '--', ...files, 'upstream-sync/nightly/branch-state.json'], { cwd: root, env: gitEnv });
@@ -209,7 +209,24 @@ export function createNightlyPr({ root = process.cwd(), env = process.env, runne
       return { action: 'no-change', branch: targetBranch, candidateId: candidate.candidateId };
     }
     runCommand(runner, 'git', ['-C', checkout, '-c', 'core.hooksPath=/dev/null', '-c', 'user.name=XGo documentation automation', '-c', 'user.email=xgo-docs-automation@users.noreply.github.com', 'commit', '-m', 'docs(sync): review upstream documentation updates'], { cwd: root, env: gitEnv });
-    runCommand(runner, 'git', ['push', 'origin', `HEAD:refs/heads/${targetBranch}`], { cwd: checkout, env: gitEnv });
+    let reuse = false;
+    if (!open) {
+      for (const name of [branch, branch + '-' + candidate.candidateId.slice(0, 8)]) {
+        targetBranch = name;
+        const ref = 'refs/heads/' + name;
+        const remote = runner('git', ['ls-remote', '--exit-code', 'origin', ref], { cwd: checkout, env: gitEnv });
+        if (remote.status === 2) break;
+        if (remote.status !== 0) throw new Error('Unable to inspect nightly branch ' + name);
+        runCommand(runner, 'git', ['fetch', '--no-tags', 'origin', ref], { cwd: checkout, env: gitEnv });
+        const revision = (spec) => runCommand(runner, 'git', ['rev-parse', spec], { cwd: checkout, env: gitEnv });
+        if (runCommand(runner, 'git', ['show', '-s', '--format=%P', 'FETCH_HEAD'], { cwd: checkout, env: gitEnv }) === baseSha && revision('FETCH_HEAD^{tree}') === revision('HEAD^{tree}')) {
+          const history = parseJson(runCommand(runner, 'gh', ['api', 'repos/' + repository + '/pulls?state=all&head=' + encodeURIComponent(repository.split('/')[0] + ':' + name) + '&per_page=1'], { cwd: root, env: githubEnv }), 'branch pull requests');
+          if (!history.length) { reuse = true; break; }
+        }
+        if (name !== branch) throw new Error('Nightly candidate branch is already in use: ' + name);
+      }
+    }
+    if (!reuse) runCommand(runner, 'git', ['push', 'origin', 'HEAD:refs/heads/' + targetBranch], { cwd: checkout, env: gitEnv });
     if (open) {
       runCommand(runner, 'gh', ['pr', 'edit', String(open.number), '--repo', repository, '--title', title, '--body-file', reportPath], { cwd: root, env: githubEnv });
       return { action: 'updated', branch: targetBranch, number: open.number, candidateId: candidate.candidateId };

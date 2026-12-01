@@ -3,7 +3,64 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { candidatePaths, createNightlyPr, materializeFiles, mergeSourceMetadata, selectOpenPullRequest } from './nightly-pr.mjs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { parse } from 'yaml';
+import { candidatePaths, createNightlyPr, materializeFiles, mergeSourceMetadata, protectManualEdits, selectOpenPullRequest } from './nightly-pr.mjs';
+
+const workflow = parse(fs.readFileSync(new URL('../.github/workflows/nightly-docs.yml', import.meta.url), 'utf8'));
+
+test('only the generation job uses the nightly-docs environment', () => {
+  assert.equal(workflow.jobs.generate.environment, 'nightly-docs');
+  assert.equal(workflow.jobs.discover.environment, undefined);
+  assert.equal(workflow.jobs.publish.environment, undefined);
+});
+
+test('the workflow initializes a state-only branch and advances it on the next run', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-state-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cwd = path.join(root, 'site');
+  fs.mkdirSync(cwd);
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  git('init', '--quiet');
+  git('init', '--bare', '--quiet', path.join(root, 'remote.git'));
+  git('remote', 'add', 'origin', path.join(root, 'remote.git'));
+  fs.writeFileSync(path.join(cwd, 'README.md'), 'site');
+  git('add', 'README.md');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'site');
+
+  const stateFile = 'upstream-sync/nightly/repository-state.json';
+  const stateRef = workflow.env.STATE_REF;
+  const ref = 'refs/remotes/origin/' + stateRef;
+  const persist = workflow.jobs.publish.steps.find((step) => step.name === 'Persist repository heads after candidate publication');
+  const env = { ...process.env, RUNNER_TEMP: root, STATE_REF: stateRef, GITHUB_SHA: git('rev-parse', 'HEAD') };
+  fs.mkdirSync(path.dirname(path.join(cwd, stateFile)), { recursive: true });
+  for (const revision of [1, 2]) {
+    const state = JSON.stringify({ revision });
+    fs.writeFileSync(path.join(cwd, stateFile), state);
+    execFileSync('bash', ['-c', persist.run], { cwd, env, stdio: 'pipe' });
+    assert.equal(git('show', ref + ':' + stateFile), state);
+    assert.equal(git('ls-tree', '-r', '--name-only', ref), stateFile);
+    assert.equal(git('rev-list', '--count', ref), String(revision));
+  }
+});
+
+test('protects first-time candidate paths edited, added or deleted on the draft', (t) => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-edits-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args], { cwd, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  for (const file of ['edited', 'deleted', 'untouched']) fs.writeFileSync(path.join(cwd, file), 'base');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  const base = git('rev-parse', 'HEAD');
+  for (const file of ['added', 'edited']) fs.writeFileSync(path.join(cwd, file), 'reviewer');
+  fs.unlinkSync(path.join(cwd, 'deleted'));
+  git('add', '-A');
+  git('commit', '-qm', 'review');
+  const check = (file) => protectManualEdits(spawnSync, cwd, { files: [{ path: file }] }, base);
+  for (const file of ['added', 'edited', 'deleted']) assert.throws(() => check(file), /manual edit/);
+  for (const file of ['untouched', 'new']) assert.doesNotThrow(() => check(file));
+});
 
 test('source metadata merge preserves earlier candidate records', () => {
   const existing = JSON.stringify({ sourceRepository: 'xgo-dev/llgo', pages: {
@@ -68,4 +125,35 @@ test('missing token fails before reading candidate files or running commands', (
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('retry opens a draft for the already pushed tree without pushing twice', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-retry-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cwd = path.join(root, 'site');
+  fs.mkdirSync(cwd);
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  git('init', '-qb', 'main');
+  git('init', '--bare', '-q', path.join(root, 'remote.git'));
+  git('remote', 'add', 'origin', path.join(root, 'remote.git'));
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--allow-empty', '-qm', 'base');
+  git('push', '-q', 'origin', 'main');
+  const dir = path.join(cwd, 'upstream-sync/nightly');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'generated.json'), JSON.stringify({ candidateId: 'a'.repeat(16), baseSha: git('rev-parse', 'HEAD'), files: [{ path: 'content/docs/example.mdx', content: 'text' }], report: 'review' }));
+  let pushes = 0;
+  let creates = 0;
+  const runner = (command, args, options) => {
+    if (command === 'git') {
+      if (args[0] === 'push') pushes++;
+      return spawnSync(command, args, options);
+    }
+    if (args[0] === 'api') return { status: 0, stdout: '[]' };
+    assert.deepEqual(args.slice(0, 2), ['pr', 'create']);
+    return { status: ++creates === 1 ? 1 : 0, stdout: 'draft', stderr: 'temporary failure' };
+  };
+  const publish = () => createNightlyPr({ root: cwd, runner, now: new Date('2026-12-01T00:00:00Z'), env: { ...process.env, GITHUB_REPOSITORY: 'example/site', GITHUB_TOKEN: 'fixture' } });
+  assert.throws(publish, /temporary failure/);
+  assert.equal(publish().branch, 'automation/nightly-docs-2026-12-01');
+  assert.equal(pushes, 1);
 });
