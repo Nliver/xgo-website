@@ -1,0 +1,258 @@
+{
+  "repository": "xgo-dev/llgo",
+  "organization": "xgo-dev",
+  "defaultBranch": "main",
+  "fromSha": "1b62cd5918ff680b0076b6cd6fb8d959f50b8911",
+  "toSha": "711a1ca2d7b4ed58b486b15877d1fe10dfcd901d",
+  "sourceCommit": "711a1ca2d7b4ed58b486b15877d1fe10dfcd901d",
+  "previousCommit": "1b62cd5918ff680b0076b6cd6fb8d959f50b8911",
+  "stableRelease": {
+    "tag": "v1.0.10",
+    "sha": "52d17197e475f1c1f99d8472091defdfc63526ea",
+    "publishedAt": "2026-11-17T13:47:19Z",
+    "url": "https://github.com/xgo-dev/llgo/releases/tag/v1.0.10"
+  },
+  "releaseNotes": "## What's Changed\r\n* test: fix daily std discovery and Wasm stress expectations by @cpunion in https://github.com/xgo-dev/llgo/pull/2946\r\n* abi: lower large array copies like cmd/compile CanSSA by @visualfc in https://github.com/xgo-dev/llgo/pull/2692\r\n* test: verify Go and C type layouts against emitted LLVM IR by @cpunion in https://github.com/xgo-dev/llgo/pull/2945\r\n* Reduce release packages and bundle ESP runtimes by @cpunion in https://github.com/xgo-dev/llgo/pull/2942\r\n* Use openSUSE CDN in installer shell CI by @cpunion in https://github.com/xgo-dev/llgo/pull/2950\r\n* build(deps): bump github.com/goplus/lib from 0.6.3 to 0.7.0 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2934\r\n* abi: preserve debug locations for synthetic allocations by @visualfc in https://github.com/xgo-dev/llgo/pull/2956\r\n* cl: preserve diagnostics for invalid method receivers by @cpunion in https://github.com/xgo-dev/llgo/pull/2417\r\n* runtime: keep C library host threads adopted by @cpunion in https://github.com/xgo-dev/llgo/pull/2962\r\n* cl: keep nonescaping named result storage on the stack by @cpunion in https://github.com/xgo-dev/llgo/pull/2963\r\n* chore: mv llpyg => github.com/goplus/llpyg; remove deprecated things by @xushiwei in https://github.com/xgo-dev/llgo/pull/2859\r\n* README: update llpyg by @xushiwei in https://github.com/xgo-dev/llgo/pull/2976\r\n* test(goroot): preserve original diagnostic matches by @cpunion in https://github.com/xgo-dev/llgo/pull/2964\r\n* runtime: preserve GOMAXPROCS settings and startup overrides by @cpunion in https://github.com/xgo-dev/llgo/pull/2967\r\n* runtime: avoid locking empty nonblocking channel receives by @cpunion in https://github.com/xgo-dev/llgo/pull/2969\r\n* runtime: avoid clearing native GC allocations twice by @cpunion in https://github.com/xgo-dev/llgo/pull/2968\r\n* cl: keep borrowed append argument arrays on the stack by @cpunion in https://github.com/xgo-dev/llgo/pull/2970\r\n* docs: update migrated cJSON links by @cpunion in https://github.com/xgo-dev/llgo/pull/2984\r\n* cl: avoid heap storage for immediate cgo checking closures by @cpunion in https://github.com/xgo-dev/llgo/pull/2971\r\n* fix(runtime): reliably wake cancelled network operations by @cpunion in https://github.com/xgo-dev/llgo/pull/2979\r\n* fix(runtime): avoid eager symbolization during native startup by @cpunion in https://github.com/xgo-dev/llgo/pull/2980\r\n* feat(crypto): lower multi-platform AES and CTR directly with LLVM by @cpunion in https://github.com/xgo-dev/llgo/pull/2988\r\n* runtime: allocate string buffers without scanning by @go-wyvern in https://github.com/xgo-dev/llgo/pull/2989\r\n* ssa/cl: optimize static interfaces and constant interface constructors by @visualfc in https://github.com/xgo-dev/llgo/pull/2704\r\n* build(deps): bump github.com/goplus/gogen from 1.24.8 to 1.26.5 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2961\r\n* build(deps): bump prefix-dev/setup-pixi from 0.11.0 to 0.11.3 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2987\r\n* build(deps): bump jdx/mise-action from 5.1.1 to 5.2.6 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2994\r\n* build(deps): bump go.yaml.in/yaml/v3 from 3.0.5 to 3.0.6 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2960\r\n* compiler: eliminate local SIMD allocations with allocator contracts and Attributor by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/2985\r\n* internal/cabi: preserve explicit function alignment by @cpunion in https://github.com/xgo-dev/llgo/pull/2991\r\n* runtime: avoid method-table copies during interface assertions by @cpunion in https://github.com/xgo-dev/llgo/pull/2995\r\n* build(deps): bump github.com/goplus/lib from 0.7.0 to 0.7.1 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2986\r\n* build(deps): bump github.com/goplus/gogen from 1.26.5 to 1.26.6 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/3004\r\n* cl: enable automatic cross-package inlining without LTO by @cpunion in https://github.com/xgo-dev/llgo/pull/3003\r\n* runtime internal: AllocNoScanU => AllocAtomicU by @xushiwei in https://github.com/xgo-dev/llgo/pull/2999\r\n* cl: support LLVM intrinsic targets in llgo:link and go:linkname by @cpunion in https://github.com/xgo-dev/llgo/pull/3000\r\n* compiler: run heap-to-stack before C ABI lowering by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3010\r\n* runtime: use a growable hash table for itab lookups by @go-wyvern in https://github.com/xgo-dev/llgo/pull/3005\r\n* compiler: add SIMD256 calls and complete portable bridge operations by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/2972\r\n* fix(runtime): preserve safe SIGPROF disposition after profiling by @cpunion in https://github.com/xgo-dev/llgo/pull/3002\r\n* fix(cabi): preserve nested aggregate offsets in SysV registers by @cpunion in https://github.com/xgo-dev/llgo/pull/3001\r\n* feat: support structs.HostLayout for native struct layout by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/2978\r\n* cl: lower large constant map literals to a loop by @visualfc in https://github.com/xgo-dev/llgo/pull/2706\r\n* runtime: vectorize string equality with LLVM inline copies by @cpunion in https://github.com/xgo-dev/llgo/pull/3015\r\n* heap2stack: bound recursive analysis of large functions by @cpunion in https://github.com/xgo-dev/llgo/pull/3017\r\n* compiler: unify Go escape analysis and reduce transient allocations by @cpunion in https://github.com/xgo-dev/llgo/pull/2997\r\n* runtime: align memory-profile atomic counters on 32-bit targets by @cpunion in https://github.com/xgo-dev/llgo/pull/3018\r\n* build: upgrade LLVM Go bindings to v0.10.3 by @cpunion in https://github.com/xgo-dev/llgo/pull/3028\r\n* runtime: use pointer-free allocation for typed objects and slices by @go-wyvern in https://github.com/xgo-dev/llgo/pull/3007\r\n* reflect: honor HostLayout field alignment in StructOf by @cpunion in https://github.com/xgo-dev/llgo/pull/3024\r\n* compiler: specialize escape effects, copy immutable captures and elide transient copies by @cpunion in https://github.com/xgo-dev/llgo/pull/3021\r\n* compiler: scan typed stack fields on explicit GC root targets by @cpunion in https://github.com/xgo-dev/llgo/pull/3022\r\n* compiler: cache frontend exports and complete escape facts by SCC by @cpunion in https://github.com/xgo-dev/llgo/pull/3023\r\n* runtime: reuse ordinary blocking channel waiters by @cpunion in https://github.com/xgo-dev/llgo/pull/3037\r\n* fix(cgo): support generated declarations under strict C11 by @cpunion in https://github.com/xgo-dev/llgo/pull/3036\r\n* compiler: stack allocate map key and range temporaries by @cpunion in https://github.com/xgo-dev/llgo/pull/3039\r\n* fix(ssa): honor 32-bit Go alignment for basic values and arrays by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3025\r\n* runtime: optimize slice and string map paths by @go-wyvern in https://github.com/xgo-dev/llgo/pull/3032\r\n* build: fix function value lookup without prebuilt PCLN by @cpunion in https://github.com/xgo-dev/llgo/pull/3044\r\n* feat: add GoJS wasm_exec.js host by @visualfc in https://github.com/xgo-dev/llgo/pull/3030\r\n* fix(cabi): classify unaligned SysV aggregates as memory by @cpunion in https://github.com/xgo-dev/llgo/pull/2941\r\n* simd: enable portable 256-bit variants on amd64 by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3049\r\n* runtime: shard native allocation profile counters by @cpunion in https://github.com/xgo-dev/llgo/pull/3057\r\n* test,docs: address remaining pool and ABI review notes by @cpunion in https://github.com/xgo-dev/llgo/pull/3054\r\n* compiler: avoid redundant storage for append of a fresh zero slice by @cpunion in https://github.com/xgo-dev/llgo/pull/3042\r\n* runtime: fix native allocation event reporting by @cpunion in https://github.com/xgo-dev/llgo/pull/3043\r\n* plan9asm: fix ARM64 native JIT entry and resume by @cpunion in https://github.com/xgo-dev/llgo/pull/3046\r\n* abi: preserve function properties across aggregate lowering by @cpunion in https://github.com/xgo-dev/llgo/pull/3061\r\n* build: update LLVM bindings to v0.10.4 by @cpunion in https://github.com/xgo-dev/llgo/pull/3067\r\n* cl/blocks: preserve nested loop defer ordering by @cpunion in https://github.com/xgo-dev/llgo/pull/3060\r\n* crosscompile: validate archive paths and nested ZIP entries by @cpunion in https://github.com/xgo-dev/llgo/pull/3053\r\n* fix(wasm): align native aggregate sizes with Memory32 storage by @cpunion in https://github.com/xgo-dev/llgo/pull/3048\r\n* compiler: keep invocation-owned defer captures on the stack by @cpunion in https://github.com/xgo-dev/llgo/pull/3062\r\n* runtime: keep natural slice allocation on a direct fast path by @cpunion in https://github.com/xgo-dev/llgo/pull/3063\r\n* test: guard static pointer conversions in full-LTO release builds by @cpunion in https://github.com/xgo-dev/llgo/pull/3064\r\n* test: fix Wasm stdlib stack budgets and source accounting by @cpunion in https://github.com/xgo-dev/llgo/pull/3065\r\n* fix: address Windows main-stack and GOROOT compatibility failures by @cpunion in https://github.com/xgo-dev/llgo/pull/3066\r\n* simd: implement native horizontal pairwise addition by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3069\r\n* cl: restore tail calls through scalar method forwarding wrappers by @cpunion in https://github.com/xgo-dev/llgo/pull/3071\r\n* runtime: avoid repeated Windows 386 explicit GC thread handoffs by @cpunion in https://github.com/xgo-dev/llgo/pull/3072\r\n* reflect: omit zero-sized arguments from native FFI slots by @cpunion in https://github.com/xgo-dev/llgo/pull/3075\r\n* compiler: adapt Go callbacks to native Memory32 prototypes by @cpunion in https://github.com/xgo-dev/llgo/pull/3076\r\n* ci: move environment builds to daily checks and comment benchmarks on PRs by @cpunion in https://github.com/xgo-dev/llgo/pull/2920\r\n* reflect: keep wasm32 one-pointer structs on the libffi sret path by @visualfc in https://github.com/xgo-dev/llgo/pull/3068\r\n* ssa: capture dynamic native callees in defer records by @cpunion in https://github.com/xgo-dev/llgo/pull/3080\r\n* runtime: preserve named function identity in type assertions by @cpunion in https://github.com/xgo-dev/llgo/pull/3081\r\n* test: run comparison fixtures in existing CI and enforce exit status by @cpunion in https://github.com/xgo-dev/llgo/pull/3086\r\n* crosscompile: acquire cached ESP QEMU when running emulators by @cpunion in https://github.com/xgo-dev/llgo/pull/3087\r\n* reflect: keep HostLayout tail padding in libffi struct types by @visualfc in https://github.com/xgo-dev/llgo/pull/3083\r\n* test(cl): distinguish run-only and IR-only fixtures by @cpunion in https://github.com/xgo-dev/llgo/pull/3088\r\n* release: unify Windows archives and WinGet package identity by @cpunion in https://github.com/xgo-dev/llgo/pull/3091\r\n* runtime: support native finalizers and Windows callbacks by @cpunion in https://github.com/xgo-dev/llgo/pull/3089\r\n* build: honor external linker options on native Unix by @cpunion in https://github.com/xgo-dev/llgo/pull/3093\r\n* ssa: fix native function comma-ok assertions on Memory32 by @cpunion in https://github.com/xgo-dev/llgo/pull/3095\r\n* runtime: return instruction PCs from CallersFrames by @cpunion in https://github.com/xgo-dev/llgo/pull/3103\r\n* compiler: analyze private methods before caching package code by @cpunion in https://github.com/xgo-dev/llgo/pull/3102\r\n* fix: enforce host deadlines for native tests by @cpunion in https://github.com/xgo-dev/llgo/pull/3096\r\n* debug: support WASI sessions and scoped parked browser locals by @cpunion in https://github.com/xgo-dev/llgo/pull/3104\r\n* runtime: support AllThreadsSyscall for controlled Linux executables by @cpunion in https://github.com/xgo-dev/llgo/pull/3105\r\n* debug: preserve Darwin LTO source and caller locations by @cpunion in https://github.com/xgo-dev/llgo/pull/3107\r\n* compiler: copy immutable bindings through nested closures by @cpunion in https://github.com/xgo-dev/llgo/pull/3100\r\n* compiler: enable local Wasm size optimizations in ordinary builds by @cpunion in https://github.com/xgo-dev/llgo/pull/3108\r\n* cl: enable cross-package method inlining by @joeykchen in https://github.com/xgo-dev/llgo/pull/3109\r\n* ci: support distribution Python on Ubuntu 26.04 by @cpunion in https://github.com/xgo-dev/llgo/pull/3110\r\n* runtime: reclaim idle Cond states and stabilize compatibility tests by @cpunion in https://github.com/xgo-dev/llgo/pull/3111\r\n* wasm: externalize runtime PCLN metadata and load it on demand by @cpunion in https://github.com/xgo-dev/llgo/pull/3112\r\n* goescape: avoid string copies in bytes.Equal by @cpunion in https://github.com/xgo-dev/llgo/pull/3118\r\n* runtime: reduce Darwin channel handoff kernel overhead by @cpunion in https://github.com/xgo-dev/llgo/pull/3119\r\n* build: preserve traceback mappings in package archives by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3082\r\n* fix: keep LTO-only flags out of PCLN carrier compilation by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3124\r\n* simd: implement horizontal pairwise subtraction by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3114\r\n* simd: implement native integer interleave and concatenation by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3115\r\n* runtime: apply GOGC to native BDWGC heap and scan budgets by @cpunion in https://github.com/xgo-dev/llgo/pull/3120\r\n* test: avoid retaining weak referents before collection by @cpunion in https://github.com/xgo-dev/llgo/pull/3125\r\n* compiler: avoid heap allocations for local defer captures and unsafe views by @cpunion in https://github.com/xgo-dev/llgo/pull/3126\r\n* runtime: avoid false global roots in Wasm GC by @cpunion in https://github.com/xgo-dev/llgo/pull/3128\r\n* simd: support wide rounding and cross-width conversions by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3117\r\n* test: fix Windows reference baselines and restore GOROOT coverage by @cpunion in https://github.com/xgo-dev/llgo/pull/3127\r\n* compiler: stabilize native Full-LTO switch dispatch by @cpunion in https://github.com/xgo-dev/llgo/pull/3123\r\n* Simplify LLGo installation and contributor setup by @cpunion in https://github.com/xgo-dev/llgo/pull/2279\r\n* build(deps): bump github.com/goplus/gogen from 1.26.6 to 1.26.7 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/3122\r\n* build(deps): bump golang.org/x/mod from 0.41.0 to 0.43.0 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/3077\r\n* simd: implement amd64 pair selection and half shuffles by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3129\r\n\r\n## New Contributors\r\n* @go-wyvern made their first contribution in https://github.com/xgo-dev/llgo/pull/2989\r\n* @joeykchen made their first contribution in https://github.com/xgo-dev/llgo/pull/3109\r\n\r\n**Full Changelog**: https://github.com/xgo-dev/llgo/compare/v1.0.9...v1.0.10",
+  "commits": [
+    {
+      "sha": "767f6633ca6b8baa2a53ba12befeb8579c0140c1",
+      "parents": [
+        "1b62cd5918ff680b0076b6cd6fb8d959f50b8911"
+      ],
+      "date": "2026-11-29T17:32:22+08:00",
+      "subject": "simd: support native vectors as map values",
+      "body": ""
+    },
+    {
+      "sha": "3259f6085ef4ba4b6d51436b0cb5a3c8d0e6a158",
+      "parents": [
+        "767f6633ca6b8baa2a53ba12befeb8579c0140c1"
+      ],
+      "date": "2026-11-29T17:34:45+08:00",
+      "subject": "runtime: preserve mutable indirect keys when cloning maps",
+      "body": ""
+    },
+    {
+      "sha": "1de1558fc6e5d2a443e5bfe7af82242f9e0db122",
+      "parents": [
+        "3259f6085ef4ba4b6d51436b0cb5a3c8d0e6a158"
+      ],
+      "date": "2026-11-30T06:43:11+08:00",
+      "subject": "runtime: align the reflect map layout check with indirect element storage",
+      "body": ""
+    },
+    {
+      "sha": "01850c74d49d337480ca13f17ed949ebb49aae01",
+      "parents": [
+        "1de1558fc6e5d2a443e5bfe7af82242f9e0db122"
+      ],
+      "date": "2026-11-30T12:00:58+08:00",
+      "subject": "reflect: report incomparable SIMD map keys before layout checks",
+      "body": ""
+    },
+    {
+      "sha": "d7018d3ea9af208822f42c3771547369d137ffd1",
+      "parents": [
+        "01850c74d49d337480ca13f17ed949ebb49aae01"
+      ],
+      "date": "2026-12-01T15:02:31+08:00",
+      "subject": "reflect: preserve MapOf panic order for a nil element type",
+      "body": ""
+    },
+    {
+      "sha": "711a1ca2d7b4ed58b486b15877d1fe10dfcd901d",
+      "parents": [
+        "1b62cd5918ff680b0076b6cd6fb8d959f50b8911",
+        "d7018d3ea9af208822f42c3771547369d137ffd1"
+      ],
+      "date": "2026-12-02T15:08:35+08:00",
+      "subject": "Merge pull request #3267 from xgo-dev/codex/simd-map-values-20261129",
+      "body": "simd: support SIMD vectors as map values"
+    }
+  ],
+  "changes": [
+    {
+      "status": "M",
+      "path": "internal/build/simd_layout_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime/abi/map.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime/internal/lib/reflect/type.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime/internal/runtime/map.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/abi/map.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/datastruct.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/decl.go",
+      "affectedPages": [
+        "content/docs/en/llgo/reference-and-internals/reference/linknames.mdx",
+        "content/docs/zh-CN/llgo/reference-and-internals/reference/linknames.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "ssa/di.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/simd_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/vector_layout_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/vector_map.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "test/simd/README.md",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "test/simd/map_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "test/simd/native_layout_llgo_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "test/simd/wide_amd64_test.go",
+      "affectedPages": []
+    }
+  ],
+  "files": [
+    {
+      "status": "M",
+      "path": "internal/build/simd_layout_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime/abi/map.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime/internal/lib/reflect/type.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime/internal/runtime/map.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/abi/map.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/datastruct.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/decl.go",
+      "affectedPages": [
+        "content/docs/en/llgo/reference-and-internals/reference/linknames.mdx",
+        "content/docs/zh-CN/llgo/reference-and-internals/reference/linknames.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "ssa/di.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/simd_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/vector_layout_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "ssa/vector_map.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "test/simd/README.md",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "test/simd/map_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "test/simd/native_layout_llgo_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "test/simd/wide_amd64_test.go",
+      "affectedPages": []
+    }
+  ],
+  "affectedPages": [
+    "content/docs/en/llgo/reference-and-internals/reference/linknames.mdx",
+    "content/docs/zh-CN/llgo/reference-and-internals/reference/linknames.mdx"
+  ],
+  "unmappedChanges": [
+    "internal/build/simd_layout_test.go",
+    "runtime/abi/map.go",
+    "runtime/internal/lib/reflect/type.go",
+    "runtime/internal/runtime/map.go",
+    "ssa/abi/map.go",
+    "ssa/datastruct.go",
+    "ssa/di.go",
+    "ssa/simd_test.go",
+    "ssa/vector_layout_test.go",
+    "ssa/vector_map.go",
+    "test/simd/README.md",
+    "test/simd/map_test.go",
+    "test/simd/native_layout_llgo_test.go",
+    "test/simd/wide_amd64_test.go"
+  ],
+  "patchBytes": 31103,
+  "patchHash": "41a75d3d50b360a70474434686744e534340921f9521930dab78019e0801dcf6",
+  "truncated": false,
+  "patchPath": "upstream-sync/nightly/evidence/xgo-dev/llgo/711a1ca2d7b4ed58b486b15877d1fe10dfcd901d/diff.patch",
+  "candidateId": "3501be2c71fe3ccf"
+}

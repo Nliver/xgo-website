@@ -1,0 +1,11 @@
+[
+  {
+    "sha": "647fc46812bb5d221af251cdc4750796862d9d46",
+    "parents": [
+      "ea4535d3d88b1f0e5f87050aeded30101c72a408"
+    ],
+    "date": "2026-12-02T16:11:58+08:00",
+    "subject": "fix(clone): preserve parent execution before clone handlers (#2283)",
+    "body": "Require a running script to create a clone. Register its handlers without yielding the parent, and keep the native proxy hidden until every handler yields, finishes, or is canceled.\n\nRefs: goplus/sb2xbp#952"
+  }
+]

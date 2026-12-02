@@ -1,0 +1,331 @@
+{
+  "repository": "goplus/xgolsw",
+  "organization": "goplus",
+  "defaultBranch": "main",
+  "fromSha": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
+  "toSha": "f04b057ce6e5c4768cf477afe5398e132b92d3cb",
+  "sourceCommit": "f04b057ce6e5c4768cf477afe5398e132b92d3cb",
+  "previousCommit": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
+  "stableRelease": {
+    "tag": "v0.24.0",
+    "sha": "707e5e09d0617fd7f8ae51173880c780536f9c42",
+    "publishedAt": "2026-11-27T03:23:36Z",
+    "url": "https://github.com/goplus/xgolsw/releases/tag/v0.24.0"
+  },
+  "releaseNotes": "## What's Changed\r\n* fix: preserve lambda bindings and avoid variadic formatting panics by @aofei in https://github.com/goplus/xgolsw/pull/429\r\n* fix: check overload arity before removing lambda parameters by @aofei in https://github.com/goplus/xgolsw/pull/430\r\n* docs: include coverage requirements in agent instructions by @aofei in https://github.com/goplus/xgolsw/pull/431\r\n* fix: refresh provider files before publishing diagnostics by @aofei in https://github.com/goplus/xgolsw/pull/432\r\n* fix: integrate upstream XGo fixes for LSP stability by @aofei in https://github.com/goplus/xgolsw/pull/433\r\n* fix: resolve overload signatures on bare identifiers by @aofei in https://github.com/goplus/xgolsw/pull/437\r\n* fix: handle decorator callback aliases in editor requests by @aofei in https://github.com/goplus/xgolsw/pull/436\r\n* test: wait for request completion in server close tests by @aofei in https://github.com/goplus/xgolsw/pull/439\r\n* feat: add code action to merge class var declarations by @aofei in https://github.com/goplus/xgolsw/pull/434\r\n* feat: honor `xgols:notRecommended` in symbol recommendations by @nighca in https://github.com/goplus/xgolsw/pull/438\r\n* fix: apply XGo tooling conventions across editor features by @aofei in https://github.com/goplus/xgolsw/pull/441\r\n* perf: reduce editor request latency and allocations by @aofei in https://github.com/goplus/xgolsw/pull/442\r\n* perf: reduce WASM response serialization overhead by @aofei in https://github.com/goplus/xgolsw/pull/443\r\n* perf: reuse imported method lookup results across source edits by @aofei in https://github.com/goplus/xgolsw/pull/444\r\n* perf: append completion method candidates directly by @aofei in https://github.com/goplus/xgolsw/pull/445\r\n* perf: parse XGo overload suffixes directly by @aofei in https://github.com/goplus/xgolsw/pull/446\r\n* perf: shrink internal completion items by @aofei in https://github.com/goplus/xgolsw/pull/447\r\n\r\n\r\n**Full Changelog**: https://github.com/goplus/xgolsw/compare/v0.23.0...v0.24.0",
+  "commits": [
+    {
+      "sha": "934d9175301cbe2d9f110320157e71e031bb45c1",
+      "parents": [
+        "dda5e7c8b9a23c49820ded11e7efd61a22d54954"
+      ],
+      "date": "2026-12-02T18:10:20+08:00",
+      "subject": "docs: describe LSP handlers and protocol types (#451)",
+      "body": "Add purpose statements to Go declarations that used a specification\nlink as their main documentation. Put the original links in separate\nparagraphs and attach references in type groups to individual types.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
+    },
+    {
+      "sha": "f04b057ce6e5c4768cf477afe5398e132b92d3cb",
+      "parents": [
+        "934d9175301cbe2d9f110320157e71e031bb45c1"
+      ],
+      "date": "2026-12-02T18:29:41+08:00",
+      "subject": "perf: resolve completion documentation on demand (#450)",
+      "body": "Defer symbol documentation for clients that opt into resolving\n`documentation`. Keep the source text for recent completion results so\n`completionItem/resolve` can render the selected item's documentation\nusing the context from its original completion.\n\nIn a Chromium WASM run with 29 `fmt` candidates, opting in reduces the\ninitial JSON result by about 67% for Markdown and 59% for plaintext.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
+    }
+  ],
+  "changes": [
+    {
+      "status": "M",
+      "path": "README.md",
+      "affectedPages": [
+        "content/docs/en/(xgo)/ecosystem/index.mdx",
+        "content/docs/zh-CN/(xgo)/ecosystem/index.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "index.d.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/command.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/completion.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/completion_property.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "internal/server/completion_resolve.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "internal/server/completion_resolve_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/definition.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/diagnostic.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/document.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/format.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/highlight.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/hover.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/implementation.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/initialize.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/inlay_hint.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/reference.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/rename.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/semantic_token.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/server.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/server_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/signature.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/spx_completion_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/symbol_definition.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "protocol/protocol.go",
+      "affectedPages": []
+    }
+  ],
+  "files": [
+    {
+      "status": "M",
+      "path": "README.md",
+      "affectedPages": [
+        "content/docs/en/(xgo)/ecosystem/index.mdx",
+        "content/docs/zh-CN/(xgo)/ecosystem/index.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "index.d.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/command.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/completion.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/completion_property.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "internal/server/completion_resolve.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "internal/server/completion_resolve_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/definition.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/diagnostic.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/document.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/format.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/highlight.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/hover.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/implementation.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/initialize.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/inlay_hint.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/reference.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/rename.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/semantic_token.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/server.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/server_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/signature.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/spx_completion_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/server/symbol_definition.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "protocol/protocol.go",
+      "affectedPages": []
+    }
+  ],
+  "affectedPages": [
+    "content/docs/en/(xgo)/ecosystem/index.mdx",
+    "content/docs/zh-CN/(xgo)/ecosystem/index.mdx"
+  ],
+  "unmappedChanges": [
+    "index.d.ts",
+    "internal/server/command.go",
+    "internal/server/completion.go",
+    "internal/server/completion_property.go",
+    "internal/server/completion_resolve.go",
+    "internal/server/completion_resolve_test.go",
+    "internal/server/definition.go",
+    "internal/server/diagnostic.go",
+    "internal/server/document.go",
+    "internal/server/format.go",
+    "internal/server/highlight.go",
+    "internal/server/hover.go",
+    "internal/server/implementation.go",
+    "internal/server/initialize.go",
+    "internal/server/inlay_hint.go",
+    "internal/server/reference.go",
+    "internal/server/rename.go",
+    "internal/server/semantic_token.go",
+    "internal/server/server.go",
+    "internal/server/server_test.go",
+    "internal/server/signature.go",
+    "internal/server/spx_completion_test.go",
+    "internal/server/symbol_definition.go",
+    "protocol/protocol.go"
+  ],
+  "patchBytes": 107623,
+  "patchHash": "5ff96900a988213c546db32b8f2d1bd5b4ffffba71502e2e2609a9a398875d85",
+  "truncated": false,
+  "patchPath": "upstream-sync/nightly/evidence/goplus/xgolsw/f04b057ce6e5c4768cf477afe5398e132b92d3cb/diff.patch",
+  "candidateId": "c1fbfa2be800876d"
+}

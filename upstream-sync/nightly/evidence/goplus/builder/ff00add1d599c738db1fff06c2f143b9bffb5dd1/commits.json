@@ -1,0 +1,20 @@
+[
+  {
+    "sha": "06ac4095972a00d449e898213bbe33749e7da277",
+    "parents": [
+      "4df0b4b2115b422da9e6efbe298ffce8ce9cd5ac"
+    ],
+    "date": "2026-12-02T14:13:01+08:00",
+    "subject": "feat(models): support Guided and Playground course projects (#3848)",
+    "body": "* Support Guided and Playground course project files\n\n* feat(models): integrate guided and playground course projects\n\n* fix(models): coordinate embedded game edits and normalize course media exports"
+  },
+  {
+    "sha": "ff00add1d599c738db1fff06c2f143b9bffb5dd1",
+    "parents": [
+      "06ac4095972a00d449e898213bbe33749e7da277"
+    ],
+    "date": "2026-12-02T17:10:10+08:00",
+    "subject": "feat(gui): add sprite collision shape selection in developer mode (#3873)",
+    "body": "* feat(editor): expose collider shape controls in developer mode\n\n* fix(editor): preserve collider drafts and initialize empty shapes\n\n* test(editor): consolidate collider shape regression setup\n\n* refactor(gui): address collision editor review feedback"
+  }
+]

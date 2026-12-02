@@ -1,0 +1,258 @@
+{
+  "repository": "goplus/spx",
+  "organization": "goplus",
+  "defaultBranch": "dev",
+  "fromSha": "ea4535d3d88b1f0e5f87050aeded30101c72a408",
+  "toSha": "647fc46812bb5d221af251cdc4750796862d9d46",
+  "sourceCommit": "647fc46812bb5d221af251cdc4750796862d9d46",
+  "previousCommit": "ea4535d3d88b1f0e5f87050aeded30101c72a408",
+  "stableRelease": {
+    "tag": "v4.0.3",
+    "sha": "7eccf754ac4378c248ea57e768b717e63bf02fab",
+    "publishedAt": "2026-11-27T04:38:25Z",
+    "url": "https://github.com/goplus/spx/releases/tag/v4.0.3"
+  },
+  "releaseNotes": "## What's Changed\r\n\r\n### Breaking Changes & Migration\r\n\r\n* Confined project resource references to `assets/`. Paths in source and packed indexes are relative to the corresponding source configuration directory. Absolute paths, engine URIs such as `res://`, and paths outside the asset root are rejected. Move previously shared external assets into `assets/` and update their references. Go hosts should migrate from `ispx.ConfigureLegacyFilesystemRoots` to `ispx.ConfigureFilesystemRoots`. [#2252](https://github.com/goplus/spx/pull/2252) by @joeykchen\r\n\r\n### Scratch Compatibility\r\n\r\n* Added backdrop selection by name or number and consolidated costume and backdrop resolution in `pkg/scratchcompat`. The compatibility helpers check exact names first, handle one-based integer selectors with wraparound, and recognize next, previous, and random backdrop selectors. Existing v4 custom resolvers are still supported. [#2248](https://github.com/goplus/spx/pull/2248) by @go-wyvern; [#2263](https://github.com/goplus/spx/pull/2263) by @joeykchen\r\n\r\n### Assets & Runtime Reliability\r\n\r\n* Defined POSIX naming rules for sprite, sound, and font-family directories. Web previews and exports also accept literal asset filenames such as `res:image.png`; this does not imply support on every filesystem or archive format. [#2249](https://github.com/goplus/spx/pull/2249), [#2252](https://github.com/goplus/spx/pull/2252) by @joeykchen\r\n* Fixed paginated directory reads in the native interpreter: modifying a returned page no longer corrupts unread entries, and very large page sizes no longer overflow after a partial read. [#2254](https://github.com/goplus/spx/pull/2254) by @joeykchen\r\n* Validated engine archives before replacing installed binaries and shared atomic file replacement across the launcher and build tools. Unified launcher and source-bridge build configuration while preserving explicitly empty environments. [#2255](https://github.com/goplus/spx/pull/2255), [#2262](https://github.com/goplus/spx/pull/2262), [#2265](https://github.com/goplus/spx/pull/2265) by @joeykchen\r\n\r\n### Build & Export\r\n\r\n* Separated engine and resource-pack fingerprints so resource-only changes can rebuild the pack without rebuilding unchanged engines. Shared runtime reuse checks and desktop toolchain setup. [#2243](https://github.com/goplus/spx/pull/2243), [#2253](https://github.com/goplus/spx/pull/2253) by @joeykchen\r\n* Removed unnecessary build steps: engine-only targets skip SPX CLI installation, metadata-only jobs skip XGo setup, Web template export skips the host Go build, and runtime pack export needs only the Godot editor. Android and iOS exports now share the resource-import step. [#2244](https://github.com/goplus/spx/pull/2244), [#2245](https://github.com/goplus/spx/pull/2245), [#2246](https://github.com/goplus/spx/pull/2246), [#2250](https://github.com/goplus/spx/pull/2250), [#2251](https://github.com/goplus/spx/pull/2251) by @joeykchen\r\n\r\n### CI & Release Validation\r\n\r\n* Added SPXBench regression tests to release dry runs and pull requests targeting `dev`. CI uploads Web candidates directly, verifies the installed ZIP's SHA-256 and source commit, retries transient suite-start failures, and reports the result on the PR commit. [#2226](https://github.com/goplus/spx/pull/2226) by @songweijun1203; [#2257](https://github.com/goplus/spx/pull/2257), [#2258](https://github.com/goplus/spx/pull/2258), [#2261](https://github.com/goplus/spx/pull/2261), [#2264](https://github.com/goplus/spx/pull/2264) by @joeykchen\r\n* Bumped SPX and its runtime to 4.0.3. [#2256](https://github.com/goplus/spx/pull/2256) by @joeykchen\r\n\r\n### Documentation\r\n\r\n* Added an installable SPX project authoring guide with XGo and SPX v4 scripting API references. [#2224](https://github.com/goplus/spx/pull/2224), [#2259](https://github.com/goplus/spx/pull/2259) by @joeykchen\r\n\r\n**Full Changelog**: https://github.com/goplus/spx/compare/v4.0.2...v4.0.3",
+  "commits": [
+    {
+      "sha": "647fc46812bb5d221af251cdc4750796862d9d46",
+      "parents": [
+        "ea4535d3d88b1f0e5f87050aeded30101c72a408"
+      ],
+      "date": "2026-12-02T16:11:58+08:00",
+      "subject": "fix(clone): preserve parent execution before clone handlers (#2283)",
+      "body": "Require a running script to create a clone. Register its handlers without yielding the parent, and keep the native proxy hidden until every handler yields, finishes, or is canceled.\n\nRefs: goplus/sb2xbp#952"
+    }
+  ],
+  "changes": [
+    {
+      "status": "M",
+      "path": "game_load_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/engine/coroutine/batch.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "pkg/ispx/internal/pkg/github.com/goplus/spx/v4/export.types",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime_events.go",
+      "affectedPages": [
+        "content/docs/en/(xgo)/applications/stem-education.mdx",
+        "content/docs/zh-CN/(xgo)/applications/stem-education.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "runtime_events_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sound_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sprite.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sprite_clone.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sprite_clone_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sprite_events.go",
+      "affectedPages": [
+        "content/docs/en/spx/guides/assets-and-collisions.mdx",
+        "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "sprite_impl.go",
+      "affectedPages": [
+        "content/docs/en/spx/tutorials/clones-and-animation.mdx",
+        "content/docs/zh-CN/spx/tutorials/clones-and-animation.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "sprite_query.go",
+      "affectedPages": [
+        "content/docs/en/spx/contributing.mdx",
+        "content/docs/en/spx/guides/assets-and-collisions.mdx",
+        "content/docs/en/spx/tutorials/index.mdx",
+        "content/docs/en/spx/tutorials/score-game.mdx",
+        "content/docs/zh-CN/spx/contributing.mdx",
+        "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx",
+        "content/docs/zh-CN/spx/tutorials/index.mdx",
+        "content/docs/zh-CN/spx/tutorials/score-game.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "sprite_query_test.go",
+      "affectedPages": [
+        "content/docs/en/spx/contributing.mdx",
+        "content/docs/en/spx/guides/assets-and-collisions.mdx",
+        "content/docs/zh-CN/spx/contributing.mdx",
+        "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "sprite_sync.go",
+      "affectedPages": []
+    }
+  ],
+  "files": [
+    {
+      "status": "M",
+      "path": "game_load_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/engine/coroutine/batch.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "pkg/ispx/internal/pkg/github.com/goplus/spx/v4/export.types",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime_events.go",
+      "affectedPages": [
+        "content/docs/en/(xgo)/applications/stem-education.mdx",
+        "content/docs/zh-CN/(xgo)/applications/stem-education.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "runtime_events_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "runtime_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sound_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sprite.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sprite_clone.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sprite_clone_test.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "sprite_events.go",
+      "affectedPages": [
+        "content/docs/en/spx/guides/assets-and-collisions.mdx",
+        "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "sprite_impl.go",
+      "affectedPages": [
+        "content/docs/en/spx/tutorials/clones-and-animation.mdx",
+        "content/docs/zh-CN/spx/tutorials/clones-and-animation.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "sprite_query.go",
+      "affectedPages": [
+        "content/docs/en/spx/contributing.mdx",
+        "content/docs/en/spx/guides/assets-and-collisions.mdx",
+        "content/docs/en/spx/tutorials/index.mdx",
+        "content/docs/en/spx/tutorials/score-game.mdx",
+        "content/docs/zh-CN/spx/contributing.mdx",
+        "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx",
+        "content/docs/zh-CN/spx/tutorials/index.mdx",
+        "content/docs/zh-CN/spx/tutorials/score-game.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "sprite_query_test.go",
+      "affectedPages": [
+        "content/docs/en/spx/contributing.mdx",
+        "content/docs/en/spx/guides/assets-and-collisions.mdx",
+        "content/docs/zh-CN/spx/contributing.mdx",
+        "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "sprite_sync.go",
+      "affectedPages": []
+    }
+  ],
+  "affectedPages": [
+    "content/docs/en/(xgo)/applications/stem-education.mdx",
+    "content/docs/en/spx/contributing.mdx",
+    "content/docs/en/spx/guides/assets-and-collisions.mdx",
+    "content/docs/en/spx/tutorials/clones-and-animation.mdx",
+    "content/docs/en/spx/tutorials/index.mdx",
+    "content/docs/en/spx/tutorials/score-game.mdx",
+    "content/docs/zh-CN/(xgo)/applications/stem-education.mdx",
+    "content/docs/zh-CN/spx/contributing.mdx",
+    "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx",
+    "content/docs/zh-CN/spx/tutorials/clones-and-animation.mdx",
+    "content/docs/zh-CN/spx/tutorials/index.mdx",
+    "content/docs/zh-CN/spx/tutorials/score-game.mdx"
+  ],
+  "unmappedChanges": [
+    "game_load_test.go",
+    "internal/engine/coroutine/batch.go",
+    "pkg/ispx/internal/pkg/github.com/goplus/spx/v4/export.types",
+    "runtime_events_test.go",
+    "runtime_test.go",
+    "sound_test.go",
+    "sprite.go",
+    "sprite_clone.go",
+    "sprite_clone_test.go",
+    "sprite_sync.go"
+  ],
+  "patchBytes": 224666,
+  "patchHash": "6a5b957cbca49d0abcb2e396aaa899fe8c114692ede39154ae34f56c3e02c3bc",
+  "truncated": false,
+  "patchPath": "upstream-sync/nightly/evidence/goplus/spx/647fc46812bb5d221af251cdc4750796862d9d46/diff.patch",
+  "candidateId": "8afd63d8df69a698"
+}

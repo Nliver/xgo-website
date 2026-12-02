@@ -1,0 +1,20 @@
+[
+  {
+    "sha": "934d9175301cbe2d9f110320157e71e031bb45c1",
+    "parents": [
+      "dda5e7c8b9a23c49820ded11e7efd61a22d54954"
+    ],
+    "date": "2026-12-02T18:10:20+08:00",
+    "subject": "docs: describe LSP handlers and protocol types (#451)",
+    "body": "Add purpose statements to Go declarations that used a specification\nlink as their main documentation. Put the original links in separate\nparagraphs and attach references in type groups to individual types.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
+  },
+  {
+    "sha": "f04b057ce6e5c4768cf477afe5398e132b92d3cb",
+    "parents": [
+      "934d9175301cbe2d9f110320157e71e031bb45c1"
+    ],
+    "date": "2026-12-02T18:29:41+08:00",
+    "subject": "perf: resolve completion documentation on demand (#450)",
+    "body": "Defer symbol documentation for clients that opt into resolving\n`documentation`. Keep the source text for recent completion results so\n`completionItem/resolve` can render the selected item's documentation\nusing the context from its original completion.\n\nIn a Chromium WASM run with 29 `fmt` candidates, opting in reduces the\ninitial JSON result by about 67% for Markdown and 59% for plaintext.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
+  }
+]
