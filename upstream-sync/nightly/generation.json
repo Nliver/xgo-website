@@ -818,8 +818,8 @@
       "organization": "goplus",
       "defaultBranch": "main",
       "fromSha": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
-      "toSha": "f04b057ce6e5c4768cf477afe5398e132b92d3cb",
-      "sourceCommit": "f04b057ce6e5c4768cf477afe5398e132b92d3cb",
+      "toSha": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+      "sourceCommit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
       "previousCommit": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
       "stableRelease": {
         "tag": "v0.24.0",
@@ -846,6 +846,15 @@
           "date": "2026-12-02T18:29:41+08:00",
           "subject": "perf: resolve completion documentation on demand (#450)",
           "body": "Defer symbol documentation for clients that opt into resolving\n`documentation`. Keep the source text for recent completion results so\n`completionItem/resolve` can render the selected item's documentation\nusing the context from its original completion.\n\nIn a Chromium WASM run with 29 `fmt` candidates, opting in reduces the\ninitial JSON result by about 67% for Markdown and 59% for plaintext.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
+        },
+        {
+          "sha": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "parents": [
+            "f04b057ce6e5c4768cf477afe5398e132b92d3cb"
+          ],
+          "date": "2026-12-02T22:47:51+08:00",
+          "subject": "fix: decode workspace edits and expand unit test coverage (#452)",
+          "body": "Replace the previous document operation on a successful decode and\npreserve it when decoding fails. Distinguish plain, annotated, and\nsnippet edits, and verify the JSON round trip for versioned code\nactions.\n\nExpand unit tests for incomplete XGo source, AST traversal, package\ndata generation, protocol codecs, and WebAssembly message handling.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
         }
       ],
       "changes": [
@@ -859,7 +868,47 @@
         },
         {
           "status": "M",
+          "path": "cmd/pkgdatagen/generate_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "cmd/pkgdatagen/generate_unix_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
           "path": "index.d.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/analysis_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/ast/astutil/util_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/analysis/ast/inspector/traversal_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/passes/inspect/inspect_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/protocol/analysis_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/code_action_test.go",
           "affectedPages": []
         },
         {
@@ -870,6 +919,11 @@
         {
           "status": "M",
           "path": "internal/server/completion.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_enum_test.go",
           "affectedPages": []
         },
         {
@@ -885,6 +939,11 @@
         {
           "status": "A",
           "path": "internal/server/completion_resolve_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_type_test.go",
           "affectedPages": []
         },
         {
@@ -909,12 +968,22 @@
         },
         {
           "status": "M",
+          "path": "internal/server/format_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
           "path": "internal/server/highlight.go",
           "affectedPages": []
         },
         {
           "status": "M",
           "path": "internal/server/hover.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/hover_test.go",
           "affectedPages": []
         },
         {
@@ -930,6 +999,21 @@
         {
           "status": "M",
           "path": "internal/server/inlay_hint.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/input_slot_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/message_error_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/property_test.go",
           "affectedPages": []
         },
         {
@@ -964,6 +1048,11 @@
         },
         {
           "status": "M",
+          "path": "internal/server/signature_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
           "path": "internal/server/spx_completion_test.go",
           "affectedPages": []
         },
@@ -974,7 +1063,47 @@
         },
         {
           "status": "M",
+          "path": "internal/server/unit_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/value_context_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "main_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
           "path": "protocol/protocol.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "protocol/protocol_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/project_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/call_signature_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/enclosing_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/struct_test.go",
           "affectedPages": []
         }
       ],
@@ -989,7 +1118,47 @@
         },
         {
           "status": "M",
+          "path": "cmd/pkgdatagen/generate_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "cmd/pkgdatagen/generate_unix_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
           "path": "index.d.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/analysis_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/ast/astutil/util_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/analysis/ast/inspector/traversal_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/passes/inspect/inspect_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/protocol/analysis_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/code_action_test.go",
           "affectedPages": []
         },
         {
@@ -1000,6 +1169,11 @@
         {
           "status": "M",
           "path": "internal/server/completion.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_enum_test.go",
           "affectedPages": []
         },
         {
@@ -1015,6 +1189,11 @@
         {
           "status": "A",
           "path": "internal/server/completion_resolve_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_type_test.go",
           "affectedPages": []
         },
         {
@@ -1039,12 +1218,22 @@
         },
         {
           "status": "M",
+          "path": "internal/server/format_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
           "path": "internal/server/highlight.go",
           "affectedPages": []
         },
         {
           "status": "M",
           "path": "internal/server/hover.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/hover_test.go",
           "affectedPages": []
         },
         {
@@ -1060,6 +1249,21 @@
         {
           "status": "M",
           "path": "internal/server/inlay_hint.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/input_slot_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/message_error_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/property_test.go",
           "affectedPages": []
         },
         {
@@ -1094,6 +1298,11 @@
         },
         {
           "status": "M",
+          "path": "internal/server/signature_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
           "path": "internal/server/spx_completion_test.go",
           "affectedPages": []
         },
@@ -1104,7 +1313,47 @@
         },
         {
           "status": "M",
+          "path": "internal/server/unit_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/value_context_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "main_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
           "path": "protocol/protocol.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "protocol/protocol_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/project_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/call_signature_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/enclosing_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/struct_test.go",
           "affectedPages": []
         }
       ],
@@ -1113,36 +1362,60 @@
         "content/docs/zh-CN/(xgo)/ecosystem/index.mdx"
       ],
       "unmappedChanges": [
+        "cmd/pkgdatagen/generate_test.go",
+        "cmd/pkgdatagen/generate_unix_test.go",
         "index.d.ts",
+        "internal/analysis/analysis_test.go",
+        "internal/analysis/ast/astutil/util_test.go",
+        "internal/analysis/ast/inspector/traversal_test.go",
+        "internal/analysis/passes/inspect/inspect_test.go",
+        "internal/analysis/protocol/analysis_test.go",
+        "internal/server/code_action_test.go",
         "internal/server/command.go",
         "internal/server/completion.go",
+        "internal/server/completion_enum_test.go",
         "internal/server/completion_property.go",
         "internal/server/completion_resolve.go",
         "internal/server/completion_resolve_test.go",
+        "internal/server/completion_type_test.go",
         "internal/server/definition.go",
         "internal/server/diagnostic.go",
         "internal/server/document.go",
         "internal/server/format.go",
+        "internal/server/format_test.go",
         "internal/server/highlight.go",
         "internal/server/hover.go",
+        "internal/server/hover_test.go",
         "internal/server/implementation.go",
         "internal/server/initialize.go",
         "internal/server/inlay_hint.go",
+        "internal/server/input_slot_test.go",
+        "internal/server/message_error_test.go",
+        "internal/server/property_test.go",
         "internal/server/reference.go",
         "internal/server/rename.go",
         "internal/server/semantic_token.go",
         "internal/server/server.go",
         "internal/server/server_test.go",
         "internal/server/signature.go",
+        "internal/server/signature_test.go",
         "internal/server/spx_completion_test.go",
         "internal/server/symbol_definition.go",
-        "protocol/protocol.go"
+        "internal/server/unit_test.go",
+        "internal/server/value_context_test.go",
+        "main_test.go",
+        "protocol/protocol.go",
+        "protocol/protocol_test.go",
+        "xgo/project_test.go",
+        "xgo/xgoutil/call_signature_test.go",
+        "xgo/xgoutil/enclosing_test.go",
+        "xgo/xgoutil/struct_test.go"
       ],
-      "patchBytes": 107623,
-      "patchHash": "5ff96900a988213c546db32b8f2d1bd5b4ffffba71502e2e2609a9a398875d85",
+      "patchBytes": 184214,
+      "patchHash": "58b15ab886b3c9a164817c11575c65d68860f556f6c84a7795f445717e1212de",
       "truncated": false,
-      "patchPath": "upstream-sync/nightly/evidence/goplus/xgolsw/f04b057ce6e5c4768cf477afe5398e132b92d3cb/diff.patch",
-      "candidateId": "c1fbfa2be800876d"
+      "patchPath": "upstream-sync/nightly/evidence/goplus/xgolsw/41e6bbbcf183f074ae21b305803f22d8a6b53334/diff.patch",
+      "candidateId": "6f07b7ab37e09fc9"
     },
     {
       "repository": "xgo-dev/llgo",
@@ -1425,7 +1698,7 @@
     },
     {
       "repository": "goplus/xgolsw",
-      "sourceCommit": "f04b057ce6e5c4768cf477afe5398e132b92d3cb",
+      "sourceCommit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
       "type": "generation",
       "message": "LLM request failed (401)."
     },
