@@ -1682,31 +1682,31 @@
       "repository": "goplus/builder",
       "sourceCommit": "ff00add1d599c738db1fff06c2f143b9bffb5dd1",
       "type": "generation",
-      "message": "LLM request failed (401)."
+      "message": "fetch failed"
     },
     {
       "repository": "goplus/reflectx",
       "sourceCommit": "431f42452aaad61ae1b0558d4116582b325d5e48",
       "type": "generation",
-      "message": "LLM request failed (401)."
+      "message": "fetch failed"
     },
     {
       "repository": "goplus/spx",
       "sourceCommit": "647fc46812bb5d221af251cdc4750796862d9d46",
       "type": "generation",
-      "message": "LLM request failed (401)."
+      "message": "fetch failed"
     },
     {
       "repository": "goplus/xgolsw",
       "sourceCommit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
       "type": "generation",
-      "message": "LLM request failed (401)."
+      "message": "fetch failed"
     },
     {
       "repository": "xgo-dev/llgo",
       "sourceCommit": "711a1ca2d7b4ed58b486b15877d1fe10dfcd901d",
       "type": "generation",
-      "message": "LLM request failed (401)."
+      "message": "fetch failed"
     }
   ]
 }

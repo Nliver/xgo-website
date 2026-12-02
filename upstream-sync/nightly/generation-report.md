@@ -50,11 +50,11 @@ Unmapped source files: internal/build/simd_layout_test.go, runtime/abi/map.go, r
 
 ## Generation failures
 
-- goplus/builder: LLM request failed (401).
-- goplus/reflectx: LLM request failed (401).
-- goplus/spx: LLM request failed (401).
-- goplus/xgolsw: LLM request failed (401).
-- xgo-dev/llgo: LLM request failed (401).
+- goplus/builder: fetch failed
+- goplus/reflectx: fetch failed
+- goplus/spx: fetch failed
+- goplus/xgolsw: fetch failed
+- xgo-dev/llgo: fetch failed
 
 ## Required human review
 
