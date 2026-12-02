@@ -15,7 +15,7 @@
     "goplus/builder": {
       "defaultBranch": "dev",
       "lastScannedSha": "4df0b4b2115b422da9e6efbe298ffce8ce9cd5ac",
-      "lastScannedAt": "2026-12-02T15:11:10.252Z",
+      "lastScannedAt": "2026-12-02T17:36:54.659Z",
       "status": "pending",
       "lastError": "LLM request failed (401)."
     },
@@ -178,7 +178,7 @@
     "goplus/reflectx": {
       "defaultBranch": "main",
       "lastScannedSha": "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4",
-      "lastScannedAt": "2026-12-02T15:11:10.252Z",
+      "lastScannedAt": "2026-12-02T17:36:54.659Z",
       "status": "pending",
       "lastError": "LLM request failed (401)."
     },
@@ -215,7 +215,7 @@
     "goplus/spx": {
       "defaultBranch": "dev",
       "lastScannedSha": "ea4535d3d88b1f0e5f87050aeded30101c72a408",
-      "lastScannedAt": "2026-12-02T15:11:10.252Z",
+      "lastScannedAt": "2026-12-02T17:36:54.659Z",
       "status": "pending",
       "lastError": "LLM request failed (401)."
     },
@@ -294,7 +294,7 @@
     "goplus/xgolsw": {
       "defaultBranch": "main",
       "lastScannedSha": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
-      "lastScannedAt": "2026-12-02T15:11:10.252Z",
+      "lastScannedAt": "2026-12-02T17:36:54.659Z",
       "status": "pending",
       "lastError": "LLM request failed (401)."
     },
@@ -475,7 +475,7 @@
     "xgo-dev/llgo": {
       "defaultBranch": "main",
       "lastScannedSha": "1b62cd5918ff680b0076b6cd6fb8d959f50b8911",
-      "lastScannedAt": "2026-12-02T15:11:10.252Z",
+      "lastScannedAt": "2026-12-02T17:36:54.659Z",
       "status": "pending",
       "lastError": "LLM request failed (401)."
     },
