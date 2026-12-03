@@ -9,7 +9,12 @@ import { candidatePaths, createNightlyPr, materializeFiles, mergeSourceMetadata,
 
 const workflow = parse(fs.readFileSync(new URL('../.github/workflows/nightly-docs.yml', import.meta.url), 'utf8'));
 
-test('only the generation job uses the nightly-docs environment', () => {
+test('model preflight gates discovery, generation and publication', () => {
+  assert.equal(workflow.jobs.preflight.environment, 'nightly-docs');
+  assert.equal(workflow.jobs.discover.needs, 'preflight');
+  assert.equal(workflow.jobs.generate.needs, 'discover');
+  assert.equal(workflow.jobs.publish.needs, 'generate');
+  assert.deepEqual(workflow.jobs.preflight.steps.at(-1).env, workflow.jobs.generate.steps.find(step => step.run?.includes('nightly-generate.mjs')).env);
   assert.equal(workflow.jobs.generate.environment, 'nightly-docs');
   assert.equal(workflow.jobs.discover.environment, undefined);
   assert.equal(workflow.jobs.publish.environment, undefined);

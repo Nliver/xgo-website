@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { probeModel } from './nightly-preflight.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -79,7 +82,49 @@ test('nightly candidate includes review metadata and skips empty runs', (t) => {
   assert.equal(omittedTranslation.files.some((file) => file.path === 'content/docs/zh-CN/llgo/index.mdx'), true);
   const generatedSources = JSON.parse(generated.files.find((file) => file.path === 'content/sources.json').content);
   assert.equal(generatedSources.pages['content/docs/en/llgo/index.mdx'].candidateSourceCommit, sha);
+  assert.equal(buildNightlyCandidate({ root, result: { ...result, failures: [{ type: 'generation', message: 'failed' }] } }), null);
+  for (const page of candidate().pages) {
+    fs.writeFileSync(path.join(root, page.englishPath), page.englishContent);
+    fs.writeFileSync(path.join(root, page.translationPath), page.translationContent);
+  }
+  assert.equal(buildNightlyCandidate({ root, result }), null);
   const empty = buildNightlyCandidate({ root, result: { ...result, sourceChanges: [], candidates: [] } });
   assert.equal(empty, null);
   assert.equal(fs.existsSync(path.join(root, 'upstream-sync/nightly/generated.json')), false);
+});
+
+test('preflight uses the production response format and diagnoses HTTP and network failures', async () => {
+  const config = { apiKey: 'fixture-secret', model: 'probe', baseUrl: 'https://example.test/v1' };
+  await probeModel(createLlmClient({ ...config, fetcher: async (url, init) => {
+    assert.equal(url, config.baseUrl + '/responses');
+    const body = JSON.parse(init.body);
+    assert.ok(body.text.format.schema.properties.pages);
+    return Response.json({ output_text: body.input[1].content[0].text });
+  } }));
+  for (const [fetcher, pattern] of [
+    [async () => new Response('fixture-secret', { status: 401 }), /HTTP 401.*LLM_API_KEY/],
+    [async () => { throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } }); }, /ENOTFOUND.*DNS/],
+  ]) {
+    await assert.rejects(probeModel(createLlmClient({ ...config, fetcher })), error => {
+      assert.match(error.message, pattern);
+      assert.doesNotMatch(error.message, /fixture-secret/);
+      return true;
+    });
+  }
+  assert.throws(() => createLlmClient({ ...config, baseUrl: 'invalid' }), /LLM_BASE_URL/);
+  assert.throws(() => createLlmClient({ ...config, model: '' }), /LLM_MODEL/);
+});
+
+test('generation CLI exits unsuccessfully with diagnostics and no publishable manifest', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-cli-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, 'upstream-sync/nightly');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'changes.json'), JSON.stringify([{ repository: 'example/project', sourceCommit: sha }]));
+  const cli = fileURLToPath(new URL('./nightly-generate.mjs', import.meta.url));
+  const run = spawnSync(process.execPath, [cli, '--materialize'], { cwd: root, encoding: 'utf8', env: { LLM_API_KEY: '' } });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /LLM_API_KEY/);
+  assert.match(fs.readFileSync(path.join(dir, 'generation-report.md'), 'utf8'), /Failures: 1/);
+  assert.equal(fs.existsSync(path.join(dir, 'generated.json')), false);
 });

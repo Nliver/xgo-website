@@ -1,3 +1,4 @@
+import { candidateSchema } from './nightly-schema.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -134,7 +135,7 @@ export async function generate({ root = process.cwd(), changes = loadChanges(roo
   const selected = normalized.slice(0, topicLimit);
   const result = { generatorVersion: GENERATOR_VERSION, mode: client.enabled ? 'model' : 'report-only', sourceChanges: normalized, candidates: [], failures: [] };
   if (!client.enabled) {
-    result.failures.push({ type: 'configuration', message: 'LLM_API_KEY is not configured. The PR will contain deterministic evidence for manual review.' });
+    result.failures.push({ type: 'configuration', message: 'LLM_API_KEY is not configured. Set the nightly-docs environment secret and run from the default branch.' });
   } else {
     for (const change of selected) {
       try {
@@ -149,6 +150,11 @@ export async function generate({ root = process.cwd(), changes = loadChanges(roo
   }
   if (changes.length > selected.length) result.failures.push({ type: 'limit', message: `Skipped ${changes.length - selected.length} topics because LLM_MAX_TOPICS_PER_RUN was reached.` });
   return result;
+}
+
+// Topics outside the batch stay pending for the next run.
+function isGenerationError(failure) {
+  return failure.type !== 'limit';
 }
 
 function addFile(files, file, content) {
@@ -240,7 +246,12 @@ export function buildNightlyCandidate({ root = process.cwd(), result } = {}) {
   fs.writeFileSync(path.join(root, 'upstream-sync/nightly/report.md'), report);
   fs.writeFileSync(path.join(root, 'upstream-sync/nightly/generation-report.md'), report);
   reconcileRepositoryState(root, result);
-  if (result.sourceChanges.length === 0) {
+  const hasPageChange = files.some((file) => {
+    if (!file.path.startsWith('content/docs/')) return false;
+    const target = path.join(root, file.path);
+    return !fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== file.content;
+  });
+  if (!hasPageChange || result.failures.some(isGenerationError)) {
     const generatedPath = path.join(root, 'upstream-sync/nightly/generated.json');
     if (fs.existsSync(generatedPath)) fs.rmSync(generatedPath);
     return null;
@@ -253,7 +264,6 @@ export function buildNightlyCandidate({ root = process.cwd(), result } = {}) {
     ...(typeof process.env.NIGHTLY_BASE_SHA === 'string' && /^[a-f0-9]{40}$/.test(process.env.NIGHTLY_BASE_SHA) ? { baseSha: process.env.NIGHTLY_BASE_SHA } : {}),
     title: 'docs(sync): review nightly upstream documentation updates',
     report,
-    shouldOpen: result.sourceChanges.length > 0,
     summaries: result.candidates.map((item) => ({ repository: item.repository, sourceCommit: item.sourceCommit, decision: item.decision, summary: item.summary })),
     files,
   };
@@ -283,21 +293,12 @@ export function writeGenerationResult(root, result) {
   return buildNightlyCandidate({ root, result });
 }
 
-const candidateSchema = {
-  type: 'object', additionalProperties: false,
-  required: ['candidateId', 'repository', 'sourceCommit', 'stableRelease', 'decision', 'summary', 'pages', 'evidence', 'verification', 'openQuestions'],
-  properties: {
-    candidateId: { type: 'string', pattern: '^[a-f0-9]{16}$' }, repository: { type: 'string' }, sourceCommit: { type: 'string', pattern: '^[a-f0-9]{40}$' }, stableRelease: { type: ['string', 'null'] }, decision: { type: 'string', enum: ['update-stable', 'update-preview', 'add-page', 'manual-investigation', 'no-doc-change'] }, summary: { type: 'string' },
-    pages: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['englishPath', 'translationPath', 'operation', 'reason', 'englishContent', 'translationContent'], properties: { englishPath: { type: 'string' }, translationPath: { type: ['string', 'null'] }, operation: { type: 'string', enum: ['update', 'add'] }, reason: { type: 'string' }, englishContent: { type: 'string' }, translationContent: { type: ['string', 'null'] } } } },
-    evidence: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['commit', 'path', 'claim', 'sourceUrl'], properties: { commit: { type: 'string' }, path: { type: 'string' }, claim: { type: 'string' }, sourceUrl: { type: 'string' } } } },
-    verification: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['kind', 'command', 'expected', 'required'], properties: { kind: { type: 'string' }, command: { type: 'string' }, expected: { type: 'string' }, required: { type: 'boolean' } } } }, openQuestions: { type: 'array', items: { type: 'string' } },
-  },
-};
-
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   try {
     const result = await generate({ root: sourceRoot });
     const candidate = writeGenerationResult(sourceRoot, result);
+    const errors = result.failures.filter(isGenerationError);
+    if (errors.length) throw new Error(errors.map((error) => (error.repository ?? error.type) + ': ' + error.message).join('\n'));
     if (process.argv.includes('--materialize')) materializeNightlyCandidate(sourceRoot, candidate);
   } catch (error) {
     console.error(error.message);
