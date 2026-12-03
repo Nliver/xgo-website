@@ -1402,7 +1402,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-29",
+      "sourceCheckedAt": "2026-12-03",
       "externalSources": [
         {
           "repository": "goplus/xgols",
@@ -1426,7 +1426,7 @@
         },
         {
           "repository": "goplus/xgolsw",
-          "commit": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
           "path": "README.md"
         },
         {
@@ -2102,7 +2102,7 @@
     },
     "content/docs/en/(xgo)/toolchain/vscode.mdx": {
       "sourcePath": "README.md",
-      "sourceCheckedAt": "2026-11-26",
+      "sourceCheckedAt": "2026-12-03",
       "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
@@ -2117,6 +2117,11 @@
           "repository": "goplus/vscode-xgo",
           "commit": "9efaf15e8da3893410e9f39c13e78b6686f8d7fa",
           "path": "package.json"
+        },
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "README.md"
         }
       ],
       "sourceRepository": "goplus/vscode-xgo",
@@ -2586,7 +2591,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-11-29",
+      "sourceCheckedAt": "2026-12-03",
       "translationOf": "content/docs/en/(xgo)/ecosystem/index.mdx",
       "translationReviewStatus": "pending",
       "locale": "zh-CN",
@@ -2613,7 +2618,7 @@
         },
         {
           "repository": "goplus/xgolsw",
-          "commit": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
           "path": "README.md"
         },
         {
@@ -3361,7 +3366,7 @@
     },
     "content/docs/zh-CN/(xgo)/toolchain/vscode.mdx": {
       "sourcePath": "README.md",
-      "sourceCheckedAt": "2026-11-26",
+      "sourceCheckedAt": "2026-12-03",
       "contentType": "guide",
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
@@ -3376,6 +3381,11 @@
           "repository": "goplus/vscode-xgo",
           "commit": "9efaf15e8da3893410e9f39c13e78b6686f8d7fa",
           "path": "package.json"
+        },
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "README.md"
         }
       ],
       "locale": "zh-CN",
@@ -14569,6 +14579,148 @@
       ],
       "translationOf": "content/docs/en/xbuilder/developer.mdx",
       "locale": "zh-CN",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/en/(xgo)/toolchain/xgols.mdx": {
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "sourceCheckedAt": "2026-12-03",
+      "sourcePath": "README.md",
+      "additionalSourcePaths": [
+        "go.mod",
+        "main.go"
+      ],
+      "applicableVersion": "source snapshot",
+      "externalSources": [
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "main.go"
+        }
+      ],
+      "sourceRepository": "goplus/xgols",
+      "sourceCommit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8"
+    },
+    "content/docs/en/(xgo)/toolchain/xgolsw.mdx": {
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "sourceCheckedAt": "2026-12-03",
+      "sourcePath": "README.md",
+      "additionalSourcePaths": [
+        "index.d.ts",
+        "go.mod",
+        "main.go"
+      ],
+      "applicableVersion": "source snapshot",
+      "externalSources": [
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "index.d.ts"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "main.go"
+        }
+      ],
+      "sourceRepository": "goplus/xgolsw",
+      "sourceCommit": "41e6bbbcf183f074ae21b305803f22d8a6b53334"
+    },
+    "content/docs/zh-CN/(xgo)/toolchain/xgols.mdx": {
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "sourceCheckedAt": "2026-12-03",
+      "sourcePath": "README.md",
+      "additionalSourcePaths": [
+        "go.mod",
+        "main.go"
+      ],
+      "applicableVersion": "source snapshot",
+      "externalSources": [
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgols",
+          "commit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+          "path": "main.go"
+        }
+      ],
+      "sourceRepository": "goplus/xgols",
+      "sourceCommit": "f01953ffe37098c3c7e656c9eca0c22dc008a5a8",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/toolchain/xgols.mdx",
+      "translationReviewStatus": "pending"
+    },
+    "content/docs/zh-CN/(xgo)/toolchain/xgolsw.mdx": {
+      "contentType": "guide",
+      "sourceStatus": "editorial",
+      "reviewStatus": "technical-review",
+      "sourceCheckedAt": "2026-12-03",
+      "sourcePath": "README.md",
+      "additionalSourcePaths": [
+        "index.d.ts",
+        "go.mod",
+        "main.go"
+      ],
+      "applicableVersion": "source snapshot",
+      "externalSources": [
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "README.md"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "index.d.ts"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "main.go"
+        }
+      ],
+      "sourceRepository": "goplus/xgolsw",
+      "sourceCommit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+      "locale": "zh-CN",
+      "translationOf": "content/docs/en/(xgo)/toolchain/xgolsw.mdx",
       "translationReviewStatus": "pending"
     }
   },

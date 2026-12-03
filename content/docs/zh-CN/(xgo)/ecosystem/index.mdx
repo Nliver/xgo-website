@@ -20,9 +20,9 @@ import { Cpu, Gamepad2, Network, Server, SquareTerminal, Terminal } from 'lucide
 
 ## 编辑器与工具
 
-- [在 Visual Studio Code 中编辑 XGo](/zh-CN/docs/toolchain/vscode)。编辑器集成使用 [xgols 语言服务器](https://github.com/goplus/xgols)。
+- 使用 [xgols 语言服务器](/zh-CN/docs/toolchain/xgols)为 Go/XGo 项目提供本地补全、诊断和跳转。[Visual Studio Code 配置指南](/zh-CN/docs/toolchain/vscode)介绍扩展工作流。
 - 可以试用 [Zed](https://github.com/goplus/zed-xgo) 和 [GoLand](https://github.com/goplus/goland-xgo) 的实验性扩展。安装前请查看扩展的环境要求。
-- 如果需要在浏览器中集成编辑器，参阅 [xgolsw](https://github.com/goplus/xgolsw)。它通过 WebAssembly 为单个 XGo 项目提供语言服务。
+- 如果需要在浏览器中集成编辑器，请阅读 [xgolsw 指南](/zh-CN/docs/toolchain/xgolsw)。它后于 `xgols` 推出，重点介绍如何通过 WebAssembly API 为单个纯 XGo 项目提供语言服务。源码和类型定义见 [xgolsw 项目](https://github.com/goplus/xgolsw)。
 - 本地调试见[调试 XGo 程序并分析性能](/zh-CN/docs/toolchain/debug-and-profile)。有关 XGo 调试器项目，参阅 [xgodlv](https://github.com/goplus/xgodlv)。
 - 在 GitHub Actions 中配置 Go 和 XGo 工具链，参阅 [setup-xgo](https://github.com/goplus/setup-xgo)。
 
