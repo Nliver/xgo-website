@@ -1,4 +1,10 @@
-const DEFAULT_TIMEOUT_MS = 900_000;
+const httpHints = {
+  400: 'Check LLM_MODEL, LLM_REASONING_EFFORT and strict JSON schema support.',
+  401: 'Check the nightly-docs LLM_API_KEY secret.',
+  403: 'Check key permissions for the selected model.',
+  404: 'Check LLM_BASE_URL, the Responses API route and LLM_MODEL.',
+  429: 'Check provider quota and rate limits.',
+};
 
 export const DOCUMENT_DECISIONS = new Set([
   'update-stable',
@@ -17,14 +23,20 @@ export function createLlmClient({
   fetcher = fetch,
 } = {}) {
   const localEndpoint = typeof baseUrl === 'string' && /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/u.test(baseUrl);
-  if (!apiKey && !(allowLocalNoKey && localEndpoint)) return { enabled: false, async generate() { throw new Error('LLM_API_KEY is not configured.'); } };
-  if (!baseUrl || !model) throw new Error('LLM_BASE_URL and LLM_MODEL are required when LLM_API_KEY is configured.');
-  const endpoint = `${baseUrl.replace(/\/$/, '')}/responses`;
+  if (!apiKey && !(allowLocalNoKey && localEndpoint)) return { enabled: false, async generate() { throw new Error('LLM_API_KEY is not configured. Set the nightly-docs environment secret and dispatch from the default branch.'); } };
+  if (!model?.trim()) throw new Error('Set LLM_MODEL to a model available to this key.');
+  const url = URL.parse(baseUrl);
+  if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+    throw new Error('Set LLM_BASE_URL to the provider API base URL without credentials, query or fragment.');
+  }
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_647) throw new Error('Set LLM_TIMEOUT_SECONDS to a positive supported timeout.');
+  const endpoint = url.href.replace(/\/$/, '') + '/responses';
+  const target = endpoint + ' (model ' + model + ')';
   return {
     enabled: true,
     async generate({ system, input, schema, reasoningEffort = process.env.LLM_REASONING_EFFORT }) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs || DEFAULT_TIMEOUT_MS);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const response = await fetcher(endpoint, {
           method: 'POST',
@@ -44,8 +56,8 @@ export function createLlmClient({
           }),
           signal: controller.signal,
         });
+        if (!response.ok) throw new Error('HTTP ' + response.status + '. ' + (httpHints[response.status] ?? 'Check provider availability and endpoint configuration.'));
         const raw = await response.text();
-        if (!response.ok) throw new Error(`LLM request failed (${response.status}).`);
         let envelope;
         try { envelope = JSON.parse(raw); } catch { throw new Error('LLM returned invalid JSON envelope.'); }
         const text = envelope.output_text ?? extractOutputText(envelope.output);
@@ -54,6 +66,14 @@ export function createLlmClient({
         try { result = JSON.parse(text); } catch { throw new Error('LLM returned invalid candidate JSON.'); }
         validateCandidate(result);
         return result;
+      } catch (error) {
+        if (controller.signal.aborted) throw new Error(target + ' timed out. Check runner connectivity and LLM_TIMEOUT_SECONDS.');
+        if (error instanceof TypeError) {
+          const code = error.cause?.code;
+          const reason = /^[A-Z][A-Z0-9_]{1,64}$/.test(code ?? '') ? code : 'network or protocol error';
+          throw new Error(target + ' failed (' + reason + '). Check runner DNS, TLS and provider connectivity.');
+        }
+        throw new Error(target + ': ' + error.message);
       } finally {
         clearTimeout(timer);
       }
