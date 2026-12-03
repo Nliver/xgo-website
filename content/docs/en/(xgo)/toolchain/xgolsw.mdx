@@ -1,0 +1,66 @@
+---
+title: Integrate XGo language services in the browser
+description: Build xgolsw as WebAssembly and connect its in-memory LSP API to a browser editor.
+---
+
+`xgolsw` is a later browser-focused companion to the local `xgols` language server. It is a lightweight XGo language server compiled to WebAssembly. It runs in the browser and exchanges Language Server Protocol (LSP) messages through JavaScript APIs. This makes it suitable for browser editors, teaching tools, and XGo playgrounds that keep project files in memory. The current module declares Go 1.26.0 in `go.mod`.
+
+## Choose between xgols and xgolsw
+
+| | `xgols` | `xgolsw` |
+| --- | --- | --- |
+| Runtime | Local process | Browser WebAssembly module |
+| Project scope | A workspace with multiple projects | One project |
+| Source languages | Go and XGo | Pure XGo |
+| Integration | An editor starts an LSP process | An application passes LSP messages to JavaScript callbacks |
+| Files | The server reads the local workspace | The application supplies an in-memory file map |
+
+Use [xgols](/docs/toolchain/xgols) for a local editor workflow. Use `xgolsw` when the editor and project live in a web application. `xgolsw` was introduced after `xgols` and focuses on browser integration.
+
+## Build the WebAssembly module
+
+Clone the [xgolsw repository](https://github.com/goplus/xgolsw), then run the following commands from its root.
+
+~~~sh
+go generate ./internal/pkgdata ./internal/server
+GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w" -o xgolsw.wasm
+~~~
+
+The generation step is optional when the repository already contains the required package data. Copy `lib/wasm/wasm_exec.js` from the same Go installation used to build `xgolsw.wasm`. Go requires this support file to match the compiler release.
+
+## Connect the JavaScript API
+
+The generated module exposes `NewXGoLanguageServer`. Give it a file provider and a callback for responses and notifications. File paths are relative to the project root, and file content is supplied as `Uint8Array` values.
+
+~~~ts
+const server = NewXGoLanguageServer(
+  () => ({
+    'main.xgo': {
+      content: new TextEncoder().encode('println "Hello"\n'),
+      modTime: Date.now(),
+    },
+  }),
+  (message) => {
+    lspClient.handleServerMessage(message)
+  },
+)
+
+if (server instanceof Error) throw server
+
+server.handleMessage({
+  jsonrpc: '2.0',
+  id: 1,
+  method: 'initialize',
+  params: { capabilities: {} },
+})
+~~~
+
+The application sends subsequent LSP requests and notifications through `handleMessage`. Send `initialized` after the initialization response, then synchronize documents with messages such as `textDocument/didOpen` and `textDocument/didChange`. The callback receives responses and server notifications.
+
+Call `server.dispose()` when the project is closed. This releases the project and callback references and cancels queued requests. Calls made after disposal return an error.
+
+## Supported language features
+
+The current server implements document synchronization, diagnostics, hover information, completion and completion-item resolution, signature help, navigation, references, formatting, rename, code actions, semantic tokens, inlay hints, and workspace commands. It also provides XGo-specific commands for resource renaming, input-slot lookup, and property lookup, plus a notification when a property is renamed. Read the `initialize` response to determine which capabilities the client can use. For completion-item resolution, preserve the returned item data when sending the item back to the same server instance.
+
+The full JavaScript type definitions are in [index.d.ts](https://github.com/goplus/xgolsw/blob/41e6bbbcf183f074ae21b305803f22d8a6b53334/index.d.ts). The repository README lists the currently implemented LSP methods.

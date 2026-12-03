@@ -1,0 +1,66 @@
+---
+title: 在浏览器中集成 XGo 语言服务
+description: 将 xgolsw 构建为 WebAssembly，并把内存中的 LSP API 接入浏览器编辑器。
+---
+
+`xgolsw` 是在 `xgols` 之后推出、面向浏览器集成的 XGo 语言服务器。它是一个编译为 WebAssembly 的轻量级 XGo 语言服务器。它在浏览器中运行，通过 JavaScript API 交换语言服务器协议（LSP）消息，适合浏览器编辑器、教学工具和将项目文件保存在内存中的 XGo Playground。当前模块的 `go.mod` 声明使用 Go 1.26.0。
+
+## 选择 xgols 还是 xgolsw
+
+| | `xgols` | `xgolsw` |
+| --- | --- | --- |
+| 运行位置 | 本地进程 | 浏览器中的 WebAssembly 模块 |
+| 项目范围 | 包含多个项目的工作区 | 单个项目 |
+| 源文件语言 | Go 和 XGo | 纯 XGo |
+| 集成方式 | 编辑器启动 LSP 进程 | 应用通过 JavaScript 回调传递 LSP 消息 |
+| 文件来源 | 服务器读取本地工作区 | 应用提供内存中的文件映射 |
+
+本地编辑器工作流请使用 [xgols](/zh-CN/docs/toolchain/xgols)。编辑器和项目都运行在 Web 应用中时，可以使用 `xgolsw`。`xgolsw` 后于 `xgols` 推出，重点支持浏览器集成。
+
+## 构建 WebAssembly 模块
+
+克隆 [xgolsw 项目](https://github.com/goplus/xgolsw)，然后在项目根目录运行：
+
+~~~sh
+go generate ./internal/pkgdata ./internal/server
+GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w" -o xgolsw.wasm
+~~~
+
+如果仓库已经包含所需的包数据，可以跳过生成步骤。将构建 `xgolsw.wasm` 时使用的同一 Go 安装中的 `lib/wasm/wasm_exec.js` 一并复制到网页资源中。Go 要求这个支持文件与编译器版本匹配。
+
+## 连接 JavaScript API
+
+生成的模块会暴露 `NewXGoLanguageServer`。向它传入文件提供函数，以及接收响应和通知的回调。文件路径相对于项目根目录，文件内容使用 `Uint8Array` 表示。
+
+~~~ts
+const server = NewXGoLanguageServer(
+  () => ({
+    'main.xgo': {
+      content: new TextEncoder().encode('println "Hello"\n'),
+      modTime: Date.now(),
+    },
+  }),
+  (message) => {
+    lspClient.handleServerMessage(message)
+  },
+)
+
+if (server instanceof Error) throw server
+
+server.handleMessage({
+  jsonrpc: '2.0',
+  id: 1,
+  method: 'initialize',
+  params: { capabilities: {} },
+})
+~~~
+
+应用通过 `handleMessage` 继续发送 LSP 请求和通知。收到初始化响应后发送 `initialized`，再使用 `textDocument/didOpen` 和 `textDocument/didChange` 等消息同步文档。回调会接收服务器响应和通知。
+
+项目关闭时调用 `server.dispose()`。这个方法会释放项目和回调引用，并取消排队的请求。释放后继续调用会返回错误。
+
+## 支持的语言功能
+
+当前服务器支持文档同步、诊断、悬停信息、补全和补全项解析、签名帮助、跳转、查找引用、格式化、重命名、代码操作、语义标记、内嵌提示和工作区命令。它还提供资源重命名、输入槽查询和属性查询等 XGo 专用命令，并在属性通过 `textDocument/rename` 重命名后发送通知。请读取 `initialize` 响应，确认客户端可以使用的具体能力。解析补全项时，应将返回项中的数据原样发送回同一个服务器实例。
+
+完整的 JavaScript 类型定义见 [index.d.ts](https://github.com/goplus/xgolsw/blob/41e6bbbcf183f074ae21b305803f22d8a6b53334/index.d.ts)，当前实现的 LSP 方法见项目 README。
