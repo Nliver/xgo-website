@@ -1,6 +1,7 @@
 ---
 title: Integrate XGo language services in the browser
 description: Build xgolsw as WebAssembly and connect its in-memory LSP API to a browser editor.
+sidebarTitle: 'xgolsw: Browser language server'
 ---
 
 `xgolsw` is a later browser-focused companion to the local `xgols` language server. It is a lightweight XGo language server compiled to WebAssembly. It runs in the browser and exchanges Language Server Protocol (LSP) messages through JavaScript APIs. This makes it suitable for browser editors, teaching tools, and XGo playgrounds that keep project files in memory. The current module declares Go 1.26.0 in `go.mod`.
@@ -24,38 +25,54 @@ Clone the [xgolsw repository](https://github.com/goplus/xgolsw), then run the fo
 ~~~sh
 go generate ./internal/pkgdata ./internal/server
 GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w" -o xgolsw.wasm
+cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .
 ~~~
 
-The generation step is optional when the repository already contains the required package data. Copy `lib/wasm/wasm_exec.js` from the same Go installation used to build `xgolsw.wasm`. Go requires this support file to match the compiler release.
+The generation step is optional when the repository already contains the required package data. The last command copies `wasm_exec.js` from the Go toolchain that built `xgolsw.wasm`. Go requires this support file to match the compiler release.
 
 ## Connect the JavaScript API
 
-The generated module exposes `NewXGoLanguageServer`. Give it a file provider and a callback for responses and notifications. File paths are relative to the project root, and file content is supplied as `Uint8Array` values.
+Put the following `main.js` next to `wasm_exec.js` and `xgolsw.wasm`. In the same directory, create an `index.html` containing `<script type="module" src="./main.js"></script>`. Serve the directory over HTTP with the `application/wasm` media type for `xgolsw.wasm`.
 
-~~~ts
-const server = NewXGoLanguageServer(
-  () => ({
-    'main.xgo': {
-      content: new TextEncoder().encode('println "Hello"\n'),
-      modTime: Date.now(),
-    },
-  }),
-  (message) => {
-    lspClient.handleServerMessage(message)
-  },
+The `wasm_exec.js` import provides the global `Go` constructor. During the initial `go.run(instance)` call, `xgolsw` registers `NewXGoLanguageServer` on the global object. Create the server once that function is available. The promise from `go.run` resolves when the Go program exits.
+
+~~~js title="main.js"
+import './wasm_exec.js'
+
+const go = new globalThis.Go()
+const { instance } = await WebAssembly.instantiateStreaming(
+  fetch('./xgolsw.wasm'),
+  go.importObject,
 )
+go.run(instance).catch(console.error)
 
+const createServer = globalThis.NewXGoLanguageServer
+if (typeof createServer !== 'function') {
+  throw new Error('xgolsw did not register NewXGoLanguageServer')
+}
+
+const files = {
+  'main.xgo': {
+    content: new TextEncoder().encode('println "Hello"\n'),
+    modTime: Date.now(),
+  },
+}
+
+const server = createServer(() => files, (message) => console.log(message))
 if (server instanceof Error) throw server
 
-server.handleMessage({
+const error = server.handleMessage({
   jsonrpc: '2.0',
   id: 1,
   method: 'initialize',
-  params: { capabilities: {} },
+  params: { processId: null, rootUri: null, capabilities: {} },
 })
+if (error) throw error
 ~~~
 
-The application sends subsequent LSP requests and notifications through `handleMessage`. Send `initialized` after the initialization response, then synchronize documents with messages such as `textDocument/didOpen` and `textDocument/didChange`. The callback receives responses and server notifications.
+To try the example, run `python3 -m http.server --bind 127.0.0.1 8000` in that directory and open `http://127.0.0.1:8000/`. The browser console shows an `initialize` response with `result.capabilities`.
+
+In an editor integration, supply file contents as `Uint8Array` values keyed by paths relative to the project root. Change each file's `modTime` whenever its contents change. Forward responses and server notifications from the callback to your LSP client. Send `initialized` through `handleMessage` after receiving the initialization response, then synchronize documents with messages such as `textDocument/didOpen` and `textDocument/didChange`.
 
 Call `server.dispose()` when the project is closed. This releases the project and callback references and cancels queued requests. Calls made after disposal return an error.
 

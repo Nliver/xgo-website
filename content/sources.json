@@ -14620,7 +14620,8 @@
       "sourcePath": "README.md",
       "additionalSourcePaths": [
         "index.d.ts",
-        "go.mod"
+        "go.mod",
+        "main.go"
       ],
       "applicableVersion": "source snapshot",
       "externalSources": [
@@ -14638,6 +14639,11 @@
           "repository": "goplus/xgolsw",
           "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
           "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "main.go"
         }
       ],
       "sourceRepository": "goplus/xgolsw",
@@ -14685,7 +14691,8 @@
       "sourcePath": "README.md",
       "additionalSourcePaths": [
         "index.d.ts",
-        "go.mod"
+        "go.mod",
+        "main.go"
       ],
       "applicableVersion": "source snapshot",
       "externalSources": [
@@ -14703,6 +14710,11 @@
           "repository": "goplus/xgolsw",
           "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
           "path": "go.mod"
+        },
+        {
+          "repository": "goplus/xgolsw",
+          "commit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "path": "main.go"
         }
       ],
       "sourceRepository": "goplus/xgolsw",

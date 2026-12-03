@@ -1,6 +1,7 @@
 ---
 title: 在浏览器中集成 XGo 语言服务
 description: 将 xgolsw 构建为 WebAssembly，并把内存中的 LSP API 接入浏览器编辑器。
+sidebarTitle: 'xgolsw：浏览器语言服务器'
 ---
 
 `xgolsw` 是在 `xgols` 之后推出、面向浏览器集成的 XGo 语言服务器。它是一个编译为 WebAssembly 的轻量级 XGo 语言服务器。它在浏览器中运行，通过 JavaScript API 交换语言服务器协议（LSP）消息，适合浏览器编辑器、教学工具和将项目文件保存在内存中的 XGo Playground。当前模块的 `go.mod` 声明使用 Go 1.26.0。
@@ -24,38 +25,54 @@ description: 将 xgolsw 构建为 WebAssembly，并把内存中的 LSP API 接�
 ~~~sh
 go generate ./internal/pkgdata ./internal/server
 GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w" -o xgolsw.wasm
+cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .
 ~~~
 
-如果仓库已经包含所需的包数据，可以跳过生成步骤。将构建 `xgolsw.wasm` 时使用的同一 Go 安装中的 `lib/wasm/wasm_exec.js` 一并复制到网页资源中。Go 要求这个支持文件与编译器版本匹配。
+如果仓库已经包含所需的包数据，可以跳过生成步骤。最后一条命令从构建 `xgolsw.wasm` 时使用的 Go 工具链中复制 `wasm_exec.js`。这个支持文件必须与编译器版本匹配。
 
 ## 连接 JavaScript API
 
-生成的模块会暴露 `NewXGoLanguageServer`。向它传入文件提供函数，以及接收响应和通知的回调。文件路径相对于项目根目录，文件内容使用 `Uint8Array` 表示。
+将下面的 `main.js` 与 `wasm_exec.js`、`xgolsw.wasm` 放在同一目录。在该目录创建一个包含 `<script type="module" src="./main.js"></script>` 的 `index.html`。通过 HTTP 提供这个目录，并为 `xgolsw.wasm` 设置 `application/wasm` 媒体类型。
 
-~~~ts
-const server = NewXGoLanguageServer(
-  () => ({
-    'main.xgo': {
-      content: new TextEncoder().encode('println "Hello"\n'),
-      modTime: Date.now(),
-    },
-  }),
-  (message) => {
-    lspClient.handleServerMessage(message)
-  },
+导入 `wasm_exec.js` 后即可使用全局构造函数 `Go`。首次调用 `go.run(instance)` 时，`xgolsw` 会将 `NewXGoLanguageServer` 注册到全局对象。该函数可用后即可创建服务器。`go.run` 返回的 Promise 在 Go 程序退出时才完成。
+
+~~~js title="main.js"
+import './wasm_exec.js'
+
+const go = new globalThis.Go()
+const { instance } = await WebAssembly.instantiateStreaming(
+  fetch('./xgolsw.wasm'),
+  go.importObject,
 )
+go.run(instance).catch(console.error)
 
+const createServer = globalThis.NewXGoLanguageServer
+if (typeof createServer !== 'function') {
+  throw new Error('xgolsw did not register NewXGoLanguageServer')
+}
+
+const files = {
+  'main.xgo': {
+    content: new TextEncoder().encode('println "Hello"\n'),
+    modTime: Date.now(),
+  },
+}
+
+const server = createServer(() => files, (message) => console.log(message))
 if (server instanceof Error) throw server
 
-server.handleMessage({
+const error = server.handleMessage({
   jsonrpc: '2.0',
   id: 1,
   method: 'initialize',
-  params: { capabilities: {} },
+  params: { processId: null, rootUri: null, capabilities: {} },
 })
+if (error) throw error
 ~~~
 
-应用通过 `handleMessage` 继续发送 LSP 请求和通知。收到初始化响应后发送 `initialized`，再使用 `textDocument/didOpen` 和 `textDocument/didChange` 等消息同步文档。回调会接收服务器响应和通知。
+试运行时，在该目录执行 `python3 -m http.server --bind 127.0.0.1 8000`，然后打开 `http://127.0.0.1:8000/`。浏览器控制台会显示带有 `result.capabilities` 的 `initialize` 响应。
+
+接入编辑器时，用相对于项目根目录的路径作为键，用 `Uint8Array` 表示文件内容。每次内容变化时更新该文件的 `modTime`。将回调收到的响应和服务器通知转发给 LSP 客户端。收到初始化响应后，通过 `handleMessage` 发送 `initialized`，再使用 `textDocument/didOpen` 和 `textDocument/didChange` 等消息同步文档。
 
 项目关闭时调用 `server.dispose()`。这个方法会释放项目和回调引用，并取消排队的请求。释放后继续调用会返回错误。
 
