@@ -1,0 +1,4652 @@
+diff --git a/README.md b/README.md
+index 2d1a877..657a737 100644
+--- a/README.md
++++ b/README.md
+@@ -64,6 +64,7 @@ previously obtained method references. Other instances in the same WASM runtime
+ | **Code Intelligence** |||
+ || [`textDocument/hover`](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_hover) | Shows types and documentation at cursor position. |
+ || [`textDocument/completion`](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_completion) | Generates context-aware code suggestions. |
++|| [`completionItem/resolve`](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#completionItem_resolve) | Loads documentation for a completion item on demand. |
+ || [`textDocument/signatureHelp`](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_signatureHelp) | Shows function/method signature information. |
+ | **Symbols & Navigation** |||
+ || [`textDocument/declaration`](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_declaration) | Finds symbol declarations. |
+@@ -91,6 +92,11 @@ previously obtained method references. Other instances in the same WASM runtime
+ *Note: This table lists implemented message handlers. Clients should use the `initialize` response to determine which
+ capabilities are advertised for their client capabilities.*
+ 
++XGoLSW defers symbol documentation only when the client includes `documentation` in
++`textDocument.completion.completionItem.resolveSupport.properties`. For `completionItem/resolve`, send the item back to
++the same server instance with its `data` intact. The server retains references for recent results and returns items with
++expired references unchanged.
++
+ ## Declaration directives
+ 
+ Put `//xgols:notRecommended` in a declaration's leading documentation comment to omit the declaration from proactive
+diff --git a/cmd/pkgdatagen/generate_test.go b/cmd/pkgdatagen/generate_test.go
+index 801ca89..31d1452 100644
+--- a/cmd/pkgdatagen/generate_test.go
++++ b/cmd/pkgdatagen/generate_test.go
+@@ -276,6 +276,16 @@ func (r Record) Backend() string { return Mode }
+ 		assert.NotEmpty(t, doc.Types["int"].Doc)
+ 	})
+ 
++	t.Run("PackageWithoutExports", func(t *testing.T) {
++		outputFile := filepath.Join(t.TempDir(), "pkgdata.zip")
++		require.NoError(t, generate([]string{"unsafe", "fmt"}, outputFile))
++		zr, err := zip.OpenReader(outputFile)
++		require.NoError(t, err)
++		t.Cleanup(func() { require.NoError(t, zr.Close()) })
++		require.Len(t, zr.File, 2)
++		assert.ElementsMatch(t, []string{"fmt.pkgexport", "fmt.pkgdoc"}, []string{zr.File[0].Name, zr.File[1].Name})
++	})
++
+ 	t.Run("Empty", func(t *testing.T) {
+ 		outputFile := filepath.Join(t.TempDir(), "pkgdata.zip")
+ 		require.NoError(t, generate(nil, outputFile))
+diff --git a/cmd/pkgdatagen/generate_unix_test.go b/cmd/pkgdatagen/generate_unix_test.go
+new file mode 100644
+index 0000000..db51014
+--- /dev/null
++++ b/cmd/pkgdatagen/generate_unix_test.go
+@@ -0,0 +1,102 @@
++//go:build unix
++
++package main
++
++import (
++	"bytes"
++	"encoding/json"
++	gotypes "go/types"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/goplus/xgo/token"
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++	"golang.org/x/tools/go/gcexportdata"
++)
++
++func TestGenerateInvalidGoListOutput(t *testing.T) {
++	const pkgPath = "example.com/fixture"
++	for _, tt := range []struct {
++		name              string
++		malformedMetadata bool
++		exportData        string
++		validExport       bool
++		wantErr           error
++		wantErrText       string
++	}{
++		{name: "MalformedMetadata", malformedMetadata: true, wantErrText: "failed to decode package"},
++		{name: "MissingExportFile", wantErr: fs.ErrNotExist},
++		{
++			name:        "InvalidArchive",
++			exportData:  "not an archive",
++			wantErrText: "failed to create package export reader",
++		},
++		{
++			name:        "InvalidExportData",
++			exportData:  "i\x7f",
++			wantErrText: "failed to read package export data",
++		},
++		{
++			name:        "MissingSourceFile",
++			validExport: true,
++			wantErr:     fs.ErrNotExist,
++			wantErrText: "failed to parse",
++		},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			dir := t.TempDir()
++			exportFile := filepath.Join(dir, "export")
++			exportData := []byte(tt.exportData)
++			if tt.validExport {
++				pkg := gotypes.NewPackage(pkgPath, "fixture")
++				pkg.MarkComplete()
++				var buf bytes.Buffer
++				require.NoError(t, gcexportdata.Write(&buf, token.NewFileSet(), pkg))
++				exportData = buf.Bytes()
++			}
++			if len(exportData) > 0 {
++				require.NoError(t, os.WriteFile(exportFile, exportData, 0o644))
++			}
++
++			metadata, err := json.Marshal(struct {
++				Dir        string
++				ImportPath string
++				Name       string
++				GoFiles    []string
++				Export     string
++			}{
++				Dir:        dir,
++				ImportPath: pkgPath,
++				Name:       "fixture",
++				GoFiles:    []string{"fixture.go"},
++				Export:     exportFile,
++			})
++			require.NoError(t, err)
++			if tt.malformedMetadata {
++				metadata = []byte("{")
++			}
++			metadataPath := filepath.Join(dir, "metadata.json")
++			require.NoError(t, os.WriteFile(metadataPath, metadata, 0o644))
++			const goTool = `#!/bin/sh
++cat "$XGOLSW_TEST_GO_LIST_METADATA"
++`
++			require.NoError(t, os.WriteFile(filepath.Join(dir, "go"), []byte(goTool), 0o755))
++			t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
++			t.Setenv("XGOLSW_TEST_GO_LIST_METADATA", metadataPath)
++
++			outputFile := filepath.Join(dir, "pkgdata.zip")
++			err = generate([]string{pkgPath}, outputFile)
++			require.Error(t, err)
++			if tt.wantErr != nil {
++				assert.ErrorIs(t, err, tt.wantErr)
++			}
++			if tt.wantErrText != "" {
++				assert.ErrorContains(t, err, tt.wantErrText)
++			}
++			assert.NoFileExists(t, outputFile)
++		})
++	}
++}
+diff --git a/index.d.ts b/index.d.ts
+index 7bcce3b..a8a8522 100644
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -47,8 +47,10 @@ declare global {
+    *                       relative to the workspace root. This will be called whenever the language server needs to
+    *                       access the file system.
+    *
+-   * @param messageReplier - Function called when the language server needs to reply to the client. The client should
+-   *                        handle these messages according to the LSP specification.
++   * @param messageReplier - Function called to send responses and notifications to the client. Forward each message
++   *                        before returning. The server ignores return values, including Promises. A synchronous
++   *                        exception marks delivery as failed. For responses, the server may then send an error
++   *                        response for the same request.
+    *
+    * @param options - Instance configuration. Omitted fields use builtin class frameworks and embedded package data.
+    */
+diff --git a/internal/analysis/analysis_test.go b/internal/analysis/analysis_test.go
+new file mode 100644
+index 0000000..3d46680
+--- /dev/null
++++ b/internal/analysis/analysis_test.go
+@@ -0,0 +1,43 @@
++package analysis
++
++import (
++	"testing"
++
++	"github.com/goplus/xgolsw/internal/analysis/passes/appends"
++	"github.com/goplus/xgolsw/internal/analysis/passes/propertyname"
++	"github.com/goplus/xgolsw/internal/analysis/protocol"
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++)
++
++func TestAnalyzerSeverity(t *testing.T) {
++	t.Run("Default", func(t *testing.T) {
++		analyzer := &Analyzer{}
++		assert.Equal(t, protocol.SeverityWarning, analyzer.Severity())
++	})
++
++	t.Run("Configured", func(t *testing.T) {
++		analyzer := &Analyzer{severity: protocol.SeverityError}
++		assert.Equal(t, protocol.SeverityError, analyzer.Severity())
++	})
++}
++
++func TestDefaultAnalyzers(t *testing.T) {
++	for _, tt := range []struct {
++		name     string
++		key      string
++		analyzer *protocol.Analyzer
++	}{
++		{name: "Appends", key: "appends", analyzer: appends.Analyzer},
++		{name: "PropertyName", key: "propertyname", analyzer: propertyname.Analyzer},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			registered := DefaultAnalyzers[tt.key]
++			require.NotNil(t, registered)
++			assert.Same(t, tt.analyzer, registered.Analyzer())
++			assert.Equal(t, tt.key, registered.String())
++			assert.True(t, registered.EnabledByDefault())
++			assert.Equal(t, protocol.SeverityWarning, registered.Severity())
++		})
++	}
++}
+diff --git a/internal/analysis/ast/astutil/util_test.go b/internal/analysis/ast/astutil/util_test.go
+new file mode 100644
+index 0000000..f398de8
+--- /dev/null
++++ b/internal/analysis/ast/astutil/util_test.go
+@@ -0,0 +1,25 @@
++package astutil
++
++import (
++	"testing"
++
++	"github.com/goplus/xgo/ast"
++	"github.com/stretchr/testify/assert"
++)
++
++func TestUnparen(t *testing.T) {
++	t.Run("Nil", func(t *testing.T) {
++		assert.Nil(t, Unparen(nil))
++	})
++
++	t.Run("Unparenthesized", func(t *testing.T) {
++		ident := ast.NewIdent("value")
++		assert.Same(t, ident, Unparen(ident))
++	})
++
++	t.Run("NestedParentheses", func(t *testing.T) {
++		ident := ast.NewIdent("value")
++		expr := &ast.ParenExpr{X: &ast.ParenExpr{X: ident}}
++		assert.Same(t, ident, Unparen(expr))
++	})
++}
+diff --git a/internal/analysis/ast/inspector/traversal_test.go b/internal/analysis/ast/inspector/traversal_test.go
+index 691ac58..88f77ff 100644
+--- a/internal/analysis/ast/inspector/traversal_test.go
++++ b/internal/analysis/ast/inspector/traversal_test.go
+@@ -64,6 +64,36 @@ func TestInspectorPreorder(t *testing.T) {
+ 			})
+ 		}
+ 	})
++
++	t.Run("SyntaxErrors", func(t *testing.T) {
++		for _, tt := range []struct {
++			name, source string
++			filter       ast.Node
++		}{
++			{"IncompleteDecorator", "@track\nvar value int\n", (*ast.BadDecl)(nil)},
++			{"InvalidOperand", "var value = 1 + )\n", (*ast.BadExpr)(nil)},
++			{"GoStatementWithoutCall", "func run() { go 1 }\n", (*ast.BadStmt)(nil)},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				fset := token.NewFileSet()
++				file, err := parser.ParseFile(fset, "broken.xgo", tt.source, parser.ParseComments)
++				require.Error(t, err)
++				require.NotNil(t, file)
++				next, err := parser.ParseFile(fset, "next.xgo", "echo 1\n", parser.ParseComments)
++				require.NoError(t, err)
++
++				var got []ast.Node
++				New([]*ast.File{file, next}).Preorder([]ast.Node{tt.filter, (*ast.CallExpr)(nil)}, func(node ast.Node) {
++					got = append(got, node)
++				})
++				require.Len(t, got, 2)
++				assert.IsType(t, tt.filter, got[0])
++				assert.Equal(t, "broken.xgo", fset.Position(got[0].Pos()).Filename)
++				assert.IsType(t, (*ast.CallExpr)(nil), got[1])
++				assert.Equal(t, "next.xgo", fset.Position(got[1].Pos()).Filename)
++			})
++		}
++	})
+ }
+ 
+ func TestInspectorNodes(t *testing.T) {
+@@ -174,12 +204,13 @@ type Runner interface { Run(int) string }
+ type Box struct { Value int }
+ func (box *Box) Run(value int) string {
+ 	values := [...]int{1, 2, 3}
++	first := values[0]
+ 	copy := values[1:2:3]
+ 	for index, value := range copy {
+ 		if value < 0 { continue }
+ 		switch index { case 0, 1: value++; default: value-- }
+ 	}
+-	return support.Format(box.Value, values...)
++	return support.Format(first, box.Value, values...)
+ }
+ func skip() { unreachable := 1 }
+ func run(ch chan int, incoming <-chan int, outgoing chan<- int, value any) {
+@@ -199,10 +230,10 @@ loop:
+ 		default: goto done
+ 		}
+ 	}
+-done:
+ 	support.Get[int, string](1, "x")
+ 	_ = (func() {})
+ 	_ = map[string]int{"x": 1}
++done:
+ }
+ `,
+ 		`type Color const (Red = iota)
+diff --git a/internal/analysis/passes/inspect/inspect_test.go b/internal/analysis/passes/inspect/inspect_test.go
+new file mode 100644
+index 0000000..78369fb
+--- /dev/null
++++ b/internal/analysis/passes/inspect/inspect_test.go
+@@ -0,0 +1,36 @@
++package inspect
++
++import (
++	"testing"
++
++	"github.com/goplus/xgo/ast"
++	"github.com/goplus/xgo/parser"
++	"github.com/goplus/xgo/token"
++	"github.com/goplus/xgolsw/internal/analysis/ast/inspector"
++	"github.com/goplus/xgolsw/internal/analysis/protocol"
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++)
++
++func TestInspect(t *testing.T) {
++	fset := token.NewFileSet()
++	first, err := parser.ParseFile(fset, "first.xgo", "play \"start\"\n", 0)
++	require.NoError(t, err)
++	second, err := parser.ParseFile(fset, "second.xgo", "move 10\n", 0)
++	require.NoError(t, err)
++
++	result, err := Analyzer.Run(&protocol.Pass{Files: []*ast.File{first, second}})
++	require.NoError(t, err)
++	inspect, ok := result.(*inspector.Inspector)
++	require.True(t, ok)
++
++	var calls []string
++	inspect.Preorder([]ast.Node{(*ast.CallExpr)(nil)}, func(node ast.Node) {
++		call, ok := node.(*ast.CallExpr)
++		require.True(t, ok)
++		ident, ok := call.Fun.(*ast.Ident)
++		require.True(t, ok)
++		calls = append(calls, ident.Name)
++	})
++	assert.Equal(t, []string{"play", "move"}, calls)
++}
+diff --git a/internal/analysis/protocol/analysis_test.go b/internal/analysis/protocol/analysis_test.go
+new file mode 100644
+index 0000000..d96f219
+--- /dev/null
++++ b/internal/analysis/protocol/analysis_test.go
+@@ -0,0 +1,39 @@
++package protocol
++
++import (
++	gotypes "go/types"
++	"testing"
++
++	"github.com/goplus/xgo/parser"
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++)
++
++func TestAnalyzerString(t *testing.T) {
++	analyzer := &Analyzer{Name: "propertyname"}
++	assert.Equal(t, "propertyname", analyzer.String())
++}
++
++func TestPassReportRangef(t *testing.T) {
++	expr, err := parser.ParseExpr(`play("unknown")`)
++	require.NoError(t, err)
++	var diagnostics []Diagnostic
++	pass := &Pass{
++		Report: func(d Diagnostic) { diagnostics = append(diagnostics, d) },
++	}
++
++	pass.ReportRangef(expr, "unknown resource %q", "unknown")
++	assert.Equal(t, []Diagnostic{{
++		Pos:     expr.Pos(),
++		End:     expr.End(),
++		Message: `unknown resource "unknown"`,
++	}}, diagnostics)
++}
++
++func TestPassString(t *testing.T) {
++	pass := &Pass{
++		Analyzer: &Analyzer{Name: "propertyname"},
++		Pkg:      gotypes.NewPackage("example.com/game", "game"),
++	}
++	assert.Equal(t, "propertyname@example.com/game", pass.String())
++}
+diff --git a/internal/server/code_action_test.go b/internal/server/code_action_test.go
+index 076ff11..f08d48c 100644
+--- a/internal/server/code_action_test.go
++++ b/internal/server/code_action_test.go
+@@ -836,7 +836,7 @@ func TestServerCodeActionDocumentVersion(t *testing.T) {
+ 			var decoded []CodeAction
+ 			require.NoError(t, json.Unmarshal(encoded, &decoded))
+ 			require.Len(t, decoded, 1)
+-			assert.Equal(t, "var (\n\tcount int\n\n\tstep int\n)\n", applyCodeActionTestEdits(t, source, actions[0], uri))
++			assert.Equal(t, "var (\n\tcount int\n\n\tstep int\n)\n", applyCodeActionTestEdits(t, source, decoded[0], uri))
+ 			if !tt.wantVersioned {
+ 				assert.Empty(t, actions[0].Edit.DocumentChanges)
+ 				assert.Len(t, actions[0].Edit.Changes, 1)
+diff --git a/internal/server/command.go b/internal/server/command.go
+index 1c0dc07..6a63d00 100644
+--- a/internal/server/command.go
++++ b/internal/server/command.go
+@@ -13,6 +13,8 @@ const (
+ 	CommandXGoGetProperties   = "xgo.getProperties"
+ )
+ 
++// workspaceExecuteCommand decodes the supplied arguments and runs a supported workspace command.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#workspace_executeCommand
+ func (s *Server) workspaceExecuteCommand(params *ExecuteCommandParams) (any, error) {
+ 	switch params.Command {
+diff --git a/internal/server/completion.go b/internal/server/completion.go
+index d842df8..994f75b 100644
+--- a/internal/server/completion.go
++++ b/internal/server/completion.go
+@@ -19,45 +19,58 @@ import (
+ 	"github.com/goplus/xgolsw/xgo/xgoutil"
+ )
+ 
++// textDocumentCompletion returns completion candidates with inline documentation.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_completion
+ func (s *Server) textDocumentCompletion(params *CompletionParams) (any, error) {
++	list, _, err := s.collectCompletion(params, false)
++	return list.lspResult(), err
++}
++
++// collectCompletion gathers candidates and reports the markup kind for deferred documentation.
++// An empty kind means the reply can use the items as collected.
++func (s *Server) collectCompletion(params *CompletionParams, allowDeferredDocumentation bool) (CompletionList, MarkupKind, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+ 	if err != nil {
+-		return nil, fmt.Errorf("failed to get file path from document URI %q: %w", params.TextDocument.URI, err)
++		return CompletionList{}, "", fmt.Errorf("failed to get file path from document URI %q: %w", params.TextDocument.URI, err)
+ 	}
+ 	proj := s.requestProject()
+ 	astPkg, _ := proj.ASTPackage()
+ 	if astPkg == nil {
+-		return nil, nil
++		return CompletionList{}, "", nil
+ 	}
+ 	astFile := astPkg.Files[filename]
+ 	if astFile == nil || !astFile.Pos().IsValid() {
+-		return nil, nil
++		return CompletionList{}, "", nil
+ 	}
+ 
+ 	pos := PosAt(proj, astFile, params.Position)
+ 	if !pos.IsValid() {
+-		return nil, nil
++		return CompletionList{}, "", nil
+ 	}
+ 	typeInfo, _ := expressionTypeInfo(proj)
+ 	if typeInfo == nil {
+-		return nil, nil
++		return CompletionList{}, "", nil
+ 	}
+ 
+ 	sourcePos := pos
+ 	pos = completionASTPosition(proj, astFile, pos)
+ 	innermostScope := xgoutil.InnermostScopeAt(proj.Fset, typeInfo, astPkg, pos)
+ 	if innermostScope == nil {
+-		return nil, nil
++		return CompletionList{}, "", nil
+ 	}
+ 	clientCapabilities, hasClientCapabilities := s.completionClientCapabilities()
+ 	documentationKind := Markdown
+ 	if hasClientCapabilities {
+ 		documentationKind = preferredMarkupKind(clientCapabilities.CompletionItem.DocumentationFormat)
+ 	}
++	var deferredKind MarkupKind
++	if allowDeferredDocumentation && supportsCompletionDocumentationResolve(clientCapabilities) {
++		deferredKind = documentationKind
++	}
+ 	enums, err := enumInfoForProject(proj)
+ 	if err != nil {
+-		return nil, err
++		return CompletionList{}, "", err
+ 	}
+ 	display := newTypeDisplay(proj, astFile, pos)
+ 	display.typeStrings = make(map[gotypes.Type]string)
+@@ -79,23 +92,32 @@ func (s *Server) textDocumentCompletion(params *CompletionParams) (any, error) {
+ 		sourcePos:      sourcePos,
+ 		innermostScope: innermostScope,
+ 	}
++	ctx.itemSet.deferDocumentation = deferredKind != ""
+ 	ctx.itemSet.typeInfo = typeInfo
+ 	ctx.itemSet.notRecommended = newNotRecommendedDeclarations(proj, s.lookupPkgDoc).hasDefinition
+ 	ctx.analyze()
+ 	if err := ctx.collect(); err != nil {
+-		return nil, fmt.Errorf("failed to collect completion items: %w", err)
++		return CompletionList{}, "", fmt.Errorf("failed to collect completion items: %w", err)
+ 	}
+ 	items := ctx.sortedItems()
+ 	if hasClientCapabilities {
+ 		adaptCompletionItemsForClient(clientCapabilities, items)
+ 	}
+-	if ctx.isIncomplete {
+-		return CompletionList{
+-			IsIncomplete: true,
+-			Items:        items,
+-		}, nil
++	return CompletionList{
++		IsIncomplete: ctx.isIncomplete,
++		Items:        items,
++	}, deferredKind, nil
++}
++
++// lspResult returns the completion response as an incomplete list, an array, or null.
++func (list CompletionList) lspResult() any {
++	if list.IsIncomplete {
++		return list
+ 	}
+-	return items, nil
++	if list.Items == nil {
++		return nil
++	}
++	return list.Items
+ }
+ 
+ // completionKind represents different kinds of completion contexts.
+@@ -992,7 +1014,7 @@ func (ctx *completionContext) collectGeneral() error {
+ 			// A package begins a selector rather than supplying a value or type
+ 			// itself. Keep each alias independently of expected-type filtering.
+ 			doc, _ := ctx.lookupPkgDoc(name.Imported().Path())
+-			ctx.itemSet.add(definitionForPkg(name, doc).completionItem(ctx.itemSet.documentationKind))
++			ctx.itemSet.add(ctx.itemSet.itemForDefinition(definitionForPkg(name, doc)))
+ 		}
+ 	}
+ 	// Package aliases resolve after named imports but before lookup packages.
+@@ -1726,6 +1748,7 @@ type completionItemSet struct {
+ 	items                       []CompletionItem
+ 	seenDefinitions             map[string]struct{}
+ 	documentationKind           MarkupKind
++	deferDocumentation          bool
+ 	display                     *typeDisplay
+ 	supportedKinds              map[CompletionItemKind]struct{}
+ 	isCompatibleWithCallResults func(results *gotypes.Tuple) bool
+@@ -1861,6 +1884,11 @@ func (s *completionItemSet) add(items ...CompletionItem) {
+ 	}
+ }
+ 
++// itemForDefinition builds a symbol candidate using the list's documentation mode.
++func (s *completionItemSet) itemForDefinition(def symbolDefinition) CompletionItem {
++	return def.completionItem(s.documentationKind, s.deferDocumentation)
++}
++
+ // addDefinitions adds symbol definitions to the set.
+ func (s *completionItemSet) addDefinitions(defs ...symbolDefinition) {
+ 	for _, def := range defs {
+@@ -1936,7 +1964,7 @@ func (s *completionItemSet) addDefinitions(defs ...symbolDefinition) {
+ 		s.seenDefinitions[definitionKey] = struct{}{}
+ 
+ 		def.renderOverview(s.display)
+-		s.add(def.completionItem(s.documentationKind))
++		s.add(s.itemForDefinition(def))
+ 	}
+ }
+ 
+diff --git a/internal/server/completion_enum_test.go b/internal/server/completion_enum_test.go
+index 90450d0..c874621 100644
+--- a/internal/server/completion_enum_test.go
++++ b/internal/server/completion_enum_test.go
+@@ -538,12 +538,17 @@ type Toggle const (
+ 	BoolValue = true
+ )
+ 
++type Settings struct { Interval int }
++
+ var (
+ 	integerMap map[Integer]int
++	integerChannel chan Integer
+ 	integers []Integer
+ 	bytes []byte
+ )
+ 
++func accept(callback func() Integer) {}
++
+ func run() {
+ `
+ 		labels := []string{"IntegerValue", "FloatValue", "ComplexValue", "StringValue", "BoolValue"}
+@@ -551,84 +556,115 @@ func run() {
+ 			name       string
+ 			expression string
+ 			wantLabels []string
++			wantField  string
+ 		}{
+-			{name: "IfCondition", expression: "\tif I {}", wantLabels: []string{"BoolValue"}},
+-			{name: "ForCondition", expression: "\tfor I {}", wantLabels: []string{"BoolValue"}},
+-			{name: "LogicalOperand", expression: "\t_ = true && I", wantLabels: []string{"BoolValue"}},
+-			{name: "UnaryNot", expression: "\t_ = !I", wantLabels: []string{"BoolValue"}},
+-			{name: "UnaryAdd", expression: "\t_ = +I", wantLabels: []string{"IntegerValue", "FloatValue", "ComplexValue"}},
++			{name: "IfCondition", expression: "\tif I| {}", wantLabels: []string{"BoolValue"}},
++			{name: "ForCondition", expression: "\tfor I| {}", wantLabels: []string{"BoolValue"}},
++			{name: "TaglessSwitch", expression: "\tswitch {\n\tcase I|:\n\t}", wantLabels: []string{"BoolValue"}},
++			{name: "LogicalOperand", expression: "\t_ = true && I|", wantLabels: []string{"BoolValue"}},
++			{name: "UnaryNot", expression: "\t_ = !I|", wantLabels: []string{"BoolValue"}},
++			{name: "BitwiseComplement", expression: "\t_ = ^I|", wantLabels: []string{"IntegerValue"}},
++			{name: "AddressOperand", expression: "\t_ = &I|"},
++			{name: "UnaryAdd", expression: "\t_ = +I|", wantLabels: []string{"IntegerValue", "FloatValue", "ComplexValue"}},
+ 			{
+ 				name:       "NumericAddition",
+-				expression: "\t_ = 1 + I",
++				expression: "\t_ = 1 + I|",
+ 				wantLabels: []string{"IntegerValue", "FloatValue", "ComplexValue"},
+ 			},
+ 			{
+ 				name:       "FractionalAddition",
+-				expression: "\t_ = 1.5 + I",
++				expression: "\t_ = 1.5 + I|",
+ 				wantLabels: []string{"FloatValue", "ComplexValue"},
+ 			},
+ 			{
+ 				name:       "IntegralFloatAddition",
+-				expression: "\t_ = 1.0 + I",
++				expression: "\t_ = 1.0 + I|",
+ 				wantLabels: []string{"IntegerValue", "FloatValue", "ComplexValue"},
+ 			},
+-			{name: "ImaginaryAddition", expression: "\t_ = 1i + I", wantLabels: []string{"ComplexValue"}},
+-			{name: "StringAddition", expression: "\t_ = \"\" + I", wantLabels: []string{"StringValue"}},
++			{name: "ImaginaryAddition", expression: "\t_ = 1i + I|", wantLabels: []string{"ComplexValue"}},
++			{name: "StringAddition", expression: "\t_ = \"\" + I|", wantLabels: []string{"StringValue"}},
+ 			{
+ 				name:       "Subtraction",
+-				expression: "\t_ = 1 - I",
++				expression: "\t_ = 1 - I|",
+ 				wantLabels: []string{"IntegerValue", "FloatValue", "ComplexValue"},
+ 			},
+-			{name: "BitwiseOperand", expression: "\t_ = 1 & I", wantLabels: []string{"IntegerValue"}},
+-			{name: "BooleanComparison", expression: "\t_ = I == false", wantLabels: []string{"BoolValue"}},
+-			{name: "NumericComparison", expression: "\t_ = I < 1", wantLabels: []string{"IntegerValue", "FloatValue"}},
+-			{name: "StringComparison", expression: "\t_ = I < \"\"", wantLabels: []string{"StringValue"}},
+-			{name: "UnicodeStringComparison", expression: "\t_ = \"\U0001f600\" < I", wantLabels: []string{"StringValue"}},
+-			{name: "NilComparison", expression: "\t_ = I == nil"},
+-			{name: "ShiftCount", expression: "\t_ = 1 << I", wantLabels: []string{"IntegerValue"}},
+-			{name: "Index", expression: "\t_ = []int{1}[I]", wantLabels: []string{"IntegerValue"}},
+-			{name: "SliceBound", expression: "\t_ = []int{1}[I:]", wantLabels: []string{"IntegerValue"}},
+-			{name: "CompositeLiteralIndex", expression: "\t_ = []int{I: 1}", wantLabels: []string{"IntegerValue"}},
+-			{name: "IndexContainer", expression: "\t_ = I[0]", wantLabels: []string{"StringValue"}},
+-			{name: "Len", expression: "\t_ = len(I)", wantLabels: []string{"StringValue"}},
+-			{name: "Cap", expression: "\t_ = cap(I)"},
+-			{name: "MakeLength", expression: "\t_ = make([]int, I)", wantLabels: []string{"IntegerValue"}},
+-			{name: "ComplexReal", expression: "\t_ = complex(I, 1)", wantLabels: []string{"FloatValue"}},
+-			{name: "Real", expression: "\t_ = real(I)", wantLabels: []string{"ComplexValue"}},
+-			{name: "AppendElement", expression: "\t_ = append(integers, I)", wantLabels: []string{"IntegerValue"}},
+-			{name: "AppendString", expression: "\t_ = append(bytes, I...)", wantLabels: []string{"StringValue"}},
+-			{name: "AppendListContainer", expression: "\t_ = append([I], IntegerValue)", wantLabels: []string{"IntegerValue"}},
+-			{name: "AppendListContainerString", expression: "\t_ = append([I], \"value\"...)"},
+-			{name: "AppendableSend", expression: "\tintegers <- I", wantLabels: []string{"IntegerValue"}},
+-			{name: "AppendableSendString", expression: "\tbytes <- I...", wantLabels: []string{"StringValue"}},
+-			{name: "AppendableSendEllipsis", expression: "\tintegers <- I..."},
+-			{name: "DeleteKey", expression: "\tdelete(integerMap, I)", wantLabels: []string{"IntegerValue"}},
+-			{name: "AppendContainer", expression: "\t_ = append(I, IntegerValue)"},
+-			{name: "Clear", expression: "\tclear(I)"},
+-			{name: "Close", expression: "\tclose(I)"},
+-			{name: "Copy", expression: "\t_ = copy(I, integers)"},
+-			{name: "CopyString", expression: "\t_ = copy(bytes, I)", wantLabels: []string{"StringValue"}},
+-			{name: "CopyListSource", expression: "\t_ = copy(integers, [I])", wantLabels: []string{"IntegerValue"}},
+-			{name: "CopyListDestination", expression: "\t_ = copy([I], integers)", wantLabels: []string{"IntegerValue"}},
+-			{name: "IncompleteCopyDestination", expression: "\t_ = copy([I])", wantLabels: labels},
+-			{name: "New", expression: "\t_ = new(I)"},
+-			{name: "Range", expression: "\tfor value <- I { _ = value }", wantLabels: []string{"IntegerValue", "StringValue"}},
+-			{name: "RangeExpressionStart", expression: "\tfor value <- I:10 { _ = value }", wantLabels: []string{"IntegerValue", "FloatValue"}},
++			{name: "BitwiseOperand", expression: "\t_ = 1 & I|", wantLabels: []string{"IntegerValue"}},
++			{name: "BooleanComparison", expression: "\t_ = I| == false", wantLabels: []string{"BoolValue"}},
++			{name: "NumericComparison", expression: "\t_ = I| < 1", wantLabels: []string{"IntegerValue", "FloatValue"}},
++			{name: "StringComparison", expression: "\t_ = I| < \"\"", wantLabels: []string{"StringValue"}},
++			{name: "UnicodeStringComparison", expression: "\t_ = \"\U0001f600\" < I|", wantLabels: []string{"StringValue"}},
++			{name: "NilComparison", expression: "\t_ = I| == nil"},
++			{name: "ShiftLeftOperand", expression: "\t_ = I| << 1", wantLabels: []string{"IntegerValue"}},
++			{name: "ShiftCount", expression: "\t_ = 1 << I|", wantLabels: []string{"IntegerValue"}},
++			{name: "ArrayLength", expression: "\tvar values [I|]int\n\t_ = values", wantLabels: []string{"IntegerValue"}},
++			{name: "Index", expression: "\t_ = []int{1}[I|]", wantLabels: []string{"IntegerValue"}},
++			{name: "IndexContainer", expression: "\t_ = I|[0]", wantLabels: []string{"StringValue"}},
++			{name: "SliceBound", expression: "\t_ = []int{1}[I|:]", wantLabels: []string{"IntegerValue"}},
++			{name: "StructFieldName", expression: "\t_ = Settings{I|: 1}", wantField: "Interval"},
++			{name: "ExtraStructElement", expression: "\t_ = Settings{1, I|}"},
++			{name: "CompositeLiteralIndex", expression: "\t_ = []int{I|: 1}", wantLabels: []string{"IntegerValue"}},
++			{
++				name: "SpreadElement",
++				expression: `	_ = [
++		integers
++		I|...
++	]`,
++			},
++			{name: "Len", expression: "\t_ = len(I|)", wantLabels: []string{"StringValue"}},
++			{name: "Cap", expression: "\t_ = cap(I|)"},
++			{name: "MakeType", expression: "\t_ = make(I|, 1)"},
++			{name: "MakeLength", expression: "\t_ = make([]int, I|)", wantLabels: []string{"IntegerValue"}},
++			{name: "New", expression: "\t_ = new(I|)"},
++			{name: "ComplexReal", expression: "\t_ = complex(I|, 1)", wantLabels: []string{"FloatValue"}},
++			{name: "Real", expression: "\t_ = real(I|)", wantLabels: []string{"ComplexValue"}},
++			{name: "DeleteMap", expression: "\tdelete(I|, IntegerValue)"},
++			{name: "DeleteKey", expression: "\tdelete(integerMap, I|)", wantLabels: []string{"IntegerValue"}},
++			{name: "Clear", expression: "\tclear(I|)"},
++			{name: "Close", expression: "\tclose(I|)"},
++			{name: "AppendContainer", expression: "\t_ = append(I|, IntegerValue)"},
++			{name: "AppendElement", expression: "\t_ = append(integers, I|)", wantLabels: []string{"IntegerValue"}},
++			{name: "AppendNonByteEllipsis", expression: "\t_ = append(integers, I|...)"},
++			{name: "AppendString", expression: "\t_ = append(bytes, I|...)", wantLabels: []string{"StringValue"}},
++			{name: "AppendListContainer", expression: "\t_ = append([I|], IntegerValue)", wantLabels: []string{"IntegerValue"}},
++			{name: "AppendListContainerSlice", expression: "\t_ = append([I|], integers...)", wantLabels: []string{"IntegerValue"}},
++			{name: "AppendListContainerUntyped", expression: "\t_ = append([I|], 1)", wantLabels: []string{"IntegerValue", "FloatValue", "ComplexValue"}},
++			{name: "IncompleteAppend", expression: "\t_ = append([I|])", wantLabels: labels},
++			{name: "AppendListContainerString", expression: "\t_ = append([I|], \"value\"...)"},
++			{name: "Copy", expression: "\t_ = copy(I|, integers)"},
++			{name: "CopyNonByteSource", expression: "\t_ = copy(integers, I|)"},
++			{name: "CopyString", expression: "\t_ = copy(bytes, I|)", wantLabels: []string{"StringValue"}},
++			{name: "CopyListSource", expression: "\t_ = copy(integers, [I|])", wantLabels: []string{"IntegerValue"}},
++			{name: "CopyListDestination", expression: "\t_ = copy([I|], integers)", wantLabels: []string{"IntegerValue"}},
++			{name: "IncompleteCopyDestination", expression: "\t_ = copy([I|])", wantLabels: labels},
++			{name: "CopyListDestinationWithUnresolvedSource", expression: "\t_ = copy([I|], missing)", wantLabels: labels},
++			{name: "ChannelSendTarget", expression: "\tI| <- 1"},
++			{name: "ChannelSendMultipleValues", expression: "\tintegerChannel <- I|, 2"},
++			{name: "AppendableSend", expression: "\tintegers <- I|", wantLabels: []string{"IntegerValue"}},
++			{name: "AppendableSendString", expression: "\tbytes <- I|...", wantLabels: []string{"StringValue"}},
++			{name: "AppendableSendEllipsis", expression: "\tintegers <- I|..."},
++			{name: "ForPhraseRange", expression: "\tfor value <- I| { _ = value }", wantLabels: []string{"IntegerValue", "StringValue"}},
++			{name: "GoRange", expression: "\tfor value := range I| { _ = value }", wantLabels: []string{"IntegerValue", "StringValue"}},
++			{name: "RangeExpressionStart", expression: "\tfor value <- I|:10 { _ = value }", wantLabels: []string{"IntegerValue", "FloatValue"}},
+ 			{
+ 				name:       "ListComprehensionRange",
+-				expression: "\t_ = [value for value <- I]",
++				expression: "\t_ = [value for value <- I|]",
+ 				wantLabels: []string{"IntegerValue", "StringValue"},
+ 			},
++			{name: "ComprehensionFilter", expression: "\t_ = [value for value <- integers, I|]", wantLabels: []string{"BoolValue"}},
++			{name: "LambdaReturn", expression: "\taccept => { return I| }", wantLabels: []string{"IntegerValue"}},
+ 		} {
+ 			t.Run(tt.name, func(t *testing.T) {
+-				s := newTestServer(t, map[string][]byte{
+-					"main.xgo": []byte(sourcePrefix + tt.expression + "\n}\n"),
+-				})
+-
+-				items := completionItemsAt(t, s, "main.xgo", Position{
+-					Line:      uint32(strings.Count(sourcePrefix, "\n")),
+-					Character: uint32(UTF16Len(tt.expression[:strings.Index(tt.expression, "I")+len("I")])),
+-				})
++				const filename = "main.xgo"
++				source, pos := typeDisplayTestSource(t, sourcePrefix+tt.expression+"\n}\n")
++				s := newTestServer(t, map[string][]byte{filename: []byte(source)})
++				t.Cleanup(s.Close)
++
++				items := completionItemsAt(t, s, filename, pos)
++				if tt.wantField != "" {
++					field := completionItemByLabel(items, tt.wantField)
++					require.NotNil(t, field)
++					assert.Equal(t, FieldCompletion, field.Kind)
++				}
+ 				for _, label := range labels {
+ 					item := completionItemByLabel(items, label)
+ 					if slices.Contains(tt.wantLabels, label) {
+diff --git a/internal/server/completion_property.go b/internal/server/completion_property.go
+index 62e1044..cb2a813 100644
+--- a/internal/server/completion_property.go
++++ b/internal/server/completion_property.go
+@@ -38,7 +38,7 @@ func (ctx *completionContext) collectPropertyNames(named *gotypes.Named) {
+ 		if ctx.itemSet.notRecommended != nil && ctx.itemSet.notRecommended(m.Definition) {
+ 			continue
+ 		}
+-		item := m.Definition.completionItem(ctx.itemSet.documentationKind)
++		item := ctx.itemSet.itemForDefinition(m.Definition)
+ 		item.Kind = PropertyCompletion
+ 		if !ctx.setCompletionStringValue(&item, m.Name) {
+ 			continue
+diff --git a/internal/server/completion_resolve.go b/internal/server/completion_resolve.go
+new file mode 100644
+index 0000000..b4e15e8
+--- /dev/null
++++ b/internal/server/completion_resolve.go
+@@ -0,0 +1,226 @@
++package server
++
++import (
++	"encoding/json"
++	"math/rand/v2"
++	"sync"
++
++	"github.com/goplus/xgolsw/jsonrpc2"
++)
++
++// completionItemResolve fills documentation while preserving all other fields
++// of the client-provided item, including its opaque data.
++func (s *Server) completionItemResolve(item map[string]json.RawMessage) (map[string]json.RawMessage, error) {
++	if current := item["documentation"]; len(current) > 0 && string(current) != "null" {
++		return item, nil
++	}
++	var ref completionDocumentationReference
++	if err := UnmarshalJSON(item["data"], &ref); err != nil || ref.DocumentationID == 0 {
++		return item, nil
++	}
++	source, kind := s.completionDocs.lookup(ref.DocumentationID)
++	if source == nil {
++		return item, nil
++	}
++	documentation, err := json.Marshal(source.renderDocumentation(kind))
++	if err != nil {
++		return nil, err
++	}
++	item["documentation"] = documentation
++	return item, nil
++}
++
++// runCompletionCall assigns documentation references before encoding the reply,
++// exposes them during delivery, and retains them after successful delivery.
++func (s *Server) runCompletionCall(call *jsonrpc2.Call, params *CompletionParams) {
++	var batch completionDocumentationBatch
++	s.runForCallWithReplyHooks(call, func() (any, error) {
++		list, deferredKind, err := s.collectCompletion(params, true)
++		if deferredKind != "" {
++			batch = s.prepareCompletionDocumentation(list.Items, deferredKind)
++		}
++		return list.lspResult(), err
++	}, func(err error) {
++		if err == nil && len(batch.items) > 0 {
++			s.beginCompletionReply(batch)
++		}
++	}, func(err error) {
++		if len(batch.items) > 0 {
++			s.finishCompletionReply(batch.firstID, err)
++		}
++	})
++}
++
++// completionDocumentationReference is the part of item data used to resolve documentation.
++type completionDocumentationReference struct {
++	DocumentationID uint64 `json:"documentationId,string,omitempty"`
++}
++
++// deferredCompletionItemData holds a symbol item's reference and the source
++// text needed to render its documentation.
++type deferredCompletionItemData struct {
++	completionDefinitionData
++	completionDocumentationReference
++
++	overview string
++	detail   string
++}
++
++// renderDocumentation produces the same documentation as an inline symbol item.
++func (d *deferredCompletionItemData) renderDocumentation(kind MarkupKind) *Or_CompletionItem_documentation {
++	def := symbolDefinition{ID: *d.Definition, Overview: d.overview, Detail: d.detail}
++	return completionDocumentation(def.markupContent(kind))
++}
++
++const (
++	maxCompletionDocumentationItems = 4096
++	maxCompletionDocumentationBytes = 1 << 20
++)
++
++// shortCompletionDocumentationBytes is a rough cutoff based on the overhead of
++// a reference relative to plaintext documentation. The reference adds up to
++// 20 decimal digits and two field name bytes.
++const shortCompletionDocumentationBytes = 22
++
++// prepareCompletionDocumentation assigns references before encoding the reply.
++// Short single-item and oversized results carry inline documentation.
++func (s *Server) prepareCompletionDocumentation(items []CompletionItem, kind MarkupKind) completionDocumentationBatch {
++	if len(items) > maxCompletionDocumentationItems {
++		inlineCompletionDocumentation(items, kind)
++		return completionDocumentationBatch{}
++	}
++
++	var sources []*deferredCompletionItemData
++	var sourceBytes int
++	for i, item := range items {
++		data, ok := item.Data.(*deferredCompletionItemData)
++		if !ok {
++			continue
++		}
++		if sources == nil {
++			sources = make([]*deferredCompletionItemData, 0, len(items)-i)
++		}
++		sources = append(sources, data)
++		sourceBytes += len(data.overview) + len(data.detail)
++	}
++	if len(sources) == 0 {
++		return completionDocumentationBatch{}
++	}
++	// Inline a single short item to save a resolve round trip, including in Markdown.
++	shortSingleItem := len(items) == 1 && sourceBytes <= shortCompletionDocumentationBytes
++	if shortSingleItem || sourceBytes > maxCompletionDocumentationBytes {
++		inlineCompletionDocumentation(items, kind)
++		return completionDocumentationBatch{}
++	}
++
++	cache := &s.completionDocs
++	cache.mu.Lock()
++	defer cache.mu.Unlock()
++	if s.ctx.Err() != nil {
++		return completionDocumentationBatch{}
++	}
++	if cache.nextID == 0 {
++		// Start each instance at a separate point in the reference space.
++		cache.nextID = rand.Uint64() >> 1
++	}
++	for _, data := range sources {
++		cache.nextID++
++		data.DocumentationID = cache.nextID
++	}
++	return completionDocumentationBatch{firstID: sources[0].DocumentationID, kind: kind, items: sources}
++}
++
++// inlineCompletionDocumentation renders the documentation in the reply.
++func inlineCompletionDocumentation(items []CompletionItem, kind MarkupKind) {
++	for i := range items {
++		item := &items[i]
++		data, ok := item.Data.(*deferredCompletionItemData)
++		if !ok {
++			continue
++		}
++		item.Documentation = data.renderDocumentation(kind)
++		item.Data = &data.XGoCompletionItemData
++		// The inline item still points into this allocation.
++		data.overview, data.detail = "", ""
++	}
++}
++
++// completionDocumentationBatch holds immutable documentation for one reply.
++type completionDocumentationBatch struct {
++	firstID uint64
++	kind    MarkupKind
++	items   []*deferredCompletionItemData
++}
++
++// lookup finds a documentation reference in the batch's consecutive IDs.
++func (b completionDocumentationBatch) lookup(id uint64) *deferredCompletionItemData {
++	if id >= b.firstID && id-b.firstID < uint64(len(b.items)) {
++		return b.items[id-b.firstID]
++	}
++	return nil
++}
++
++const maxRecentCompletionBatches = 4
++
++// completionDocumentationCache keeps in-flight and recently delivered
++// documentation batches. Its lock protects publication, lookup, and close.
++type completionDocumentationCache struct {
++	mu       sync.Mutex
++	nextID   uint64
++	pending  map[uint64]completionDocumentationBatch
++	recent   [maxRecentCompletionBatches]completionDocumentationBatch
++	nextSlot int
++}
++
++// beginCompletionReply makes the batch available to reentrant resolve calls.
++func (s *Server) beginCompletionReply(batch completionDocumentationBatch) {
++	cache := &s.completionDocs
++	cache.mu.Lock()
++	defer cache.mu.Unlock()
++	if s.ctx.Err() != nil {
++		return
++	}
++	if cache.pending == nil {
++		cache.pending = make(map[uint64]completionDocumentationBatch)
++	}
++	cache.pending[batch.firstID] = batch
++}
++
++// finishCompletionReply clears the pending entry and retains the batch after successful delivery.
++func (s *Server) finishCompletionReply(firstID uint64, deliveryErr error) {
++	cache := &s.completionDocs
++	cache.mu.Lock()
++	defer cache.mu.Unlock()
++	batch, ok := cache.pending[firstID]
++	delete(cache.pending, firstID)
++	if !ok || deliveryErr != nil || s.ctx.Err() != nil {
++		return
++	}
++	cache.recent[cache.nextSlot] = batch
++	cache.nextSlot = (cache.nextSlot + 1) % len(cache.recent)
++}
++
++// lookup returns the documentation source and markup kind for a completion item.
++func (c *completionDocumentationCache) lookup(id uint64) (*deferredCompletionItemData, MarkupKind) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	for _, batch := range c.recent {
++		if source := batch.lookup(id); source != nil {
++			return source, batch.kind
++		}
++	}
++	for _, batch := range c.pending {
++		if source := batch.lookup(id); source != nil {
++			return source, batch.kind
++		}
++	}
++	return nil, ""
++}
++
++// clear releases the documentation batches when the server closes.
++func (c *completionDocumentationCache) clear() {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	c.pending = nil
++	clear(c.recent[:])
++}
+diff --git a/internal/server/completion_resolve_test.go b/internal/server/completion_resolve_test.go
+new file mode 100644
+index 0000000..7afb3f1
+--- /dev/null
++++ b/internal/server/completion_resolve_test.go
+@@ -0,0 +1,518 @@
++package server
++
++import (
++	"encoding/json"
++	"errors"
++	"maps"
++	"strings"
++	"sync"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/goplus/xgolsw/jsonrpc2"
++	"github.com/goplus/xgolsw/protocol"
++	"github.com/goplus/xgolsw/xgo"
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++)
++
++func TestServerCompletionItemResolve(t *testing.T) {
++	for _, tt := range []struct {
++		name string
++		kind MarkupKind
++	}{
++		{"Markdown", Markdown},
++		{"PlainText", PlainText},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			const filename = "main.xgo"
++			source, pos := typeDisplayTestSource(t, `import f "example.com/framework"
++var fn func(f.Item) f.Item = f.Pi|ck[f.Item]
++`)
++			newServer := func() *Server {
++				t.Helper()
++				s := newImportTestServer(t, map[string][]byte{filename: []byte(source)})
++				t.Cleanup(s.Close)
++				setImportTestFrameworkMethods(t, s, `
++func Pick[A any](value A) A { return value }
++`)
++				return s
++			}
++
++			inlineServer := newServer()
++			inlineCall := initializeCompletionClient(t, inlineServer, tt.kind, []string{"detail"}, false)
++			want := requestPickCompletion(t, inlineServer, inlineCall, filename, pos)
++			require.Contains(t, want, "documentation")
++			wantDocumentation := want["documentation"]
++			assert.Contains(t, string(wantDocumentation), "f.Item")
++
++			deferredServer := newServer()
++			deferredCall := initializeCompletionClient(t, deferredServer, tt.kind, []string{"documentation"}, true)
++			directItem := completionItemByLabel(completionItemsAt(t, deferredServer, filename, pos), "Pick")
++			require.NotNil(t, directItem)
++			directDocumentation, err := json.Marshal(directItem.Documentation)
++			require.NoError(t, err)
++			assert.JSONEq(t, string(wantDocumentation), string(directDocumentation))
++			assert.IsType(t, &XGoCompletionItemData{}, directItem.Data)
++			assert.Zero(t, deferredServer.completionDocs.nextID)
++
++			item := requestPickCompletion(t, deferredServer, deferredCall, filename, pos)
++			assert.NotContains(t, item, "documentation")
++
++			var data deferredCompletionItemData
++			require.NoError(t, json.Unmarshal(item["data"], &data))
++			require.NotZero(t, data.DocumentationID)
++			normalized := maps.Clone(item)
++			encoded, err := json.Marshal(data.XGoCompletionItemData)
++			require.NoError(t, err)
++			normalized["data"] = encoded
++			delete(want, "documentation")
++			assert.Equal(t, want, normalized)
++
++			edited := strings.ReplaceAll(strings.Replace(source, "import f ", "import g ", 1), "f.", "g.")
++			deferredServer.fileMapGetter = func() map[string]*xgo.File {
++				return map[string]*xgo.File{
++					filename: {Content: []byte(edited), ModTime: time.Unix(2, 0)},
++				}
++			}
++			newItem := requestPickCompletion(t, deferredServer, deferredCall, filename, pos)
++			assert.NotEqual(t, item["data"], newItem["data"])
++
++			// Resolve must preserve fields the server does not interpret.
++			item["clientMetadata"] = json.RawMessage(`{"id":9007199254740993}`)
++			var opaqueData map[string]json.RawMessage
++			require.NoError(t, json.Unmarshal(item["data"], &opaqueData))
++			opaqueData["definition"] = json.RawMessage(`{"name":17}`)
++			item["data"], err = json.Marshal(opaqueData)
++			require.NoError(t, err)
++
++			response := deferredCall("completionItem/resolve", item)
++			require.NoError(t, response.Err())
++			var resolved map[string]json.RawMessage
++			require.NoError(t, json.Unmarshal(response.Result(), &resolved))
++			assert.Equal(t, wantDocumentation, resolved["documentation"])
++			delete(resolved, "documentation")
++			assert.Equal(t, item, resolved)
++
++			response = deferredCall("completionItem/resolve", newItem)
++			require.NoError(t, response.Err())
++			var updated map[string]json.RawMessage
++			require.NoError(t, json.Unmarshal(response.Result(), &updated))
++			assert.Contains(t, string(updated["documentation"]), "g.Item")
++		})
++	}
++
++	t.Run("UnchangedItem", func(t *testing.T) {
++		for _, tt := range []struct{ name, input string }{
++			{"ExternalItem", `{"label":"for","data":7}`},
++			{"UnknownReference", `{"label":"for","data":{"documentationId":"2"}}`},
++			{"InvalidReference", `{"label":"for","data":{"documentationId":2}}`},
++			{"InlineDocumentation", `{"label":"for","documentation":"already present"}`},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				s := newTestServer(t, nil)
++				t.Cleanup(s.Close)
++				call := initializeCompletionClient(t, s, Markdown, []string{"documentation"}, true)
++				response := call("completionItem/resolve", json.RawMessage(tt.input))
++				require.NoError(t, response.Err())
++				assert.JSONEq(t, tt.input, string(response.Result()))
++			})
++		}
++	})
++
++	t.Run("AcrossInstances", func(t *testing.T) {
++		newInstance := func(description string) (*Server, func(string, any) *jsonrpc2.Response, map[string]json.RawMessage) {
++			t.Helper()
++			source, pos := typeDisplayTestSource(t, "// Pick "+description+` the value.
++func Pick(value int) int { return value }
++var fn func(int) int = Pi|ck
++`)
++			s := newImportTestServer(t, map[string][]byte{"main.xgo": []byte(source)})
++			t.Cleanup(s.Close)
++			call := initializeCompletionClient(t, s, Markdown, []string{"documentation"}, true)
++			return s, call, requestPickCompletion(t, s, call, "main.xgo", pos)
++		}
++
++		original, _, oldItem := newInstance("first preserves")
++		original.Close()
++		_, call, currentItem := newInstance("now returns")
++		response := call("completionItem/resolve", currentItem)
++		require.NoError(t, response.Err())
++		assert.Contains(t, string(response.Result()), "now returns the value")
++
++		response = call("completionItem/resolve", oldItem)
++		require.NoError(t, response.Err())
++		want, err := json.Marshal(oldItem)
++		require.NoError(t, err)
++		assert.JSONEq(t, string(want), string(response.Result()))
++	})
++
++	t.Run("InvalidParams", func(t *testing.T) {
++		for _, tt := range []struct{ name, input string }{
++			{"NullItem", `null`},
++			{"ArrayItem", `[]`},
++			{"MissingLabel", `{"data":{"documentationId":"2"}}`},
++			{"NullLabel", `{"label":null}`},
++			{"NumericLabel", `{"label":7}`},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				s := newTestServer(t, nil)
++				t.Cleanup(s.Close)
++				call := initializeCompletionClient(t, s, Markdown, []string{"documentation"}, true)
++				response := call("completionItem/resolve", json.RawMessage(tt.input))
++				assert.ErrorIs(t, response.Err(), jsonrpc2.ErrInvalidParams)
++			})
++		}
++	})
++}
++
++func TestServerTextDocumentCompletionShortDocumentation(t *testing.T) {
++	for _, tt := range []struct {
++		name string
++		kind MarkupKind
++	}{
++		{"Markdown", Markdown},
++		{"PlainText", PlainText},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			const filename = "main.xgo"
++			source, pos := typeDisplayTestSource(t, "var sample struct { Pick bool }\necho sample.|Pick\n")
++			s := newImportTestServer(t, map[string][]byte{filename: []byte(source)})
++			t.Cleanup(s.Close)
++			call := initializeCompletionClient(t, s, tt.kind, []string{"documentation"}, true)
++			item := requestPickCompletion(t, s, call, filename, pos)
++			assert.Contains(t, string(item["documentation"]), "field Pick bool")
++			var ref completionDocumentationReference
++			require.NoError(t, json.Unmarshal(item["data"], &ref))
++			assert.Zero(t, ref.DocumentationID)
++		})
++	}
++}
++
++func TestServerCompletionReply(t *testing.T) {
++	t.Run("IncompleteList", func(t *testing.T) {
++		const filename = "main.xgo"
++		source, pos := typeDisplayTestSource(t, `import f "example.com/framework"
++func move(distance f.Distance) {}
++move 1|
++`)
++		s := newImportTestServer(t, map[string][]byte{filename: []byte(source)})
++		t.Cleanup(s.Close)
++		setImportTestFrameworkMethods(t, s, `
++type Distance int
++const XGou_Distance = "mm=1,cm=10"
++`)
++		call := initializeCompletionClient(t, s, PlainText, []string{"documentation"}, true)
++		response := call("textDocument/completion", CompletionParams{TextDocumentPositionParams: TextDocumentPositionParams{
++			TextDocument: TextDocumentIdentifier{URI: s.toDocumentURI(filename)},
++			Position:     pos,
++		}})
++		require.NoError(t, response.Err())
++
++		var list CompletionList
++		require.NoError(t, json.Unmarshal(response.Result(), &list))
++		assert.True(t, list.IsIncomplete)
++		item := completionItemByLabel(list.Items, "cm")
++		require.NotNil(t, item)
++		require.NotNil(t, item.Documentation)
++		assert.Equal(t, "Multiplier: 10", item.Documentation.Value)
++		assert.Nil(t, item.Data)
++		assert.Zero(t, s.completionDocs.nextID)
++	})
++
++	const filename = "main.xgo"
++	source, pos := typeDisplayTestSource(t, `func Pick(value int) int { return value }
++var fn func(int) int = Pi|ck
++`)
++
++	newServerWithFullCache := func(t *testing.T) (*Server, func(string, any) *jsonrpc2.Response, map[string]json.RawMessage) {
++		t.Helper()
++		s := newImportTestServer(t, map[string][]byte{filename: []byte(source)})
++		t.Cleanup(s.Close)
++		call := initializeCompletionClient(t, s, Markdown, []string{"documentation"}, true)
++		oldItem := requestPickCompletion(t, s, call, filename, pos)
++		// Let each reply enter the cache before sending the next request.
++		synctest.Wait()
++		for range maxRecentCompletionBatches - 1 {
++			requestPickCompletion(t, s, call, filename, pos)
++			synctest.Wait()
++		}
++		return s, call, oldItem
++	}
++
++	t.Run("Cancelled", func(t *testing.T) {
++		synctest.Test(t, func(t *testing.T) {
++			s, call, oldItem := newServerWithFullCache(t)
++
++			replier := requireValueAs[*mockReplier](t, s.replier)
++			s.replier = &cancelCompletionReplier{mockReplier: replier, server: s}
++			request, err := jsonrpc2.NewCall(jsonrpc2.NewStringID("cancelled"), "textDocument/completion",
++				CompletionParams{TextDocumentPositionParams: TextDocumentPositionParams{
++					TextDocument: TextDocumentIdentifier{URI: s.toDocumentURI(filename)},
++					Position:     pos,
++				}})
++			require.NoError(t, err)
++			require.NoError(t, s.HandleMessage(request))
++			response := replier.waitForResponse(request.ID(), 5*time.Second)
++			require.NotNil(t, response)
++			assert.ErrorIs(t, response.Err(), requestCancelled)
++
++			response = call("completionItem/resolve", oldItem)
++			require.NoError(t, response.Err())
++			var resolved map[string]json.RawMessage
++			require.NoError(t, json.Unmarshal(response.Result(), &resolved))
++			assert.Contains(t, resolved, "documentation")
++		})
++	})
++
++	t.Run("DeliveryFailed", func(t *testing.T) {
++		synctest.Test(t, func(t *testing.T) {
++			s, call, oldItem := newServerWithFullCache(t)
++
++			replier := requireValueAs[*mockReplier](t, s.replier)
++			failedID := jsonrpc2.NewStringID("failed-delivery")
++			deliveryErr := errors.New("completion delivery failed")
++			var failedItem map[string]json.RawMessage
++			var duringReply json.RawMessage
++			s.replier = &completionResponseReplier{
++				mockReplier: replier,
++				id:          failedID,
++				deliver: func(response *jsonrpc2.Response) error {
++					var items []map[string]json.RawMessage
++					if err := json.Unmarshal(response.Result(), &items); err != nil {
++						return err
++					}
++					for _, item := range items {
++						if string(item["label"]) == `"Pick"` {
++							failedItem = item
++							resolved, err := s.completionItemResolve(maps.Clone(item))
++							if err != nil {
++								return err
++							}
++							duringReply = resolved["documentation"]
++							break
++						}
++					}
++					return deliveryErr
++				},
++			}
++			request, err := jsonrpc2.NewCall(failedID, "textDocument/completion",
++				CompletionParams{TextDocumentPositionParams: TextDocumentPositionParams{
++					TextDocument: TextDocumentIdentifier{URI: s.toDocumentURI(filename)},
++					Position:     pos,
++				}})
++			require.NoError(t, err)
++			require.NoError(t, s.HandleMessage(request))
++			response := replier.waitForResponse(request.ID(), 5*time.Second)
++			require.NotNil(t, response)
++			require.ErrorIs(t, response.Err(), deliveryErr)
++			require.Contains(t, failedItem, "data")
++			assert.Contains(t, string(duringReply), "(value int) int")
++
++			response = call("completionItem/resolve", oldItem)
++			require.NoError(t, response.Err())
++			var resolvedOld map[string]json.RawMessage
++			require.NoError(t, json.Unmarshal(response.Result(), &resolvedOld))
++			assert.Contains(t, resolvedOld, "documentation")
++
++			response = call("completionItem/resolve", failedItem)
++			require.NoError(t, response.Err())
++			var resolvedFailed map[string]json.RawMessage
++			require.NoError(t, json.Unmarshal(response.Result(), &resolvedFailed))
++			assert.Equal(t, failedItem, resolvedFailed)
++		})
++	})
++}
++
++type cancelCompletionReplier struct {
++	*mockReplier
++	server *Server
++}
++
++func (r *cancelCompletionReplier) ReplyMessage(message jsonrpc2.Message) error {
++	if notification, ok := message.(*jsonrpc2.Notification); ok && notification.Method() == "telemetry/event" {
++		var params struct {
++			Call struct {
++				ID json.RawMessage
++			}
++		}
++		if err := json.Unmarshal(notification.Params(), &params); err != nil {
++			return err
++		}
++		if string(params.Call.ID) == `"cancelled"` {
++			if err := r.server.cancelRequest(&CancelParams{ID: "cancelled"}); err != nil {
++				return err
++			}
++		}
++	}
++	return r.mockReplier.ReplyMessage(message)
++}
++
++type completionResponseReplier struct {
++	*mockReplier
++	id      jsonrpc2.ID
++	deliver func(*jsonrpc2.Response) error
++}
++
++func (r *completionResponseReplier) ReplyMessage(message jsonrpc2.Message) error {
++	if response, ok := message.(*jsonrpc2.Response); ok && response.ID() == r.id && response.Err() == nil {
++		return r.deliver(response)
++	}
++	return r.mockReplier.ReplyMessage(message)
++}
++
++func TestServerCompletionDocumentationCache(t *testing.T) {
++	const overview = "var cachedCompletionValue int"
++
++	t.Run("RecentResults", func(t *testing.T) {
++		s := newTestServer(t, nil)
++		t.Cleanup(s.Close)
++		var sources []*deferredCompletionItemData
++		for range maxRecentCompletionBatches + 1 {
++			items := []CompletionItem{(symbolDefinition{Overview: overview}).completionItem(Markdown, true)}
++			batch := s.prepareCompletionDocumentation(items, Markdown)
++			s.beginCompletionReply(batch)
++			s.finishCompletionReply(batch.firstID, nil)
++			source := requireValueAs[*deferredCompletionItemData](t, items[0].Data)
++			require.NotZero(t, source.DocumentationID)
++			sources = append(sources, source)
++		}
++		batch := s.prepareCompletionDocumentation([]CompletionItem{{Label: "for"}}, Markdown)
++		assert.Empty(t, batch.items)
++		expired, _ := s.completionDocs.lookup(sources[0].DocumentationID)
++		assert.Nil(t, expired)
++		for _, want := range sources[1:] {
++			source, kind := s.completionDocs.lookup(want.DocumentationID)
++			assert.Same(t, want, source)
++			assert.Equal(t, Markdown, kind)
++		}
++	})
++
++	t.Run("Close", func(t *testing.T) {
++		s := newTestServer(t, nil)
++		t.Cleanup(s.Close)
++		def := symbolDefinition{Overview: overview}
++		published := s.prepareCompletionDocumentation([]CompletionItem{def.completionItem(Markdown, true)}, Markdown)
++		s.beginCompletionReply(published)
++		s.finishCompletionReply(published.firstID, nil)
++		source, _ := s.completionDocs.lookup(published.firstID)
++		require.NotNil(t, source)
++
++		pending := s.prepareCompletionDocumentation([]CompletionItem{def.completionItem(Markdown, true)}, Markdown)
++		s.beginCompletionReply(pending)
++		source, _ = s.completionDocs.lookup(pending.firstID)
++		require.NotNil(t, source)
++
++		s.Close()
++		s.finishCompletionReply(pending.firstID, nil)
++		source, _ = s.completionDocs.lookup(pending.firstID)
++		assert.Nil(t, source)
++		source, _ = s.completionDocs.lookup(published.firstID)
++		assert.Nil(t, source)
++		items := []CompletionItem{def.completionItem(Markdown, true)}
++		batch := s.prepareCompletionDocumentation(items, Markdown)
++		assert.Empty(t, batch.items)
++		assert.Zero(t, requireValueAs[*deferredCompletionItemData](t, items[0].Data).DocumentationID)
++	})
++
++	t.Run("ConcurrentResults", func(t *testing.T) {
++		s := newTestServer(t, nil)
++		t.Cleanup(s.Close)
++		results := make([][]CompletionItem, maxRecentCompletionBatches)
++		var group sync.WaitGroup
++		for i := range results {
++			items := []CompletionItem{(symbolDefinition{Overview: overview}).completionItem(Markdown, true)}
++			results[i] = items
++			group.Go(func() {
++				batch := s.prepareCompletionDocumentation(items, Markdown)
++				s.beginCompletionReply(batch)
++				s.finishCompletionReply(batch.firstID, nil)
++			})
++		}
++		group.Wait()
++
++		for _, items := range results {
++			want := requireValueAs[*deferredCompletionItemData](t, items[0].Data)
++			require.NotZero(t, want.DocumentationID)
++			source, _ := s.completionDocs.lookup(want.DocumentationID)
++			assert.Same(t, want, source)
++		}
++	})
++
++	for _, tt := range []struct {
++		name  string
++		count int
++		bytes int
++	}{
++		{"TooManyItems", maxCompletionDocumentationItems + 1, 0},
++		{"TooMuchDocumentation", 1, maxCompletionDocumentationBytes},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			s := newTestServer(t, nil)
++			t.Cleanup(s.Close)
++			def := symbolDefinition{Overview: overview, Detail: strings.Repeat("x", tt.bytes)}
++			items := make([]CompletionItem, tt.count)
++			items[0] = def.completionItem(PlainText, true)
++			require.Nil(t, items[0].Documentation)
++			data := requireValueAs[*deferredCompletionItemData](t, items[0].Data)
++			s.prepareCompletionDocumentation(items, PlainText)
++			assert.Equal(t, def.completionItem(PlainText, false), items[0])
++			assert.Zero(t, len(data.overview)+len(data.detail))
++			assert.Zero(t, s.completionDocs.nextID)
++		})
++	}
++}
++
++func initializeCompletionClient(t *testing.T, s *Server, kind MarkupKind, properties []string, wantResolve bool) func(string, any) *jsonrpc2.Response {
++	t.Helper()
++	replier := newMockReplier()
++	s.replier = replier
++	var id int64
++	call := func(method string, params any) *jsonrpc2.Response {
++		t.Helper()
++		id++
++		request, err := jsonrpc2.NewCall(jsonrpc2.NewIntID(id), method, params)
++		require.NoError(t, err)
++		require.NoError(t, s.HandleMessage(request))
++		response := replier.waitForResponse(request.ID(), 5*time.Second)
++		require.NotNil(t, response)
++		return response
++	}
++
++	response := call("initialize", InitializeParams{XInitializeParams: protocol.XInitializeParams{
++		RootURI: "file:///",
++		Capabilities: ClientCapabilities{
++			TextDocument: protocol.TextDocumentClientCapabilities{
++				Completion: CompletionClientCapabilities{CompletionItem: protocol.ClientCompletionItemOptions{
++					DocumentationFormat: []MarkupKind{kind},
++					ResolveSupport:      &protocol.ClientCompletionItemResolveOptions{Properties: properties},
++				}},
++			},
++		},
++	}})
++	require.NoError(t, response.Err())
++	var result InitializeResult
++	require.NoError(t, json.Unmarshal(response.Result(), &result))
++	require.NotNil(t, result.Capabilities.CompletionProvider)
++	require.Equal(t, wantResolve, result.Capabilities.CompletionProvider.ResolveProvider)
++	return call
++}
++
++func requestPickCompletion(t *testing.T, s *Server, call func(string, any) *jsonrpc2.Response, filename string, pos Position) map[string]json.RawMessage {
++	t.Helper()
++	response := call("textDocument/completion", CompletionParams{TextDocumentPositionParams: TextDocumentPositionParams{
++		TextDocument: TextDocumentIdentifier{URI: s.toDocumentURI(filename)},
++		Position:     pos,
++	}})
++	require.NoError(t, response.Err())
++	var items []map[string]json.RawMessage
++	require.NoError(t, json.Unmarshal(response.Result(), &items))
++	for _, item := range items {
++		if string(item["label"]) == `"Pick"` {
++			return item
++		}
++	}
++	require.FailNow(t, "Missing Pick completion")
++	return nil
++}
+diff --git a/internal/server/completion_type_test.go b/internal/server/completion_type_test.go
+index fdcb1c6..6cfd55e 100644
+--- a/internal/server/completion_type_test.go
++++ b/internal/server/completion_type_test.go
+@@ -53,6 +53,47 @@ func TestCompletionContextInvalidCompositeElement(t *testing.T) {
+ 	}
+ }
+ 
++func TestCompletionContextWrittenCompositeValue(t *testing.T) {
++	for _, tt := range []struct {
++		name    string
++		literal string
++		want    gotypes.Type
++	}{
++		{name: "UnresolvedType", literal: `Missing{1}`},
++		{name: "ScalarType", literal: `int{1}`},
++		{name: "MixedStructElements", literal: `Record{Count: 1, 2}`, want: gotypes.Typ[gotypes.Invalid]},
++		{name: "NonIdentifierStructKey", literal: `Record{"Count": 1}`, want: gotypes.Typ[gotypes.Invalid]},
++		{name: "ExtraStructElement", literal: `Record{1, 2, 3}`, want: gotypes.Typ[gotypes.Invalid]},
++		{name: "UnresolvedMapKey", literal: `map[string]int{missing: 1}`, want: gotypes.Typ[gotypes.Invalid]},
++		{name: "UnkeyedMapElement", literal: `map[string]int{1}`, want: gotypes.Typ[gotypes.Invalid]},
++		{name: "ImplicitArrayIndex", literal: `[4]int{2: 1, 2}`, want: gotypes.NewArray(gotypes.Typ[gotypes.Int], 4)},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			const filename = "main.xgo"
++			source, pos := typeDisplayTestSource(t, "type Record struct{ Count, Limit int }\nvar value = |"+tt.literal+"\n")
++			s := newTestServer(t, map[string][]byte{filename: []byte(source)})
++			t.Cleanup(s.Close)
++			ctx := newCompletionTestContext(t, s, filename, pos)
++			require.Len(t, ctx.astFile.Decls, 2)
++			decl := requireValueAs[*ast.GenDecl](t, ctx.astFile.Decls[1])
++			require.Len(t, decl.Specs, 1)
++			spec := requireValueAs[*ast.ValueSpec](t, decl.Specs[0])
++			require.Len(t, spec.Values, 1)
++			literal := requireValueAs[*ast.CompositeLit](t, spec.Values[0])
++			resolver := &autoPropertyResolver{proj: ctx.proj}
++
++			value := ctx.writtenCompositeValue(resolver, literal, nil)
++			if tt.want == nil {
++				assert.Nil(t, value.Type)
++			} else {
++				require.NotNil(t, value.Type)
++				assert.True(t, gotypes.Identical(tt.want, value.Type), "got %v, want %v", value.Type, tt.want)
++			}
++			assert.Zero(t, resolver.codeBuilder().InternalStack().Len())
++		})
++	}
++}
++
+ func TestServerTextDocumentCompletionIncompleteTypeDeclaration(t *testing.T) {
+ 	for _, tt := range []struct{ name, source string }{
+ 		{"OpeningBracket", "type Box["},
+@@ -255,6 +296,22 @@ var value string = dict[candidate|Text]()`, "candidateText", "candidateLength"},
+ 	}
+ }
+ 
++func TestServerTextDocumentCompletionIndexedFunctionCallee(t *testing.T) {
++	const filename = "main.xgo"
++	source, pos := typeDisplayTestSource(t, `import api "example.com/api"
++var fn func(func(int) string) string = api.Us|[func(int) string]
++`)
++	s := newGenericCompletionTestServer(t, newTestServer, filename, source)
++	_, err := s.getProj().TypeInfo()
++	require.ErrorContains(t, err, "Us")
++
++	item := completionItemByLabel(completionItemsAt(t, s, filename, pos), "Use")
++	require.NotNil(t, item)
++	require.NotNil(t, item.Documentation)
++	documentation := requireValueAs[MarkupContent](t, item.Documentation.Value)
++	assert.Contains(t, documentation.Value, "func Use(value func(int) string) string")
++}
++
+ func TestServerTextDocumentCompletionXGoxValueArguments(t *testing.T) {
+ 	const declarations = `import dep "example.com/dependency"
+ var candidateNumber int
+diff --git a/internal/server/definition.go b/internal/server/definition.go
+index 049fbbf..905bfec 100644
+--- a/internal/server/definition.go
++++ b/internal/server/definition.go
+@@ -8,11 +8,17 @@ import (
+ 	"github.com/goplus/xgolsw/xgo/xgoutil"
+ )
+ 
++// textDocumentDeclaration locates the symbol at the requested position, preferring its original source
++// declaration.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_declaration
+ func (s *Server) textDocumentDeclaration(params *DeclarationParams) (any, error) {
+ 	return s.documentSymbolLocation(params.TextDocumentPositionParams, true)
+ }
+ 
++// textDocumentDefinition locates the symbol at the requested position, preferring the implementation selected
++// for an overloaded call.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_definition
+ func (s *Server) textDocumentDefinition(params *DefinitionParams) (any, error) {
+ 	return s.documentSymbolLocation(params.TextDocumentPositionParams, false)
+@@ -66,6 +72,8 @@ func (s *Server) documentSymbolLocation(params TextDocumentPositionParams, prefe
+ 	return *loc, nil
+ }
+ 
++// textDocumentTypeDefinition locates the type declaration for the symbol at the requested position.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_typeDefinition
+ func (s *Server) textDocumentTypeDefinition(params *TypeDefinitionParams) (any, error) {
+ 	proj := s.requestProject()
+diff --git a/internal/server/diagnostic.go b/internal/server/diagnostic.go
+index 565d9d6..d0c8a2a 100644
+--- a/internal/server/diagnostic.go
++++ b/internal/server/diagnostic.go
+@@ -226,6 +226,8 @@ func diagnosticRange(proj *xgo.Project, pos, end token.Pos) (Range, bool) {
+ 	}, true
+ }
+ 
++// textDocumentDiagnostic returns a full diagnostic report for the requested document.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification#textDocument_diagnostic
+ func (s *Server) textDocumentDiagnostic(params *DocumentDiagnosticParams) (*DocumentDiagnosticReport, error) {
+ 	path, err := s.fromDocumentURI(params.TextDocument.URI)
+@@ -245,6 +247,8 @@ func (s *Server) textDocumentDiagnostic(params *DocumentDiagnosticParams) (*Docu
+ 	}}, nil
+ }
+ 
++// workspaceDiagnostic returns the workspace diagnostics grouped by document.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification#workspace_diagnostic
+ func (s *Server) workspaceDiagnostic(params *WorkspaceDiagnosticParams) (*WorkspaceDiagnosticReport, error) {
+ 	result, err := s.diagnosticsAt(s.requestProject())
+diff --git a/internal/server/document.go b/internal/server/document.go
+index 6a52c69..81572bc 100644
+--- a/internal/server/document.go
++++ b/internal/server/document.go
+@@ -11,6 +11,8 @@ import (
+ 	"github.com/goplus/xgolsw/xgo/xgoutil"
+ )
+ 
++// textDocumentDocumentLink returns links from the requested document to symbols and resources.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification#textDocument_documentLink
+ func (s *Server) textDocumentDocumentLink(params *DocumentLinkParams) ([]DocumentLink, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/format.go b/internal/server/format.go
+index 41bbf54..38f568b 100644
+--- a/internal/server/format.go
++++ b/internal/server/format.go
+@@ -19,6 +19,8 @@ import (
+ 	xerrors "github.com/qiniu/x/errors"
+ )
+ 
++// textDocumentFormatting returns an edit to replace the whole document when formatting changes its source.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification#textDocument_formatting
+ func (s *Server) textDocumentFormatting(params *DocumentFormattingParams) ([]TextEdit, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/format_test.go b/internal/server/format_test.go
+index eab8126..2b14c99 100644
+--- a/internal/server/format_test.go
++++ b/internal/server/format_test.go
+@@ -2219,6 +2219,36 @@ onStart => {
+ }
+ 
+ func TestFormatClassDecls(t *testing.T) {
++	t.Run("DeclarationsBeforeSyntaxError", func(t *testing.T) {
++		const filename = "main_fixture.gox"
++		const source = `func update() {}
++
++const Limit=1
++
++@track
++var broken int
++
++// A trailing declaration after the parse error.
++func trailing() {}
++`
++		s := newFrameworkTestServer(t, map[string][]byte{filename: []byte(source)})
++		t.Cleanup(s.Close)
++		proj := s.getProj()
++		file, err := proj.ASTFile(filename)
++		require.Error(t, err)
++		require.NotNil(t, file)
++		require.NotEmpty(t, file.Decls)
++		trailing := requireValueAs[*ast.FuncDecl](t, file.Decls[len(file.Decls)-1])
++		require.Equal(t, "trailing", trailing.Name.Name)
++
++		formatted, err := formatClassDecls(proj, filename)
++		require.NoError(t, err)
++		assert.Equal(t, `const Limit = 1
++
++func update() {}
++`, string(formatted))
++	})
++
+ 	t.Run("LineDirectives", func(t *testing.T) {
+ 		s := newFrameworkTestServer(t, map[string][]byte{
+ 			"main_fixture.gox": []byte(`func run() {
+diff --git a/internal/server/highlight.go b/internal/server/highlight.go
+index a3d595e..4e81882 100644
+--- a/internal/server/highlight.go
++++ b/internal/server/highlight.go
+@@ -6,6 +6,9 @@ import (
+ 	"github.com/goplus/xgolsw/xgo/types"
+ )
+ 
++// textDocumentDocumentHighlight highlights occurrences of the symbol at the requested position in the same
++// document.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_documentHighlight
+ func (s *Server) textDocumentDocumentHighlight(params *DocumentHighlightParams) (*[]DocumentHighlight, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/hover.go b/internal/server/hover.go
+index 4c7be16..bdb4c89 100644
+--- a/internal/server/hover.go
++++ b/internal/server/hover.go
+@@ -11,6 +11,8 @@ import (
+ 	"github.com/goplus/xgolsw/xgo/xgoutil"
+ )
+ 
++// textDocumentHover returns type information, documentation, or a resource preview at the requested position.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification#textDocument_hover
+ func (s *Server) textDocumentHover(params *HoverParams) (*Hover, error) {
+ 	markupKind := Markdown
+diff --git a/internal/server/hover_test.go b/internal/server/hover_test.go
+index 91d5674..5be9e4d 100644
+--- a/internal/server/hover_test.go
++++ b/internal/server/hover_test.go
+@@ -1685,6 +1685,31 @@ func run() {
+ 		assert.NotContains(t, hover.Contents.Value, "First member documentation.")
+ 	})
+ 
++	t.Run("UnresolvedEnumInitializer", func(t *testing.T) {
++		const filename = "main.xgo"
++		source, pos := typeDisplayTestSource(t, `type Mode const (
++	// Broken is still being edited.
++	Bro|ken = missing
++)
++`)
++		s := newTestServer(t, map[string][]byte{filename: []byte(source)})
++		t.Cleanup(s.Close)
++		_, err := s.getProj().TypeInfo()
++		require.ErrorContains(t, err, "missing")
++
++		hover, err := s.textDocumentHover(&HoverParams{
++			TextDocumentPositionParams: TextDocumentPositionParams{
++				TextDocument: TextDocumentIdentifier{URI: s.toDocumentURI(filename)},
++				Position:     pos,
++			},
++		})
++		require.NoError(t, err)
++		require.NotNil(t, hover)
++		assert.Contains(t, hover.Contents.Value, "const Broken")
++		assert.Contains(t, hover.Contents.Value, "Broken is still being edited.")
++		assert.Equal(t, Range{Start: Position{Line: 2, Character: 1}, End: Position{Line: 2, Character: 7}}, hover.Range)
++	})
++
+ 	t.Run("LocalEnumMember", func(t *testing.T) {
+ 		m := map[string][]byte{
+ 			"main.xgo": []byte(`func run() {
+diff --git a/internal/server/implementation.go b/internal/server/implementation.go
+index 32970c0..a4b7acc 100644
+--- a/internal/server/implementation.go
++++ b/internal/server/implementation.go
+@@ -10,6 +10,9 @@ import (
+ 	"github.com/goplus/xgolsw/xgo/xgoutil"
+ )
+ 
++// textDocumentImplementation returns implementation locations for an interface or interface method, or the
++// definition location for other symbols.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_implementation
+ func (s *Server) textDocumentImplementation(params *ImplementationParams) (any, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/initialize.go b/internal/server/initialize.go
+index d8fc6ee..5f4c409 100644
+--- a/internal/server/initialize.go
++++ b/internal/server/initialize.go
+@@ -36,6 +36,7 @@ func serverCapabilities(params *InitializeParams) ServerCapabilities {
+ 		},
+ 		CompletionProvider: &protocol.CompletionOptions{
+ 			TriggerCharacters: []string{"."},
++			ResolveProvider:   supportsCompletionDocumentationResolve(textDocument.Completion),
+ 		},
+ 		HoverProvider: &protocol.Or_ServerCapabilities_hoverProvider{Value: true},
+ 		SignatureHelpProvider: &protocol.SignatureHelpOptions{
+@@ -81,6 +82,12 @@ func serverCapabilities(params *InitializeParams) ServerCapabilities {
+ 	return capabilities
+ }
+ 
++// supportsCompletionDocumentationResolve reports whether the client opted into resolving completion documentation.
++func supportsCompletionDocumentationResolve(capabilities CompletionClientCapabilities) bool {
++	support := capabilities.CompletionItem.ResolveSupport
++	return support != nil && slices.Contains(support.Properties, "documentation")
++}
++
+ // semanticTokensServerCapabilities returns semantic token options supported by
+ // both client and server.
+ func semanticTokensServerCapabilities(client protocol.SemanticTokensClientCapabilities) (protocol.SemanticTokensOptions, bool) {
+diff --git a/internal/server/inlay_hint.go b/internal/server/inlay_hint.go
+index a8ffea7..5291f74 100644
+--- a/internal/server/inlay_hint.go
++++ b/internal/server/inlay_hint.go
+@@ -12,6 +12,8 @@ import (
+ 	"github.com/goplus/xgolsw/xgo/xgoutil"
+ )
+ 
++// textDocumentInlayHint returns inlay hints for call arguments in the requested range.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_inlayHint
+ func (s *Server) textDocumentInlayHint(params *InlayHintParams) ([]InlayHint, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/input_slot_test.go b/internal/server/input_slot_test.go
+index 5a31740..7f4676b 100644
+--- a/internal/server/input_slot_test.go
++++ b/internal/server/input_slot_test.go
+@@ -585,6 +585,27 @@ func main() {
+ 		assert.Equal(t, int64(1), slot.Input.Value)
+ 	})
+ 
++	t.Run("XGoUnitDecimalValue", func(t *testing.T) {
++		const filename = "main.xgo"
++		s := newXGoUnitTestServer(t, `import "example.com/unit"
++
++func pause(seconds unit.Seconds) {}
++
++/* `+"\U0001f600"+` */ pause 2.5s
++`)
++		t.Cleanup(s.Close)
++		requireNoDiagnostics(t, s)
++
++		slots, err := s.xgoGetInputSlots([]XGoGetInputSlotsParams{
++			{TextDocument: TextDocumentIdentifier{URI: s.toDocumentURI(filename)}},
++		})
++		require.NoError(t, err)
++		require.Len(t, slots, 1)
++		assert.Equal(t, XGoInput{Kind: XGoInputKindInPlace, Type: XGoInputTypeDecimal, Value: 2.5}, slots[0].Input)
++		assert.Equal(t, XGoInputTypeDecimal, slots[0].Accept.Type)
++		assert.Equal(t, Range{Start: Position{Line: 4, Character: 15}, End: Position{Line: 4, Character: 18}}, slots[0].Range)
++	})
++
+ 	t.Run("XGoUnitImportedAliasFallbackValue", func(t *testing.T) {
+ 		s := newXGoUnitTestServer(t, `import "example.com/unit"
+ 
+@@ -1191,6 +1212,23 @@ func main() {
+ 			assert.NotEmpty(t, got.Range)
+ 		})
+ 	}
++
++	t.Run("UnsupportedOperand", func(t *testing.T) {
++		for _, tt := range []struct{ name, expr string }{
++			{"FractionalComplement", "^1.5"},
++			{"NegatedString", `-"value"`},
++			{"ComplexLiteral", "+1i"},
++			{"UnresolvedIdentifier", "+missing"},
++			{"NestedArithmetic", "-(1 + 2)"},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				ctx, value := inputSlotTestValue(t, tt.expr)
++				expr := requireValueAs[*ast.UnaryExpr](t, value)
++
++				assert.Nil(t, createValueInputSlotFromUnaryExpr(ctx, expr, nil))
++			})
++		}
++	})
+ }
+ 
+ func TestIsBlank(t *testing.T) {
+@@ -1485,6 +1523,20 @@ func main() {
+ 	})
+ }
+ 
++func TestCreateValueInputSlotFromNumberUnitLit(t *testing.T) {
++	for _, tt := range []struct{ name, literal string }{
++		{"IntegerOverflow", "9223372036854775808ms"},
++		{"DecimalOverflow", "1e9999ms"},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			ctx, value := inputSlotTestValue(t, tt.literal)
++			lit := requireValueAs[*ast.NumberUnitLit](t, value)
++
++			assert.Nil(t, createValueInputSlotFromNumberUnitLit(ctx, lit, nil))
++		})
++	}
++}
++
+ func TestCreateValueInputSlotFromIdent(t *testing.T) {
+ 	m := map[string][]byte{
+ 		"main.xgo": []byte(`var regularVar int
+@@ -1885,6 +1937,21 @@ func inputSlotTestContext(t *testing.T, s *Server, filename string) *inputSlotCo
+ 	return ctx
+ }
+ 
++func inputSlotTestValue(t *testing.T, expression string) (*inputSlotContext, ast.Expr) {
++	t.Helper()
++
++	const filename = "main.xgo"
++	s := newTestServer(t, map[string][]byte{filename: []byte("var value = " + expression + "\n")})
++	t.Cleanup(s.Close)
++	ctx := inputSlotTestContext(t, s, filename)
++	require.Len(t, ctx.astFile.Decls, 1)
++	decl := requireValueAs[*ast.GenDecl](t, ctx.astFile.Decls[0])
++	require.Len(t, decl.Specs, 1)
++	spec := requireValueAs[*ast.ValueSpec](t, decl.Specs[0])
++	require.Len(t, spec.Values, 1)
++	return ctx, spec.Values[0]
++}
++
+ func inputSlotLargeListFiles(elementCount int) map[string][]byte {
+ 	source := "func list(values ...any) {}\n" +
+ 		`list("value"` + strings.Repeat(`, "value"`, elementCount-1) + ")\n"
+diff --git a/internal/server/message_error_test.go b/internal/server/message_error_test.go
+index 5eb1423..cf82a1a 100644
+--- a/internal/server/message_error_test.go
++++ b/internal/server/message_error_test.go
+@@ -2,7 +2,9 @@ package server
+ 
+ import (
+ 	"encoding/json"
++	"net/url"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/goplus/xgolsw/jsonrpc2"
+ 	"github.com/goplus/xgolsw/protocol"
+@@ -66,6 +68,52 @@ func TestServerHandleMessageInvalidCalls(t *testing.T) {
+ 	}
+ }
+ 
++func TestServerHandleMessageInvalidDocumentURI(t *testing.T) {
++	document := TextDocumentIdentifier{URI: "file:///bad%XX.xgo"}
++	position := TextDocumentPositionParams{TextDocument: document}
++	for _, tt := range []struct {
++		name   string
++		method string
++		params any
++	}{
++		{
++			name:   "Completion",
++			method: "textDocument/completion",
++			params: CompletionParams{TextDocumentPositionParams: position},
++		},
++		{
++			name:   "TypeDefinition",
++			method: "textDocument/typeDefinition",
++			params: TypeDefinitionParams{TextDocumentPositionParams: position},
++		},
++		{
++			name:   "Formatting",
++			method: "textDocument/formatting",
++			params: DocumentFormattingParams{
++				TextDocument: document,
++				Options:      protocol.FormattingOptions{TabSize: 4, InsertSpaces: true},
++			},
++		},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			s := newTestServer(t, map[string][]byte{"main.xgo": []byte("echo 1\n")})
++			t.Cleanup(s.Close)
++			replier := newMockReplier()
++			s.replier = replier
++			initializeServerForTest(t, s, replier)
++
++			id := jsonrpc2.NewStringID("invalid-document")
++			call, err := jsonrpc2.NewCall(id, tt.method, tt.params)
++			require.NoError(t, err)
++			require.NoError(t, s.HandleMessage(call))
++			response := replier.waitForResponse(id, 5*time.Second)
++			require.NotNil(t, response)
++			assert.ErrorContains(t, response.Err(), "failed to decode document URI")
++			assert.ErrorIs(t, response.Err(), url.EscapeError("%XX"))
++		})
++	}
++}
++
+ func TestServerHandleMessageInvalidNotifications(t *testing.T) {
+ 	for _, tt := range []struct{ name, method, wantErr string }{
+ 		{"CancelRequest", "$/cancelRequest", "failed to parse cancelRequest params"},
+diff --git a/internal/server/property_test.go b/internal/server/property_test.go
+index 86d90eb..e32b57e 100644
+--- a/internal/server/property_test.go
++++ b/internal/server/property_test.go
+@@ -562,6 +562,49 @@ const Limit = 1
+ 	}
+ }
+ 
++func TestMemberCandidates(t *testing.T) {
++	const source = `type Base struct { Count, Limit int }
++type Record struct {
++	Base
++	Name string
++}
++
++func (Record) Size() int { return 1 }
++
++type Reader interface {
++	Read() int
++	Write() int
++}
++`
++	for _, tt := range []struct {
++		name  string
++		owner string
++		stop  string
++		want  []string
++	}{
++		{name: "StopAtNamedMethod", owner: "Record", stop: "Size", want: []string{"Size"}},
++		{name: "StopAtStructField", owner: "Record", stop: "Base", want: []string{"Size", "Base"}},
++		{name: "StopAtPromotedField", owner: "Record", stop: "Count", want: []string{"Size", "Base", "Name", "Count"}},
++		{name: "StopAtInterfaceMethod", owner: "Reader", stop: "Read", want: []string{"Read"}},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			s := newTestServer(t, map[string][]byte{"main.xgo": []byte(source)})
++			t.Cleanup(s.Close)
++			info, err := s.getProj().TypeInfo()
++			require.NoError(t, err)
++			owner := requirePropertyTestType(t, info.Pkg, tt.owner)
++			var names []string
++			for obj := range memberCandidates(owner) {
++				names = append(names, obj.Name())
++				if obj.Name() == tt.stop {
++					break
++				}
++			}
++			assert.Equal(t, tt.want, names)
++		})
++	}
++}
++
+ func TestMemberTypeName(t *testing.T) {
+ 	t.Run("ClassMembers", func(t *testing.T) {
+ 		s := newFrameworkTestServer(t, map[string][]byte{
+diff --git a/internal/server/reference.go b/internal/server/reference.go
+index b492df0..d8e36d5 100644
+--- a/internal/server/reference.go
++++ b/internal/server/reference.go
+@@ -8,6 +8,9 @@ import (
+ 	"github.com/goplus/xgolsw/xgo/xgoutil"
+ )
+ 
++// textDocumentReferences finds references to the symbol at the requested position and includes its declaration
++// when requested.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_references
+ func (s *Server) textDocumentReferences(params *ReferenceParams) ([]Location, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/rename.go b/internal/server/rename.go
+index 5267278..37c924c 100644
+--- a/internal/server/rename.go
++++ b/internal/server/rename.go
+@@ -20,6 +20,8 @@ import (
+ 	xerrors "github.com/qiniu/x/errors"
+ )
+ 
++// textDocumentPrepareRename returns the source range that can be renamed at the requested position.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_prepareRename
+ func (s *Server) textDocumentPrepareRename(params *PrepareRenameParams) (*Range, error) {
+ 	proj := s.requestProject()
+@@ -58,6 +60,8 @@ func (s *Server) textDocumentPrepareRename(params *PrepareRenameParams) (*Range,
+ 	return new(RangeForNode(proj, ident)), nil
+ }
+ 
++// textDocumentRename validates a symbol rename and returns the workspace edits to apply it.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_rename
+ func (s *Server) textDocumentRename(params *RenameParams) (*WorkspaceEdit, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/semantic_token.go b/internal/server/semantic_token.go
+index 17391b1..0525096 100644
+--- a/internal/server/semantic_token.go
++++ b/internal/server/semantic_token.go
+@@ -85,6 +85,8 @@ func semanticTokenLegendStrings[T ~string](legend []T) []string {
+ 	return values
+ }
+ 
++// textDocumentSemanticTokensFull returns semantic tokens for the entire requested document.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_semanticTokens
+ func (s *Server) textDocumentSemanticTokensFull(params *SemanticTokensParams) (*SemanticTokens, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/server.go b/internal/server/server.go
+index a127b39..f603c0a 100644
+--- a/internal/server/server.go
++++ b/internal/server/server.go
+@@ -2,6 +2,7 @@ package server
+ 
+ import (
+ 	"context"
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"maps"
+@@ -57,6 +58,7 @@ type Server struct {
+ 	clientCapabilities ClientCapabilities
+ 	initializeCalled   bool
+ 	initialized        bool
++	completionDocs     completionDocumentationCache
+ 	projectMu          sync.Mutex
+ 	providerSequence   atomic.Uint64
+ 	providerSnapshot   providerSnapshot
+@@ -111,6 +113,7 @@ func New(
+ // Analysis already running may finish, but its messages are discarded.
+ func (s *Server) Close() {
+ 	s.cancel(ErrClosed)
++	s.completionDocs.clear()
+ 	s.projectMu.Lock()
+ 	clear(s.pendingDiagnostics)
+ 	s.projectMu.Unlock()
+@@ -150,9 +153,9 @@ func (s *Server) handleCall(c *jsonrpc2.Call) error {
+ 		if err := s.beginInitialize(); err != nil {
+ 			return s.replyError(c.ID(), err)
+ 		}
+-		s.runForCallWithReplyHook(c, func() (any, error) {
++		s.runForCallWithReplyHooks(c, func() (any, error) {
+ 			return s.initialize(&params)
+-		}, s.finishInitialize)
++		}, s.finishInitialize, nil)
+ 		return nil
+ 	}
+ 
+@@ -178,8 +181,19 @@ func (s *Server) handleCall(c *jsonrpc2.Call) error {
+ 		if err := UnmarshalJSON(c.Params(), &params); err != nil {
+ 			return s.replyParseError(c.ID(), err)
+ 		}
++		s.runCompletionCall(c, &params)
++	case "completionItem/resolve":
++		// Preserve fields outside the subset of CompletionItem the server emits.
++		var item map[string]json.RawMessage
++		if err := UnmarshalJSON(c.Params(), &item); err != nil {
++			return s.replyError(c.ID(), jsonrpc2.ErrInvalidParams)
++		}
++		var label *string
++		if err := UnmarshalJSON(item["label"], &label); err != nil || label == nil {
++			return s.replyError(c.ID(), jsonrpc2.ErrInvalidParams)
++		}
+ 		s.runForCall(c, func() (any, error) {
+-			return s.textDocumentCompletion(&params)
++			return s.completionItemResolve(item)
+ 		})
+ 	case "textDocument/signatureHelp":
+ 		var params SignatureHelpParams
+@@ -527,53 +541,57 @@ func (s *Server) wrapWithMetrics(msg jsonrpc2.Message, fn func() (any, error)) f
+ 
+ // runForCall runs a function for a call message and replies with the result or error.
+ func (s *Server) runForCall(call *jsonrpc2.Call, fn func() (any, error)) {
+-	s.runForCallWithReplyHook(call, fn, nil)
++	s.runForCallWithReplyHooks(call, fn, nil, nil)
+ }
+ 
+-// runForCallWithReplyHook runs a function for a call message and replies with
+-// the result or error. If beforeReply is not nil, it runs once after the
+-// response outcome is known and before the response is sent to the client.
+-func (s *Server) runForCallWithReplyHook(call *jsonrpc2.Call, fn func() (any, error), beforeReply func(error)) {
++// runForCallWithReplyHooks runs a function and replies with its result or error.
++// The optional beforeReply hook receives the call error, cancellation cause,
++// or encoding error before delivery. If the call produces an encoded response,
++// the optional afterReply hook receives its delivery error after the send attempt.
++func (s *Server) runForCallWithReplyHooks(call *jsonrpc2.Call, fn func() (any, error), beforeReply, afterReply func(error)) {
++	id := call.ID()
+ 	ctx, cancelCauseFunc := context.WithCancelCause(s.ctx)
+-	s.cancelCauseFuncs.Store(call.ID(), cancelCauseFunc)
++	s.cancelCauseFuncs.Store(id, cancelCauseFunc)
+ 	wrap := s.wrapWithMetrics(call, fn)
+-	go func() (err error) {
++	go func() {
+ 		defer cancelCauseFunc(nil)
+-		runBeforeReply := func(replyErr error) {
+-			if beforeReply == nil {
+-				return
++		response, callErr := func() (*jsonrpc2.Response, error) {
++			// A reply can start another request with the same ID.
++			defer s.cancelCauseFuncs.Delete(id)
++
++			if ctx.Err() != nil {
++				return nil, context.Cause(ctx)
+ 			}
+-			hook := beforeReply
+-			beforeReply = nil
+-			hook(replyErr)
+-		}
+-		defer func() {
+-			s.cancelCauseFuncs.Delete(call.ID())
++			s.scheduler.Sched() // Allow cancellation notifications to run.
++			if ctx.Err() != nil {
++				return nil, context.Cause(ctx)
++			}
++
++			result, callErr := wrap()
++			if ctx.Err() != nil {
++				return nil, context.Cause(ctx)
++			}
++			response, err := jsonrpc2.NewResponse(id, result, callErr)
+ 			if err != nil {
+-				runBeforeReply(err)
+-				s.replyError(call.ID(), err)
++				return nil, err
+ 			}
++			return response, callErr
+ 		}()
+ 
+-		if ctx.Err() != nil {
+-			return context.Cause(ctx)
++		if beforeReply != nil {
++			beforeReply(callErr)
+ 		}
+-		s.scheduler.Sched() // Do scheduling to receive (cancel) notifications on the fly.
+-		if ctx.Err() != nil {
+-			err = context.Cause(ctx)
+-			return err
++		if response == nil {
++			s.replyError(id, callErr)
++			return
+ 		}
+-
+-		result, callErr := wrap()
+-		if ctx.Err() != nil {
+-			return context.Cause(ctx)
++		err := s.replyMessage(response)
++		if afterReply != nil {
++			afterReply(err)
+ 		}
+-		resp, err := jsonrpc2.NewResponse(call.ID(), result, callErr)
+ 		if err != nil {
+-			return err
++			s.replyError(id, err)
+ 		}
+-		runBeforeReply(callErr)
+-		return s.replyMessage(resp)
+ 	}()
+ }
+ 
+@@ -594,6 +612,8 @@ var (
+ 	requestCancelled = jsonrpc2.NewError(int64(RequestCancelled), "Request cancelled")
+ )
+ 
++// cancelRequest signals cancellation to the pending request with the given ID.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#cancelRequest
+ func (s *Server) cancelRequest(params *CancelParams) error {
+ 	if params == nil {
+diff --git a/internal/server/server_test.go b/internal/server/server_test.go
+index e8ef51d..89ec984 100644
+--- a/internal/server/server_test.go
++++ b/internal/server/server_test.go
+@@ -408,6 +408,48 @@ println x
+ 		assert.Contains(t, wireErr2.Message, "Request cancelled")
+ 	})
+ 
++	t.Run("ReuseIDDuringReply", func(t *testing.T) {
++		synctest.Test(t, func(t *testing.T) {
++			s := newTestServer(t, nil)
++			t.Cleanup(s.Close)
++			id := jsonrpc2.NewStringID("reused")
++			next, err := jsonrpc2.NewCall(id, "shutdown", nil)
++			require.NoError(t, err)
++			scheduler := newBlockingScheduler()
++			release := sync.OnceFunc(func() { close(scheduler.release) })
++			t.Cleanup(release)
++			replier := newReentrantResponseReplier(id, func() error {
++				s.scheduler = scheduler
++				return s.HandleMessage(next)
++			})
++			s.replier = replier
++
++			first, err := jsonrpc2.NewCall(id, "initialize", InitializeParams{})
++			require.NoError(t, err)
++			require.NoError(t, s.HandleMessage(first))
++			firstReply := replier.waitForResponse(id, time.Second)
++			require.NotNil(t, firstReply)
++			require.NoError(t, firstReply.Err())
++			synctest.Wait()
++			require.NoError(t, replier.Err())
++
++			cancel, err := jsonrpc2.NewNotification("$/cancelRequest", CancelParams{ID: "reused"})
++			require.NoError(t, err)
++			require.NoError(t, s.HandleMessage(cancel))
++			release()
++			synctest.Wait()
++
++			var replies []*jsonrpc2.Response
++			for _, message := range replier.getMessages() {
++				if reply, ok := message.(*jsonrpc2.Response); ok && reply.ID() == id {
++					replies = append(replies, reply)
++				}
++			}
++			require.Len(t, replies, 2)
++			assert.ErrorIs(t, replies[1].Err(), requestCancelled)
++		})
++	})
++
+ 	t.Run("CancelRequestWithInvalidID", func(t *testing.T) {
+ 		files := map[string][]byte{
+ 			"main.xgo": []byte(`var x = 100`),
+@@ -433,6 +475,38 @@ println x
+ 	})
+ }
+ 
++func TestServerRunForCallWithReplyHooksEncodingFailure(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		s := newTestServer(t, nil)
++		t.Cleanup(s.Close)
++		replier := newMockReplier()
++		s.replier = replier
++		call, err := jsonrpc2.NewCall(jsonrpc2.NewStringID("encode-failure"), "test/encoding", nil)
++		require.NoError(t, err)
++
++		var beforeReply []error
++		var afterReply []error
++		s.runForCallWithReplyHooks(call, func() (any, error) {
++			return func() {}, nil
++		}, func(err error) {
++			beforeReply = append(beforeReply, err)
++		}, func(err error) {
++			afterReply = append(afterReply, err)
++		})
++
++		reply := replier.waitForResponse(call.ID(), time.Second)
++		require.NotNil(t, reply)
++		synctest.Wait()
++		var encodingErr *json.UnsupportedTypeError
++		require.ErrorAs(t, reply.Err(), &encodingErr)
++		require.Len(t, beforeReply, 1)
++		assert.ErrorIs(t, beforeReply[0], encodingErr)
++		assert.Empty(t, afterReply)
++		_, active := s.cancelCauseFuncs.Load(call.ID())
++		assert.False(t, active)
++	})
++}
++
+ func TestServerClose(t *testing.T) {
+ 	for _, stage := range []string{"BeforeScheduling", "DuringScheduling", "DuringSchedulingSleep", "DuringAnalysis"} {
+ 		t.Run(stage, func(t *testing.T) {
+@@ -453,14 +527,14 @@ func TestServerClose(t *testing.T) {
+ 				}
+ 				var ran bool
+ 				completed := make(chan error, 1)
+-				s.runForCallWithReplyHook(call, func() (any, error) {
++				s.runForCallWithReplyHooks(call, func() (any, error) {
+ 					ran = true
+ 					if stage == "DuringAnalysis" {
+ 						close(entered)
+ 						<-resume
+ 					}
+ 					return nil, nil
+-				}, func(err error) { completed <- err })
++				}, func(err error) { completed <- err }, nil)
+ 				switch stage {
+ 				case "DuringSchedulingSleep":
+ 					synctest.Wait()
+diff --git a/internal/server/signature.go b/internal/server/signature.go
+index feeb8f9..5b3a97f 100644
+--- a/internal/server/signature.go
++++ b/internal/server/signature.go
+@@ -16,6 +16,9 @@ import (
+ 
+ const autoclosureParamDocumentation = "Deferred expression. The callee controls when and how often it is evaluated."
+ 
++// textDocumentSignatureHelp returns callable signatures and active parameter information for the requested
++// position.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_signatureHelp
+ func (s *Server) textDocumentSignatureHelp(params *SignatureHelpParams) (*SignatureHelp, error) {
+ 	filename, err := s.fromDocumentURI(params.TextDocument.URI)
+diff --git a/internal/server/signature_test.go b/internal/server/signature_test.go
+index 110a168..2857487 100644
+--- a/internal/server/signature_test.go
++++ b/internal/server/signature_test.go
+@@ -11,7 +11,11 @@ import (
+ 
+ func TestServerTextDocumentSignatureHelp(t *testing.T) {
+ 	t.Run("OverloadTypeArguments", func(t *testing.T) {
+-		const imports = "import dep \"example.com/dependency\"\n"
++		const (
++			imports           = "import dep \"example.com/dependency\"\n"
++			tailSignature     = "collectTailOrLabelled(A Type, first A, tail ...B) []B"
++			labelledSignature = "collectTailOrLabelled(A Type, first A, label string, tail ...B) []B"
++		)
+ 		for _, tt := range []struct {
+ 			name, call      string
+ 			wantLabels      []string
+@@ -40,9 +44,23 @@ func TestServerTextDocumentSignatureHelp(t *testing.T) {
+ 			{name: "InferredDependentValueWithIncompatibleArgument", call: `(dep.joinSlicesOrPair)(int, []int{1}, "te|xt")`, incomplete: true,
+ 				wantLabels: []string{"joinSlicesOrPair(A Type, first S, second S) S"}, activeParameter: 2},
+ 			{name: "InferredVariadicExpansion", call: `(dep.collectTailOrLabel|led)(int, 1, [][]int{{2}}...)`,
+-				wantLabels: []string{"collectTailOrLabelled(A Type, first A, tail ...B) []B"}},
++				wantLabels: []string{tailSignature}},
+ 			{name: "InferredVariadicTailWithEditedFirstElement", call: `(dep.collectTailOrLabelled)(int, 1, mis|sing, []int{2})`, incomplete: true,
+-				wantLabels: []string{"collectTailOrLabelled(A Type, first A, tail ...B) []B", "collectTailOrLabelled(A Type, first A, label string, tail ...B) []B"}, activeParameter: 2},
++				wantLabels: []string{tailSignature, labelledSignature}, activeParameter: 2},
++			{
++				name:            "InferredVariadicTailBeforeUnresolvedArgument",
++				call:            `(dep.collectTailOrLabelled)(int, 1,| missing, []int{2})`,
++				wantLabels:      []string{tailSignature, labelledSignature},
++				activeParameter: 2,
++				incomplete:      true,
++			},
++			{
++				name:            "InferredVariadicTailAfterUnresolvedArgument",
++				call:            `(dep.collectTailOrLabelled)(int, 1, missing, []int{2}, |)`,
++				wantLabels:      []string{tailSignature, labelledSignature},
++				activeParameter: 2,
++				incomplete:      true,
++			},
+ 			{name: "InferredVariadicTailFromFixedArgument", call: `(dep.compareSlicesOrPair)(int, []int{1}, []in|t{2})`,
+ 				wantLabels: []string{"compareSlicesOrPair(A Type, first S, others ...S) S"}, activeParameter: 2},
+ 			{name: "CheckedFirstArgument", call: "(dep.convertEither)(|1)",
+diff --git a/internal/server/spx_completion_test.go b/internal/server/spx_completion_test.go
+index f0a163b..713fb54 100644
+--- a/internal/server/spx_completion_test.go
++++ b/internal/server/spx_completion_test.go
+@@ -145,7 +145,7 @@ onStart => {
+ 			CompletionItemInsertText:       "getWidget",
+ 			CompletionItemKind:             FunctionCompletion,
+ 			CompletionItemInsertTextFormat: PlainTextTextFormat,
+-		}.completionItem(Markdown))
++		}.completionItem(Markdown, false))
+ 
+ 		mySpriteDotItems := completionItemsAt(t, s, "main.spx", Position{Line: 2, Character: 9})
+ 		assert.NotEmpty(t, mySpriteDotItems)
+diff --git a/internal/server/symbol_definition.go b/internal/server/symbol_definition.go
+index 377b605..f466e7a 100644
+--- a/internal/server/symbol_definition.go
++++ b/internal/server/symbol_definition.go
+@@ -93,26 +93,39 @@ func (def symbolDefinition) markupContent(kind MarkupKind) MarkupContent {
+ 	return MarkupContent{Kind: PlainText, Value: plainText}
+ }
+ 
++// completionDefinitionData groups the storage referenced by a symbol item.
++type completionDefinitionData struct {
++	definition XGoDefinitionIdentifier
++	format     InsertTextFormat
++	XGoCompletionItemData
++}
++
+ // completionItem constructs a [CompletionItem] from a rendered definition.
+-func (def symbolDefinition) completionItem(documentationKind MarkupKind) CompletionItem {
+-	// Keep the fields referenced by the completion item in one allocation.
+-	data := struct {
+-		definition XGoDefinitionIdentifier
+-		format     InsertTextFormat
+-		itemData   CompletionItemData
+-	}{
+-		definition: def.ID,
+-		format:     def.CompletionItemInsertTextFormat,
+-	}
+-	data.itemData.Definition = &data.definition
+-	return CompletionItem{
+-		Label:            def.CompletionItemLabel,
+-		Kind:             def.CompletionItemKind,
+-		Documentation:    completionDocumentation(def.markupContent(documentationKind)),
+-		InsertText:       def.CompletionItemInsertText,
+-		InsertTextFormat: &data.format,
+-		Data:             &data.itemData,
+-	}
++func (def symbolDefinition) completionItem(documentationKind MarkupKind, deferDocumentation bool) CompletionItem {
++	item := CompletionItem{
++		Label:      def.CompletionItemLabel,
++		Kind:       def.CompletionItemKind,
++		InsertText: def.CompletionItemInsertText,
++	}
++	var data *completionDefinitionData
++	if deferDocumentation &&
++		(documentationKind != PlainText || len(def.Overview)+len(def.Detail) > shortCompletionDocumentationBytes) {
++		deferred := &deferredCompletionItemData{
++			overview: def.Overview,
++			detail:   def.Detail,
++		}
++		data = &deferred.completionDefinitionData
++		item.Data = deferred
++	} else {
++		data = new(completionDefinitionData)
++		item.Data = &data.XGoCompletionItemData
++		item.Documentation = completionDocumentation(def.markupContent(documentationKind))
++	}
++	data.definition = def.ID
++	data.format = def.CompletionItemInsertTextFormat
++	data.Definition = &data.definition
++	item.InsertTextFormat = &data.format
++	return item
+ }
+ 
+ // definitionsForPkg describes the exported symbols of the given package.
+diff --git a/internal/server/unit_test.go b/internal/server/unit_test.go
+index 7435f05..5944d47 100644
+--- a/internal/server/unit_test.go
++++ b/internal/server/unit_test.go
+@@ -303,3 +303,36 @@ client.Run count = 2|cm
+ 	require.NotNil(t, hover)
+ 	assert.Contains(t, hover.Contents.Value, "unit `cm` for `unit.Distance`")
+ }
++
++func TestSameXGoUnitExpectedType(t *testing.T) {
++	const pkgPath = "example.com/units"
++	for _, tt := range []struct {
++		name      string
++		otherPath string
++		otherName string
++		want      bool
++	}{
++		{name: "SeparateImportsOfSameType", otherPath: pkgPath, otherName: "Seconds", want: true},
++		{name: "TypesFromDifferentPackages", otherPath: "example.com/other", otherName: "Seconds"},
++		{name: "DifferentAliasesOfSameBasicType", otherPath: pkgPath, otherName: "Meters"},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			first := gotypes.NewPackage(pkgPath, "units")
++			other := gotypes.NewPackage(tt.otherPath, "units")
++			a := gotypes.NewAlias(gotypes.NewTypeName(token.NoPos, first, "Seconds", nil), gotypes.Typ[gotypes.Float64])
++			b := gotypes.NewAlias(gotypes.NewTypeName(token.NoPos, other, tt.otherName, nil), gotypes.Typ[gotypes.Float64])
++			assert.Equal(t, tt.want, sameXGoUnitExpectedType(a, b))
++		})
++	}
++
++	t.Run("BasicTypes", func(t *testing.T) {
++		assert.True(t, sameXGoUnitExpectedType(gotypes.Typ[gotypes.Float64], gotypes.Typ[gotypes.Float64]))
++		assert.False(t, sameXGoUnitExpectedType(gotypes.Typ[gotypes.Float64], gotypes.Typ[gotypes.Int]))
++	})
++
++	t.Run("MissingType", func(t *testing.T) {
++		pkg := gotypes.NewPackage(pkgPath, "units")
++		seconds := gotypes.NewAlias(gotypes.NewTypeName(token.NoPos, pkg, "Seconds", nil), gotypes.Typ[gotypes.Float64])
++		assert.False(t, sameXGoUnitExpectedType(seconds, nil))
++	})
++}
+diff --git a/internal/server/value_context_test.go b/internal/server/value_context_test.go
+index 4f785de..d85b109 100644
+--- a/internal/server/value_context_test.go
++++ b/internal/server/value_context_test.go
+@@ -1,8 +1,11 @@
+ package server
+ 
+ import (
++	gotypes "go/types"
+ 	"testing"
+ 
++	"github.com/goplus/xgo/ast"
++	"github.com/goplus/xgolsw/xgo/xgoutil"
+ 	"github.com/stretchr/testify/assert"
+ 	"github.com/stretchr/testify/require"
+ )
+@@ -315,3 +318,113 @@ use(Config{Value: "value"})
+ 		})
+ 	}
+ }
++
++func TestLiteralElementTypes(t *testing.T) {
++	type element struct {
++		value string
++		typ   gotypes.Type
++	}
++	for _, tt := range []struct {
++		name   string
++		source string
++		want   []element
++	}{
++		{
++			name:   "StopAfterTupleElement",
++			source: "type Pair (count int, name string)\nvar value Pair = (1, \"first\")\n",
++			want:   []element{{value: "1", typ: gotypes.Typ[gotypes.Int]}},
++		},
++		{
++			name:   "StopAfterMapKey",
++			source: `var value = map[string]int{"first": 1, "second": 2}`,
++			want:   []element{{value: `"first"`, typ: gotypes.Typ[gotypes.String]}},
++		},
++		{
++			name:   "StopAfterMapValue",
++			source: `var value = map[string]int{"first": 1, "second": 2}`,
++			want: []element{
++				{value: `"first"`, typ: gotypes.Typ[gotypes.String]},
++				{value: "1", typ: gotypes.Typ[gotypes.Int]},
++			},
++		},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			const filename = "main.xgo"
++			s := newTestServer(t, map[string][]byte{filename: []byte(tt.source)})
++			t.Cleanup(s.Close)
++			proj := s.getProj()
++			info, err := proj.TypeInfo()
++			require.NoError(t, err)
++			file, err := proj.ASTFile(filename)
++			require.NoError(t, err)
++			require.NotEmpty(t, file.Decls)
++			decl := requireValueAs[*ast.GenDecl](t, file.Decls[len(file.Decls)-1])
++			require.Len(t, decl.Specs, 1)
++			spec := requireValueAs[*ast.ValueSpec](t, decl.Specs[0])
++			require.Len(t, spec.Names, 1)
++			require.Len(t, spec.Values, 1)
++			literal := spec.Values[0]
++			container := info.TypeOf(spec.Names[0])
++			require.NotNil(t, container)
++
++			var got []element
++			for elem, typ := range literalElementTypes(literal, container) {
++				value := requireValueAs[*ast.BasicLit](t, elem)
++				require.NotNil(t, typ)
++				got = append(got, element{value: value.Value, typ: typ})
++				if len(got) == len(tt.want) {
++					break
++				}
++			}
++			assert.Equal(t, tt.want, got)
++		})
++	}
++}
++
++func TestExpectedExprTypes(t *testing.T) {
++	for _, tt := range []struct {
++		name   string
++		source string
++		want   gotypes.Type
++	}{
++		{name: "StringIndex", source: "var text string\nvar _ = text[tar|get]", want: gotypes.Typ[gotypes.Int]},
++		{name: "NonIndexableValue", source: "var count int\nvar _ = count[tar|get]"},
++		{name: "UnresolvedIndexContainer", source: "var _ = missing[tar|get]"},
++		{name: "IndexedValue", source: "var values []int\nvar _ = val|ues[0]"},
++		{name: "SlicedValue", source: "var values []int\nvar _ = val|ues[:1]"},
++		{
++			name:   "ErrorWrapDefaultWithUnresolvedCall",
++			source: "var value string = missing()?: tar|get",
++			want:   gotypes.Typ[gotypes.String],
++		},
++		{name: "ArrayLiteralKey", source: "var _ = [2]int{tar|get: 1}", want: gotypes.Typ[gotypes.Int]},
++		{name: "MapLiteralKey", source: "var _ = map[string]int{tar|get: 1}", want: gotypes.Typ[gotypes.String]},
++		{name: "SliceElement", source: `var values []string = [tar|get, ""]`, want: gotypes.Typ[gotypes.String]},
++		{name: "MatrixElement", source: `var values [][]string = [tar|get; ""]`, want: gotypes.Typ[gotypes.String]},
++		{name: "UnresolvedSendChannel", source: "func run() { missing <- tar|get }"},
++		{name: "InvalidSendChannel", source: "var count int\nfunc run() { count <- tar|get }"},
++		{name: "SendTarget", source: "func run() { tar|get <- 1 }"},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			const filename = "main.xgo"
++			source, pos := typeDisplayTestSource(t, tt.source+"\n")
++			s := newTestServer(t, map[string][]byte{filename: []byte(source)})
++			t.Cleanup(s.Close)
++			ctx := newCompletionTestContext(t, s, filename, pos)
++			path, _ := xgoutil.PathEnclosingInterval(ctx.astFile, ctx.pos-1, ctx.pos)
++			require.NotEmpty(t, path)
++			require.IsType(t, (*ast.Ident)(nil), path[0])
++
++			got := expectedExprTypes(ctx.typeInfo, path)
++			if tt.want == nil {
++				assert.Empty(t, got)
++				return
++			}
++			assert.Equal(t, []gotypes.Type{tt.want}, got)
++		})
++	}
++
++	t.Run("EmptyPath", func(t *testing.T) {
++		assert.Empty(t, expectedExprTypes(nil, nil))
++	})
++}
+diff --git a/main_test.go b/main_test.go
+index 23781fa..1740c93 100644
+--- a/main_test.go
++++ b/main_test.go
+@@ -683,6 +683,40 @@ func (Item) Read() int { return 1 }
+ 	}
+ }
+ 
++func TestXGoLanguageServerHandleMessage(t *testing.T) {
++	const wantInvalidArity = "expected 1 argument"
++	for _, tt := range []struct {
++		name string
++		args []any
++		want string
++	}{
++		{name: "MissingArgument", want: wantInvalidArity},
++		{
++			name: "TooManyArguments",
++			args: []any{
++				map[string]any{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": map[string]any{}},
++				nil,
++			},
++			want: wantInvalidArity,
++		},
++		{name: "NonObjectMessage", args: []any{"initialize"}, want: "message argument must be an object"},
++		{name: "InvalidMessage", args: []any{map[string]any{"jsonrpc": "2.0"}}, want: "invalid request"},
++		{
++			name: "UnsupportedResponse",
++			args: []any{map[string]any{"jsonrpc": "2.0", "id": 1, "result": nil}},
++			want: "unsupported message type",
++		},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			handle, replies := newTestServer(t, "main.xgo", "echo 1\n", nil)
++			result := handle.Call("handleMessage", tt.args...)
++			require.True(t, result.InstanceOf(js.Global().Get("Error")))
++			assert.Contains(t, result.Get("message").String(), tt.want)
++			callTestServer(t, handle, replies, "initialize", map[string]any{"capabilities": map[string]any{}})
++		})
++	}
++}
++
+ func TestXGoLanguageServerReplyMessage(t *testing.T) {
+ 	notification, err := jsonrpc2.NewNotification("test", nil)
+ 	require.NoError(t, err)
+@@ -775,6 +809,23 @@ func TestXGoLanguageServerReplyMessage(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("EncodingError", func(t *testing.T) {
++		var called bool
++		reply := js.FuncOf(func(js.Value, []js.Value) any {
++			called = true
++			return nil
++		})
++		t.Cleanup(reply.Release)
++		s := &XGoLanguageServer{messageReplier: reply.Value}
++		message := struct {
++			jsonrpc2.Message
++			Value json.RawMessage `json:"value"`
++		}{Message: notification, Value: json.RawMessage("{")}
++		var marshalErr *json.MarshalerError
++		assert.ErrorAs(t, s.ReplyMessage(message), &marshalErr)
++		assert.False(t, called)
++	})
++
+ 	t.Run("ClientError", func(t *testing.T) {
+ 		response, err := jsonrpc2.NewResponse(jsonrpc2.NewIntID(1), padding, nil)
+ 		require.NoError(t, err)
+diff --git a/protocol/protocol.go b/protocol/protocol.go
+index ffdf5f9..5633114 100644
+--- a/protocol/protocol.go
++++ b/protocol/protocol.go
+@@ -23,9 +23,13 @@ import (
+ 
+ // -----------------------------------------------------------------------------
+ 
++// DocumentURI identifies a text document by URI.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification#documentUri
+ type DocumentURI string
+ 
++// URI represents a uniform resource identifier in an LSP message.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification#uri
+ type URI string
+ 
+@@ -94,6 +98,9 @@ type BaseSymbolInformation struct {
+ 	ContainerName string `json:"containerName,omitempty"`
+ }
+ 
++// CallHierarchyClientCapabilities reports whether the client supports dynamic registration for call hierarchy
++// requests.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#callHierarchyClientCapabilities
+@@ -210,6 +217,8 @@ type CallHierarchyRegistrationOptions struct {
+ 	StaticRegistrationOptions
+ }
+ 
++// CancelParams identifies the request targeted by a cancellation notification.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#cancelParams
+ type CancelParams struct {
+ 	// The request id to cancel.
+@@ -238,6 +247,8 @@ type ChangeAnnotation struct {
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#changeAnnotationIdentifier
+ type (
+ 	ChangeAnnotationIdentifier = string // (alias)
++	// ChangeAnnotationsSupportOptions reports whether the client groups change annotations with the same label.
++	//
+ 	// @since 3.18.0
+ 	//
+ 	// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#changeAnnotationsSupportOptions
+@@ -271,6 +282,8 @@ type ClientCapabilities struct {
+ 	Experimental interface{} `json:"experimental,omitempty"`
+ }
+ 
++// ClientCodeActionKindOptions lists the code action kinds the client recognizes.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientCodeActionKindOptions
+@@ -282,6 +295,8 @@ type ClientCodeActionKindOptions struct {
+ 	ValueSet []CodeActionKind `json:"valueSet"`
+ }
+ 
++// ClientCodeActionLiteralOptions describes the code action kinds the client supports as structured actions.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientCodeActionLiteralOptions
+@@ -291,6 +306,8 @@ type ClientCodeActionLiteralOptions struct {
+ 	CodeActionKind ClientCodeActionKindOptions `json:"codeActionKind"`
+ }
+ 
++// ClientCodeActionResolveOptions lists the code action properties the server may fill in during resolution.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientCodeActionResolveOptions
+@@ -299,6 +316,8 @@ type ClientCodeActionResolveOptions struct {
+ 	Properties []string `json:"properties"`
+ }
+ 
++// ClientCodeLensResolveOptions lists the code lens properties the server may fill in during resolution.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientCodeLensResolveOptions
+@@ -307,6 +326,9 @@ type ClientCodeLensResolveOptions struct {
+ 	Properties []string `json:"properties"`
+ }
+ 
++// ClientCompletionItemInsertTextModeOptions lists the insertion text modes the client supports for completion
++// items.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientCompletionItemInsertTextModeOptions
+@@ -314,6 +336,8 @@ type ClientCompletionItemInsertTextModeOptions struct {
+ 	ValueSet []InsertTextMode `json:"valueSet"`
+ }
+ 
++// ClientCompletionItemOptions describes the features the client supports on individual completion items.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientCompletionItemOptions
+@@ -365,6 +389,8 @@ type ClientCompletionItemOptions struct {
+ 	LabelDetailsSupport bool `json:"labelDetailsSupport,omitempty"`
+ }
+ 
++// ClientCompletionItemOptionsKind lists the completion item kinds the client recognizes.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientCompletionItemOptionsKind
+@@ -380,6 +406,9 @@ type ClientCompletionItemOptionsKind struct {
+ 	ValueSet []CompletionItemKind `json:"valueSet,omitempty"`
+ }
+ 
++// ClientCompletionItemResolveOptions lists the completion item properties the server may fill in during
++// resolution.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientCompletionItemResolveOptions
+@@ -388,6 +417,8 @@ type ClientCompletionItemResolveOptions struct {
+ 	Properties []string `json:"properties"`
+ }
+ 
++// ClientDiagnosticsTagOptions lists the diagnostic tags the client recognizes.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientDiagnosticsTagOptions
+@@ -396,6 +427,8 @@ type ClientDiagnosticsTagOptions struct {
+ 	ValueSet []DiagnosticTag `json:"valueSet"`
+ }
+ 
++// ClientFoldingRangeKindOptions lists the folding range kinds the client recognizes.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientFoldingRangeKindOptions
+@@ -407,6 +440,8 @@ type ClientFoldingRangeKindOptions struct {
+ 	ValueSet []FoldingRangeKind `json:"valueSet,omitempty"`
+ }
+ 
++// ClientFoldingRangeOptions reports whether the client supports custom text for a collapsed range.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientFoldingRangeOptions
+@@ -431,6 +466,8 @@ type ClientInfo struct {
+ 	Version string `json:"version,omitempty"`
+ }
+ 
++// ClientInlayHintResolveOptions lists the inlay hint properties the server may fill in during resolution.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientInlayHintResolveOptions
+@@ -439,6 +476,9 @@ type ClientInlayHintResolveOptions struct {
+ 	Properties []string `json:"properties"`
+ }
+ 
++// ClientSemanticTokensRequestFullDelta reports whether the client accepts delta updates to full-document
++// semantic tokens.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientSemanticTokensRequestFullDelta
+@@ -448,6 +488,9 @@ type ClientSemanticTokensRequestFullDelta struct {
+ 	Delta bool `json:"delta,omitempty"`
+ }
+ 
++// ClientSemanticTokensRequestOptions specifies whether the client requests semantic tokens for document ranges
++// or entire documents.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientSemanticTokensRequestOptions
+@@ -460,6 +503,9 @@ type ClientSemanticTokensRequestOptions struct {
+ 	Full *Or_ClientSemanticTokensRequestOptions_full `json:"full,omitempty"`
+ }
+ 
++// ClientShowMessageActionItemOptions reports whether the client supports additional fields on message action
++// items.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientShowMessageActionItemOptions
+@@ -470,6 +516,9 @@ type ClientShowMessageActionItemOptions struct {
+ 	AdditionalPropertiesSupport bool `json:"additionalPropertiesSupport,omitempty"`
+ }
+ 
++// ClientSignatureInformationOptions describes supported documentation formats and parameter information for
++// signature help.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientSignatureInformationOptions
+@@ -493,6 +542,9 @@ type ClientSignatureInformationOptions struct {
+ 	NoActiveParameterSupport bool `json:"noActiveParameterSupport,omitempty"`
+ }
+ 
++// ClientSignatureParameterInformationOptions reports whether a parameter label can use offsets into its
++// signature.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientSignatureParameterInformationOptions
+@@ -504,6 +556,8 @@ type ClientSignatureParameterInformationOptions struct {
+ 	LabelOffsetSupport bool `json:"labelOffsetSupport,omitempty"`
+ }
+ 
++// ClientSymbolKindOptions lists the symbol kinds the client recognizes.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientSymbolKindOptions
+@@ -519,6 +573,8 @@ type ClientSymbolKindOptions struct {
+ 	ValueSet []SymbolKind `json:"valueSet,omitempty"`
+ }
+ 
++// ClientSymbolResolveOptions lists the workspace symbol properties the server may fill in during resolution.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientSymbolResolveOptions
+@@ -528,6 +584,8 @@ type ClientSymbolResolveOptions struct {
+ 	Properties []string `json:"properties"`
+ }
+ 
++// ClientSymbolTagOptions lists the symbol tags the client recognizes.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#clientSymbolTagOptions
+@@ -820,6 +878,8 @@ type CodeLensRegistrationOptions struct {
+ 	CodeLensOptions
+ }
+ 
++// CodeLensWorkspaceClientCapabilities reports whether the server can ask the client to refresh code lenses.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#codeLensWorkspaceClientCapabilities
+@@ -858,6 +918,8 @@ type ColorInformation struct {
+ 	Color Color `json:"color"`
+ }
+ 
++// ColorPresentation names a textual representation of a color and can provide edits to insert it.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#colorPresentation
+ type ColorPresentation struct {
+ 	// The label of this color presentation. It will be shown on the color
+@@ -1130,6 +1192,8 @@ type CompletionItemLabelDetails struct {
+ // @since 3.15.0
+ type CompletionItemTag uint32
+ 
++// CompletionItemTagOptions lists the tags the client recognizes on completion items.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#completionItemTagOptions
+@@ -1240,6 +1304,8 @@ type CompletionRegistrationOptions struct {
+ // How a completion was triggered
+ type CompletionTriggerKind uint32
+ 
++// ConfigurationItem identifies the configuration to read by section and optional scope URI.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#configurationItem
+ type ConfigurationItem struct {
+ 	// The scope to get the configuration section for.
+@@ -1294,6 +1360,9 @@ type CreateFilesParams struct {
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#declaration
+ type (
+ 	Declaration = []Location // (alias)
++	// DeclarationClientCapabilities reports support for dynamic registration and location links for declaration
++	// requests.
++	//
+ 	// @since 3.14.0
+ 	//
+ 	// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#declarationClientCapabilities
+@@ -1318,12 +1387,16 @@ type (
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#declarationLink
+ type (
+ 	DeclarationLink = LocationLink // (alias)
++	// DeclarationOptions advertises support for declaration requests and their progress reporting.
++	//
+ 	// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#declarationOptions
+ 	DeclarationOptions struct {
+ 		WorkDoneProgressOptions
+ 	}
+ )
+ 
++// DeclarationParams identifies the document position at which to find a symbol declaration.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#declarationParams
+ type DeclarationParams struct {
+ 	TextDocumentPositionParams
+@@ -1331,6 +1404,9 @@ type DeclarationParams struct {
+ 	PartialResultParams
+ }
+ 
++// DeclarationRegistrationOptions selects the documents covered by a declaration request registration and
++// provides its options.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#declarationRegistrationOptions
+ type DeclarationRegistrationOptions struct {
+ 	DeclarationOptions
+@@ -1579,6 +1655,9 @@ type DiagnosticsCapabilities struct {
+ 	DataSupport bool `json:"dataSupport,omitempty"`
+ }
+ 
++// DidChangeConfigurationClientCapabilities reports whether the client supports dynamic registration for
++// configuration changes.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#didChangeConfigurationClientCapabilities
+ type DidChangeConfigurationClientCapabilities struct {
+ 	// Did change configuration notification supports dynamic registration.
+@@ -1593,6 +1672,8 @@ type DidChangeConfigurationParams struct {
+ 	Settings interface{} `json:"settings"`
+ }
+ 
++// DidChangeConfigurationRegistrationOptions selects the configuration section or sections to watch for changes.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#didChangeConfigurationRegistrationOptions
+ type DidChangeConfigurationRegistrationOptions struct {
+ 	Section *OrPSection_workspace_didChangeConfiguration `json:"section,omitempty"`
+@@ -1649,6 +1730,9 @@ type DidChangeTextDocumentParams struct {
+ 	ContentChanges []TextDocumentContentChangeEvent `json:"contentChanges"`
+ }
+ 
++// DidChangeWatchedFilesClientCapabilities reports support for dynamic file watcher registration and relative
++// glob patterns.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#didChangeWatchedFilesClientCapabilities
+ type DidChangeWatchedFilesClientCapabilities struct {
+ 	// Did change watched files notification supports dynamic registration. Please note
+@@ -1749,6 +1833,9 @@ type DidSaveTextDocumentParams struct {
+ 	Text *string `json:"text,omitempty"`
+ }
+ 
++// DocumentColorClientCapabilities reports whether the client supports dynamic registration for document color
++// requests.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#documentColorClientCapabilities
+ type DocumentColorClientCapabilities struct {
+ 	// Whether implementation supports dynamic registration. If this is set to `true`
+@@ -1757,6 +1844,8 @@ type DocumentColorClientCapabilities struct {
+ 	DynamicRegistration bool `json:"dynamicRegistration,omitempty"`
+ }
+ 
++// DocumentColorOptions advertises support for document color requests and their progress reporting.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#documentColorOptions
+ type DocumentColorOptions struct {
+ 	WorkDoneProgressOptions
+@@ -1772,6 +1861,9 @@ type DocumentColorParams struct {
+ 	PartialResultParams
+ }
+ 
++// DocumentColorRegistrationOptions selects the documents covered by a document color registration and provides
++// its options.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#documentColorRegistrationOptions
+ type DocumentColorRegistrationOptions struct {
+ 	TextDocumentRegistrationOptions
+@@ -2224,6 +2316,8 @@ type ExecuteCommandRegistrationOptions struct {
+ 	ExecuteCommandOptions
+ }
+ 
++// ExecutionSummary records a notebook cell's execution order and outcome.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#executionSummary
+ type ExecutionSummary struct {
+ 	// A strict monotonically increasing value
+@@ -2389,6 +2483,8 @@ type FileRename struct {
+ 	NewURI string `json:"newUri"`
+ }
+ 
++// FileSystemWatcher selects file changes to watch by glob pattern and event kind.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#fileSystemWatcher
+ type FileSystemWatcher struct {
+ 	// The glob pattern to watch. See {@link GlobPattern glob pattern} for more detail.
+@@ -2428,6 +2524,9 @@ type FoldingRange struct {
+ 	CollapsedText string `json:"collapsedText,omitempty"`
+ }
+ 
++// FoldingRangeClientCapabilities reports the client's supported folding range kinds, limits, and range
++// granularity.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#foldingRangeClientCapabilities
+ type FoldingRangeClientCapabilities struct {
+ 	// Whether implementation supports dynamic registration for folding range
+@@ -2456,6 +2555,8 @@ type FoldingRangeClientCapabilities struct {
+ // A set of predefined range kinds.
+ type FoldingRangeKind string
+ 
++// FoldingRangeOptions advertises support for folding range requests and their progress reporting.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#foldingRangeOptions
+ type FoldingRangeOptions struct {
+ 	WorkDoneProgressOptions
+@@ -2471,6 +2572,9 @@ type FoldingRangeParams struct {
+ 	PartialResultParams
+ }
+ 
++// FoldingRangeRegistrationOptions selects the documents covered by a folding range registration and provides
++// its options.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#foldingRangeRegistrationOptions
+ type FoldingRangeRegistrationOptions struct {
+ 	TextDocumentRegistrationOptions
+@@ -2597,6 +2701,8 @@ type (
+ 	}
+ )
+ 
++// HoverClientCapabilities reports supported hover formats and dynamic registration support.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#hoverClientCapabilities
+ type HoverClientCapabilities struct {
+ 	// Whether hover supports dynamic registration.
+@@ -2629,6 +2735,9 @@ type HoverRegistrationOptions struct {
+ 	HoverOptions
+ }
+ 
++// ImplementationClientCapabilities reports support for dynamic registration and location links for
++// implementation requests.
++//
+ // @since 3.6.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#implementationClientCapabilities
+@@ -2643,11 +2752,15 @@ type ImplementationClientCapabilities struct {
+ 	LinkSupport bool `json:"linkSupport,omitempty"`
+ }
+ 
++// ImplementationOptions advertises support for implementation requests and their progress reporting.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#implementationOptions
+ type ImplementationOptions struct {
+ 	WorkDoneProgressOptions
+ }
+ 
++// ImplementationParams identifies the document position at which to look up implementations.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#implementationParams
+ type ImplementationParams struct {
+ 	TextDocumentPositionParams
+@@ -2655,6 +2768,9 @@ type ImplementationParams struct {
+ 	PartialResultParams
+ }
+ 
++// ImplementationRegistrationOptions selects the documents covered by an implementation request registration and
++// provides its options.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#implementationRegistrationOptions
+ type ImplementationRegistrationOptions struct {
+ 	TextDocumentRegistrationOptions
+@@ -2674,6 +2790,8 @@ type InitializeError struct {
+ 	Retry bool `json:"retry"`
+ }
+ 
++// InitializeParams describes the client and workspace when starting a language server session.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#initializeParams
+ type InitializeParams struct {
+ 	XInitializeParams
+@@ -2692,6 +2810,8 @@ type InitializeResult struct {
+ 	ServerInfo *ServerInfo `json:"serverInfo,omitempty"`
+ }
+ 
++// InitializedParams is the empty payload sent by the client after receiving the initialize result.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#initializedParams
+ type InitializedParams struct{}
+ 
+@@ -2959,6 +3079,8 @@ type (
+ 	}
+ )
+ 
++// InlineValueContext identifies the stack frame and source location where execution paused.
++//
+ // @since 3.17.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#inlineValueContext
+@@ -3126,17 +3248,24 @@ type LinkedEditingRangeClientCapabilities struct {
+ 	DynamicRegistration bool `json:"dynamicRegistration,omitempty"`
+ }
+ 
++// LinkedEditingRangeOptions advertises support for linked editing requests and their progress reporting.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#linkedEditingRangeOptions
+ type LinkedEditingRangeOptions struct {
+ 	WorkDoneProgressOptions
+ }
+ 
++// LinkedEditingRangeParams identifies the document position at which to find linked editing ranges.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#linkedEditingRangeParams
+ type LinkedEditingRangeParams struct {
+ 	TextDocumentPositionParams
+ 	WorkDoneProgressParams
+ }
+ 
++// LinkedEditingRangeRegistrationOptions selects the documents covered by a linked editing registration and
++// provides its options.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#linkedEditingRangeRegistrationOptions
+ type LinkedEditingRangeRegistrationOptions struct {
+ 	TextDocumentRegistrationOptions
+@@ -3211,6 +3340,8 @@ type LogMessageParams struct {
+ 	Message string `json:"message"`
+ }
+ 
++// LogTraceParams carries a trace message and optional verbose text from the server.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#logTraceParams
+ type LogTraceParams struct {
+ 	Message string `json:"message"`
+@@ -3300,6 +3431,8 @@ type MarkupContent struct {
+ // are reserved for internal usage.
+ type MarkupKind string
+ 
++// MessageActionItem labels an action the client can offer in a show message request.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#messageActionItem
+ type MessageActionItem struct {
+ 	// A short title like 'Retry', 'Open Log' etc.
+@@ -3343,11 +3476,15 @@ type MonikerClientCapabilities struct {
+ // @since 3.16.0
+ type MonikerKind string
+ 
++// MonikerOptions advertises support for moniker requests and their progress reporting.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#monikerOptions
+ type MonikerOptions struct {
+ 	WorkDoneProgressOptions
+ }
+ 
++// MonikerParams identifies the document position at which to look up a symbol's monikers.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#monikerParams
+ type MonikerParams struct {
+ 	TextDocumentPositionParams
+@@ -3355,6 +3492,9 @@ type MonikerParams struct {
+ 	PartialResultParams
+ }
+ 
++// MonikerRegistrationOptions selects the documents covered by a moniker request registration and provides its
++// options.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#monikerRegistrationOptions
+ type MonikerRegistrationOptions struct {
+ 	TextDocumentRegistrationOptions
+@@ -3405,6 +3545,8 @@ type NotebookCellArrayChange struct {
+ // @since 3.17.0
+ type NotebookCellKind uint32
+ 
++// NotebookCellLanguage selects notebook cells by their language identifier.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#notebookCellLanguage
+@@ -3571,6 +3713,8 @@ type NotebookDocumentFilterScheme struct {
+ 	Pattern *GlobPattern `json:"pattern,omitempty"`
+ }
+ 
++// NotebookDocumentFilterWithCells selects notebook cells by language with an optional notebook constraint.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#notebookDocumentFilterWithCells
+@@ -3583,6 +3727,8 @@ type NotebookDocumentFilterWithCells struct {
+ 	Cells []NotebookCellLanguage `json:"cells"`
+ }
+ 
++// NotebookDocumentFilterWithNotebook selects notebooks and optionally filters their cells by language.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#notebookDocumentFilterWithNotebook
+@@ -4011,6 +4157,8 @@ type ParamConfiguration struct {
+ 	Items []ConfigurationItem `json:"items"`
+ }
+ 
++// ParamInitialize carries the same initialize request fields as [InitializeParams].
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#initializeParams
+ type ParamInitialize struct {
+ 	XInitializeParams
+@@ -4040,6 +4188,8 @@ type ParameterInformation struct {
+ 	Documentation string `json:"documentation,omitempty"`
+ }
+ 
++// PartialResultParams carries an optional token for streaming partial results to the client.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#partialResultParams
+ type PartialResultParams struct {
+ 	// An optional token that a server can use to report partial results (e.g. streaming) to
+@@ -4112,6 +4262,9 @@ type (
+ // @since 3.17.0
+ type PositionEncodingKind string
+ 
++// PrepareRenameDefaultBehavior indicates whether the client should use its default behavior to prepare a
++// rename.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#prepareRenameDefaultBehavior
+@@ -4119,12 +4272,16 @@ type PrepareRenameDefaultBehavior struct {
+ 	DefaultBehavior bool `json:"defaultBehavior"`
+ }
+ 
++// PrepareRenameParams identifies the document position to check before a rename.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#prepareRenameParams
+ type PrepareRenameParams struct {
+ 	TextDocumentPositionParams
+ 	WorkDoneProgressParams
+ }
+ 
++// PrepareRenamePlaceholder supplies a rename range and the initial text for the rename input.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#prepareRenamePlaceholder
+@@ -4133,8 +4290,10 @@ type PrepareRenamePlaceholder struct {
+ 	Placeholder string `json:"placeholder"`
+ }
+ 
+-// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#prepareRenameResult
+ type (
++	// PrepareRenameResult provides the editable range and placeholder for a prepared rename.
++	//
++	// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#prepareRenameResult
+ 	PrepareRenameResult           = PrepareRenamePlaceholder // (alias)
+ 	PrepareSupportDefaultBehavior uint32
+ )
+@@ -4165,6 +4324,8 @@ type PreviousResultId struct {
+ 	Value string `json:"value"`
+ }
+ 
++// ProgressParams carries progress data for a stream identified by its token.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#progressParams
+ type ProgressParams struct {
+ 	// The progress token provided by the client or server.
+@@ -4173,8 +4334,10 @@ type ProgressParams struct {
+ 	Value interface{} `json:"value"`
+ }
+ 
+-// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#progressToken
+ type (
++	// ProgressToken identifies a progress stream by an integer or string.
++	//
++	// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#progressToken
+ 	ProgressToken = interface{} // (alias)
+ 	// The publish diagnostic client capabilities.
+ 	//
+@@ -4280,13 +4443,17 @@ type Registration struct {
+ 	RegisterOptions interface{} `json:"registerOptions,omitempty"`
+ }
+ 
++// RegistrationParams lists capabilities the server asks the client to register dynamically.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#registrationParams
+ type RegistrationParams struct {
+ 	Registrations []Registration `json:"registrations"`
+ }
+ 
+-// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#regularExpressionEngineKind
+ type (
++	// RegularExpressionEngineKind names a regular expression engine supported by the client.
++	//
++	// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#regularExpressionEngineKind
+ 	RegularExpressionEngineKind = string // (alias)
+ 	// Client capabilities specific to regular expressions.
+ 	//
+@@ -4350,6 +4517,9 @@ type RelativePattern struct {
+ 	Pattern Pattern `json:"pattern"`
+ }
+ 
++// RenameClientCapabilities reports client support for dynamic registration, rename preparation, and change
++// annotations.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#renameClientCapabilities
+ type RenameClientCapabilities struct {
+ 	// Whether rename supports dynamic registration.
+@@ -4492,6 +4662,9 @@ type SelectionRange struct {
+ 	Parent *SelectionRange `json:"parent,omitempty"`
+ }
+ 
++// SelectionRangeClientCapabilities reports whether the client supports dynamic registration for selection range
++// requests.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#selectionRangeClientCapabilities
+ type SelectionRangeClientCapabilities struct {
+ 	// Whether implementation supports dynamic registration for selection range providers. If this is set to `true`
+@@ -4500,6 +4673,8 @@ type SelectionRangeClientCapabilities struct {
+ 	DynamicRegistration bool `json:"dynamicRegistration,omitempty"`
+ }
+ 
++// SelectionRangeOptions advertises support for selection range requests and their progress reporting.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#selectionRangeOptions
+ type SelectionRangeOptions struct {
+ 	WorkDoneProgressOptions
+@@ -4517,6 +4692,9 @@ type SelectionRangeParams struct {
+ 	PartialResultParams
+ }
+ 
++// SelectionRangeRegistrationOptions selects the documents covered by a selection range registration and
++// provides its options.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#selectionRangeRegistrationOptions
+ type SelectionRangeRegistrationOptions struct {
+ 	SelectionRangeOptions
+@@ -4538,6 +4716,8 @@ type SemanticTokenModifiers string
+ // @since 3.16.0
+ type SemanticTokenTypes string
+ 
++// SemanticTokens carries encoded semantic tokens and an optional result ID for later delta requests.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokens
+@@ -4551,6 +4731,9 @@ type SemanticTokens struct {
+ 	Data []uint32 `json:"data"`
+ }
+ 
++// SemanticTokensClientCapabilities reports supported semantic token requests, types, modifiers, formats, and
++// layout features.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensClientCapabilities
+@@ -4598,6 +4781,8 @@ type SemanticTokensClientCapabilities struct {
+ 	AugmentsSyntaxTokens bool `json:"augmentsSyntaxTokens,omitempty"`
+ }
+ 
++// SemanticTokensDelta carries edits to previously returned semantic token data and an optional new result ID.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensDelta
+@@ -4607,6 +4792,8 @@ type SemanticTokensDelta struct {
+ 	Edits []SemanticTokensEdit `json:"edits"`
+ }
+ 
++// SemanticTokensDeltaParams identifies the document and previous semantic token result to update.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensDeltaParams
+@@ -4620,6 +4807,8 @@ type SemanticTokensDeltaParams struct {
+ 	PartialResultParams
+ }
+ 
++// SemanticTokensDeltaPartialResult carries a batch of edits in a streamed semantic token delta response.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensDeltaPartialResult
+@@ -4627,6 +4816,8 @@ type SemanticTokensDeltaPartialResult struct {
+ 	Edits []SemanticTokensEdit `json:"edits"`
+ }
+ 
++// SemanticTokensEdit describes deletion and insertion at an index in the encoded semantic token data.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensEdit
+@@ -4649,6 +4840,8 @@ type SemanticTokensFullDelta struct {
+ 	Delta bool `json:"delta,omitempty"`
+ }
+ 
++// SemanticTokensLegend defines the token type indexes and modifier bits used by encoded semantic tokens.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensLegend
+@@ -4659,6 +4852,8 @@ type SemanticTokensLegend struct {
+ 	TokenModifiers []string `json:"tokenModifiers"`
+ }
+ 
++// SemanticTokensOptions advertises the server's token legend and supported semantic token requests.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensOptions
+@@ -4673,6 +4868,8 @@ type SemanticTokensOptions struct {
+ 	WorkDoneProgressOptions
+ }
+ 
++// SemanticTokensParams identifies the document for a full semantic token request.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensParams
+@@ -4683,6 +4880,8 @@ type SemanticTokensParams struct {
+ 	PartialResultParams
+ }
+ 
++// SemanticTokensPartialResult carries a chunk of encoded semantic token data in a streamed response.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensPartialResult
+@@ -4690,6 +4889,8 @@ type SemanticTokensPartialResult struct {
+ 	Data []uint32 `json:"data"`
+ }
+ 
++// SemanticTokensRangeParams identifies the document and range for a semantic token request.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensRangeParams
+@@ -4702,6 +4903,9 @@ type SemanticTokensRangeParams struct {
+ 	PartialResultParams
+ }
+ 
++// SemanticTokensRegistrationOptions selects the documents covered by a semantic token registration and provides
++// its options.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensRegistrationOptions
+@@ -4711,6 +4915,9 @@ type SemanticTokensRegistrationOptions struct {
+ 	StaticRegistrationOptions
+ }
+ 
++// SemanticTokensWorkspaceClientCapabilities reports whether the server can ask the client to refresh semantic
++// tokens.
++//
+ // @since 3.16.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#semanticTokensWorkspaceClientCapabilities
+@@ -4839,6 +5046,8 @@ type ServerCapabilities struct {
+ 	Experimental interface{} `json:"experimental,omitempty"`
+ }
+ 
++// ServerCompletionItemOptions reports whether the server provides completion item label details.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#serverCompletionItemOptions
+@@ -4864,6 +5073,8 @@ type ServerInfo struct {
+ 	Version string `json:"version,omitempty"`
+ }
+ 
++// SetTraceParams specifies the trace level requested by the client.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#setTraceParams
+ type SetTraceParams struct {
+ 	Value TraceValue `json:"value"`
+@@ -4932,6 +5143,8 @@ type ShowMessageRequestClientCapabilities struct {
+ 	MessageActionItem *ClientShowMessageActionItemOptions `json:"messageActionItem,omitempty"`
+ }
+ 
++// ShowMessageRequestParams provides the type, text, and available actions for a message shown to the user.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#showMessageRequestParams
+ type ShowMessageRequestParams struct {
+ 	// The message type. See {@link MessageType}
+@@ -5106,6 +5319,9 @@ type SnippetTextEdit struct {
+ 	AnnotationID *ChangeAnnotationIdentifier `json:"annotationId,omitempty"`
+ }
+ 
++// StaleRequestSupportOptions reports whether the client cancels stale requests and which methods it retries
++// on a ContentModified error.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#staleRequestSupportOptions
+@@ -5305,6 +5521,8 @@ type TextDocumentClientCapabilities struct {
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#textDocumentContentChangeEvent
+ type (
+ 	TextDocumentContentChangeEvent = TextDocumentContentChangePartial // (alias)
++	// TextDocumentContentChangePartial describes replacing a range of document text.
++	//
+ 	// @since 3.18.0
+ 	//
+ 	// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#textDocumentContentChangePartial
+@@ -5320,6 +5538,8 @@ type (
+ 	}
+ )
+ 
++// TextDocumentContentChangeWholeDocument carries the full document text after a change.
++//
+ // @since 3.18.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#textDocumentContentChangeWholeDocument
+@@ -5527,6 +5747,9 @@ type TextDocumentSaveRegistrationOptions struct {
+ 	SaveOptions
+ }
+ 
++// TextDocumentSyncClientCapabilities reports client support for dynamic registration and save-related
++// notifications and requests.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#textDocumentSyncClientCapabilities
+ type TextDocumentSyncClientCapabilities struct {
+ 	// Whether text document synchronization supports dynamic registration.
+@@ -5545,6 +5768,8 @@ type TextDocumentSyncClientCapabilities struct {
+ // document changes to the language server.
+ type TextDocumentSyncKind uint32
+ 
++// TextDocumentSyncOptions configures how the client synchronizes document open, change, save, and close events.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#textDocumentSyncOptions
+ type TextDocumentSyncOptions struct {
+ 	// Open and close notifications are sent to the server. If omitted open close notification should not
+@@ -5594,11 +5819,15 @@ type TypeDefinitionClientCapabilities struct {
+ 	LinkSupport bool `json:"linkSupport,omitempty"`
+ }
+ 
++// TypeDefinitionOptions advertises support for type definition requests and their progress reporting.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#typeDefinitionOptions
+ type TypeDefinitionOptions struct {
+ 	WorkDoneProgressOptions
+ }
+ 
++// TypeDefinitionParams identifies the document position at which to find a symbol's type definition.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#typeDefinitionParams
+ type TypeDefinitionParams struct {
+ 	TextDocumentPositionParams
+@@ -5606,6 +5835,9 @@ type TypeDefinitionParams struct {
+ 	PartialResultParams
+ }
+ 
++// TypeDefinitionRegistrationOptions selects the documents covered by a type definition registration and
++// provides its options.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#typeDefinitionRegistrationOptions
+ type TypeDefinitionRegistrationOptions struct {
+ 	TextDocumentRegistrationOptions
+@@ -5613,6 +5845,9 @@ type TypeDefinitionRegistrationOptions struct {
+ 	StaticRegistrationOptions
+ }
+ 
++// TypeHierarchyClientCapabilities reports whether the client supports dynamic registration for type hierarchy
++// requests.
++//
+ // @since 3.17.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#typeHierarchyClientCapabilities
+@@ -5623,6 +5858,8 @@ type TypeHierarchyClientCapabilities struct {
+ 	DynamicRegistration bool `json:"dynamicRegistration,omitempty"`
+ }
+ 
++// TypeHierarchyItem identifies a type in the hierarchy with its source location and display metadata.
++//
+ // @since 3.17.0
+ //
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#typeHierarchyItem
+@@ -5742,6 +5979,8 @@ type Unregistration struct {
+ 	Method string `json:"method"`
+ }
+ 
++// UnregistrationParams lists registrations the server asks the client to remove.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#unregistrationParams
+ type UnregistrationParams struct {
+ 	Unregisterations []Unregistration `json:"unregisterations"`
+@@ -5768,7 +6007,11 @@ type VersionedTextDocumentIdentifier struct {
+ 	TextDocumentIdentifier
+ }
+ type (
+-	WatchKind = uint32 // The parameters sent in a will save text document notification.
++	// WatchKind is a bit mask of file change events to watch.
++	WatchKind = uint32
++
++	// WillSaveTextDocumentParams identifies the document about to be saved and the reason for saving it.
++	//
+ 	// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#willSaveTextDocumentParams
+ 	WillSaveTextDocumentParams struct {
+ 		// The document that will be saved.
+@@ -5778,6 +6021,9 @@ type (
+ 	}
+ )
+ 
++// WindowClientCapabilities reports client support for server-initiated progress, message requests, and showing
++// documents.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#windowClientCapabilities
+ type WindowClientCapabilities struct {
+ 	// It indicates whether the client supports server initiated
+@@ -5800,6 +6046,8 @@ type WindowClientCapabilities struct {
+ 	ShowDocument *ShowDocumentClientCapabilities `json:"showDocument,omitempty"`
+ }
+ 
++// WorkDoneProgressBegin carries the title and initial status of a work done progress report.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workDoneProgressBegin
+ type WorkDoneProgressBegin struct {
+ 	Kind string `json:"kind"`
+@@ -5827,18 +6075,24 @@ type WorkDoneProgressBegin struct {
+ 	Percentage uint32 `json:"percentage,omitempty"`
+ }
+ 
++// WorkDoneProgressCancelParams identifies the work done progress operation to cancel.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workDoneProgressCancelParams
+ type WorkDoneProgressCancelParams struct {
+ 	// The token to be used to report progress.
+ 	Token ProgressToken `json:"token"`
+ }
+ 
++// WorkDoneProgressCreateParams supplies the token for a work done progress report initiated by the server.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workDoneProgressCreateParams
+ type WorkDoneProgressCreateParams struct {
+ 	// The token to be used to report progress.
+ 	Token ProgressToken `json:"token"`
+ }
+ 
++// WorkDoneProgressEnd marks a work done progress report complete and can include a final message.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workDoneProgressEnd
+ type WorkDoneProgressEnd struct {
+ 	Kind string `json:"kind"`
+@@ -5847,6 +6101,8 @@ type WorkDoneProgressEnd struct {
+ 	Message string `json:"message,omitempty"`
+ }
+ 
++// WorkDoneProgressOptions indicates whether the server supports reporting work done progress for a request.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workDoneProgressOptions
+ type WorkDoneProgressOptions struct {
+ 	WorkDoneProgress bool `json:"workDoneProgress,omitempty"`
+@@ -5858,12 +6114,16 @@ type WorkDoneProgressOptionsAndTextDocumentRegistrationOptions struct {
+ 	TextDocumentRegistrationOptions
+ }
+ 
++// WorkDoneProgressParams carries the token for reporting the work done progress of a request.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workDoneProgressParams
+ type WorkDoneProgressParams struct {
+ 	// An optional token that a server can use to report work done progress.
+ 	WorkDoneToken ProgressToken `json:"workDoneToken,omitempty"`
+ }
+ 
++// WorkDoneProgressReport updates the message, percentage, or cancellability of an ongoing progress report.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workDoneProgressReport
+ type WorkDoneProgressReport struct {
+ 	Kind string `json:"kind"`
+@@ -6032,6 +6292,8 @@ type (
+ 	}
+ )
+ 
++// WorkspaceEditClientCapabilities reports which workspace edits the client supports and how it applies them.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workspaceEditClientCapabilities
+ type WorkspaceEditClientCapabilities struct {
+ 	// The client supports versioned document changes in `WorkspaceEdit`s
+@@ -6093,6 +6355,9 @@ type WorkspaceFolder struct {
+ 	Name string `json:"name"`
+ }
+ 
++// WorkspaceFolders5Gn carries the server's workspace folder support and change notification settings in
++// [WorkspaceOptions].
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workspaceFoldersServerCapabilities
+ type WorkspaceFolders5Gn struct {
+ 	// The server has support for workspace folders
+@@ -6117,6 +6382,8 @@ type WorkspaceFoldersChangeEvent struct {
+ 	Removed []WorkspaceFolder `json:"removed"`
+ }
+ 
++// WorkspaceFoldersInitializeParams lists the workspace folders configured in the client at startup.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workspaceFoldersInitializeParams
+ type WorkspaceFoldersInitializeParams struct {
+ 	// The workspace folders configured in the client when the server starts.
+@@ -6129,6 +6396,9 @@ type WorkspaceFoldersInitializeParams struct {
+ 	WorkspaceFolders []WorkspaceFolder `json:"workspaceFolders,omitempty"`
+ }
+ 
++// WorkspaceFoldersServerCapabilities describes the server's workspace folder support and change notification
++// settings.
++//
+ // See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification#workspaceFoldersServerCapabilities
+ type WorkspaceFoldersServerCapabilities struct {
+ 	// The server has support for workspace folders
+@@ -6890,31 +7160,37 @@ func (ch DocumentChange) Valid() bool {
+ 	return n == 1
+ }
+ 
++// UnmarshalJSON replaces the document change after a successful decode.
+ func (d *DocumentChange) UnmarshalJSON(data []byte) error {
+-	var m map[string]any
+-	if err := json.Unmarshal(data, &m); err != nil {
++	var fields map[string]any
++	if err := json.Unmarshal(data, &fields); err != nil {
+ 		return err
+ 	}
+ 
+-	if _, ok := m["textDocument"]; ok {
+-		d.TextDocumentEdit = new(TextDocumentEdit)
+-		return json.Unmarshal(data, d.TextDocumentEdit)
+-	}
+-
+-	// The {Create,Rename,Delete}File types all share a 'kind' field.
+-	kind := m["kind"]
+-	switch kind {
+-	case "create":
+-		d.CreateFile = new(CreateFile)
+-		return json.Unmarshal(data, d.CreateFile)
+-	case "rename":
+-		d.RenameFile = new(RenameFile)
+-		return json.Unmarshal(data, d.RenameFile)
+-	case "delete":
+-		d.DeleteFile = new(DeleteFile)
+-		return json.Unmarshal(data, d.DeleteFile)
++	var change DocumentChange
++	var target any
++	_, hasTextDocument := fields["textDocument"]
++	switch kind := fields["kind"]; {
++	case hasTextDocument:
++		change.TextDocumentEdit = new(TextDocumentEdit)
++		target = change.TextDocumentEdit
++	case kind == "create":
++		change.CreateFile = new(CreateFile)
++		target = change.CreateFile
++	case kind == "rename":
++		change.RenameFile = new(RenameFile)
++		target = change.RenameFile
++	case kind == "delete":
++		change.DeleteFile = new(DeleteFile)
++		target = change.DeleteFile
++	default:
++		return fmt.Errorf("DocumentChanges: unexpected kind: %q", kind)
++	}
++	if err := json.Unmarshal(data, target); err != nil {
++		return err
+ 	}
+-	return fmt.Errorf("DocumentChanges: unexpected kind: %q", kind)
++	*d = change
++	return nil
+ }
+ 
+ func (d *DocumentChange) MarshalJSON() ([]byte, error) {
+@@ -8861,27 +9137,39 @@ func (t Or_TextDocumentEdit_edits_Elem) MarshalJSON() ([]byte, error) {
+ 	return nil, fmt.Errorf("type %T not one of [AnnotatedTextEdit SnippetTextEdit TextEdit]", t)
+ }
+ 
+-func (t *Or_TextDocumentEdit_edits_Elem) UnmarshalJSON(x []byte) error {
+-	if string(x) == "null" {
+-		t.Value = nil
+-		return nil
++// UnmarshalJSON selects the edit variant from the content and annotation fields.
++func (t *Or_TextDocumentEdit_edits_Elem) UnmarshalJSON(data []byte) error {
++	const invalidEdit = "unmarshal failed to match one of [AnnotatedTextEdit SnippetTextEdit TextEdit]"
++	var edit *struct {
++		Range        Range                       `json:"range"`
++		NewText      *string                     `json:"newText"`
++		Snippet      *StringValue                `json:"snippet"`
++		AnnotationID *ChangeAnnotationIdentifier `json:"annotationId"`
+ 	}
+-	var h0 AnnotatedTextEdit
+-	if err := json.Unmarshal(x, &h0); err == nil {
+-		t.Value = h0
+-		return nil
++	if err := json.Unmarshal(data, &edit); err != nil {
++		return &UnmarshalError{fmt.Sprintf("%s: %v", invalidEdit, err)}
+ 	}
+-	var h1 SnippetTextEdit
+-	if err := json.Unmarshal(x, &h1); err == nil {
+-		t.Value = h1
+-		return nil
+-	}
+-	var h2 TextEdit
+-	if err := json.Unmarshal(x, &h2); err == nil {
+-		t.Value = h2
+-		return nil
+-	}
+-	return &UnmarshalError{"unmarshal failed to match one of [AnnotatedTextEdit SnippetTextEdit TextEdit]"}
++
++	switch {
++	case edit == nil:
++		t.Value = nil
++	case edit.Snippet != nil:
++		t.Value = SnippetTextEdit{
++			Range:        edit.Range,
++			Snippet:      *edit.Snippet,
++			AnnotationID: edit.AnnotationID,
++		}
++	case edit.NewText != nil:
++		text := TextEdit{Range: edit.Range, NewText: *edit.NewText}
++		if edit.AnnotationID != nil {
++			t.Value = AnnotatedTextEdit{AnnotationID: edit.AnnotationID, TextEdit: text}
++		} else {
++			t.Value = text
++		}
++	default:
++		return &UnmarshalError{invalidEdit}
++	}
++	return nil
+ }
+ 
+ func (t Or_TextDocumentFilter) MarshalJSON() ([]byte, error) {
+diff --git a/protocol/protocol_test.go b/protocol/protocol_test.go
+new file mode 100644
+index 0000000..75f4c87
+--- /dev/null
++++ b/protocol/protocol_test.go
+@@ -0,0 +1,441 @@
++package protocol
++
++import (
++	"encoding/json"
++	"strconv"
++	"testing"
++
++	"github.com/stretchr/testify/assert"
++	"github.com/stretchr/testify/require"
++)
++
++func TestDocumentChangeJSON(t *testing.T) {
++	const uri = "file:///main.xgo"
++	cases := []struct {
++		name     string
++		wantJSON string
++		want     DocumentChange
++	}{
++		{
++			name:     "TextDocumentEdit",
++			wantJSON: `{"textDocument":{"uri":"file:///main.xgo","version":0},"edits":[]}`,
++			want: DocumentChange{
++				TextDocumentEdit: &TextDocumentEdit{
++					TextDocument: OptionalVersionedTextDocumentIdentifier{
++						TextDocumentIdentifier: TextDocumentIdentifier{URI: uri},
++					},
++					Edits: []Or_TextDocumentEdit_edits_Elem{},
++				},
++			},
++		},
++		{
++			name:     "CreateFile",
++			wantJSON: `{"kind":"create","uri":"file:///main.xgo","options":{"ignoreIfExists":true}}`,
++			want: DocumentChange{
++				CreateFile: &CreateFile{
++					Kind:    "create",
++					URI:     uri,
++					Options: &CreateFileOptions{IgnoreIfExists: true},
++				},
++			},
++		},
++		{
++			name:     "RenameFile",
++			wantJSON: `{"kind":"rename","oldUri":"file:///main.xgo","newUri":"file:///renamed.xgo"}`,
++			want: DocumentChange{
++				RenameFile: &RenameFile{
++					Kind:   "rename",
++					OldURI: uri,
++					NewURI: "file:///renamed.xgo",
++				},
++			},
++		},
++		{
++			name:     "DeleteFile",
++			wantJSON: `{"kind":"delete","uri":"file:///main.xgo","options":{"ignoreIfNotExists":true}}`,
++			want: DocumentChange{
++				DeleteFile: &DeleteFile{
++					Kind:    "delete",
++					URI:     uri,
++					Options: &DeleteFileOptions{IgnoreIfNotExists: true},
++				},
++			},
++		},
++	}
++	for _, tt := range cases {
++		t.Run(tt.name, func(t *testing.T) {
++			assert.True(t, tt.want.Valid())
++			raw, err := json.Marshal(&tt.want)
++			require.NoError(t, err)
++			assert.JSONEq(t, tt.wantJSON, string(raw))
++
++			var got DocumentChange
++			require.NoError(t, json.Unmarshal([]byte(tt.wantJSON), &got))
++			assert.True(t, got.Valid())
++			assert.Equal(t, tt.want, got)
++		})
++	}
++
++	t.Run("ReusedReceiver", func(t *testing.T) {
++		got := cases[len(cases)-1].want
++		for _, tt := range cases {
++			require.NoError(t, json.Unmarshal([]byte(tt.wantJSON), &got), tt.name)
++			assert.True(t, got.Valid(), tt.name)
++			assert.Equal(t, tt.want, got, tt.name)
++		}
++	})
++
++	t.Run("TextDocumentEditWithChanges", func(t *testing.T) {
++		edit := TextEdit{
++			Range: Range{
++				Start: Position{Line: 1, Character: 2},
++				End:   Position{Line: 1, Character: 5},
++			},
++			NewText: "count",
++		}
++		change := DocumentChange{
++			TextDocumentEdit: &TextDocumentEdit{
++				TextDocument: OptionalVersionedTextDocumentIdentifier{
++					Version:                7,
++					TextDocumentIdentifier: TextDocumentIdentifier{URI: uri},
++				},
++				Edits: []Or_TextDocumentEdit_edits_Elem{{Value: edit}},
++			},
++		}
++		const wantJSON = `{
++			"textDocument": {"uri": "file:///main.xgo", "version": 7},
++			"edits": [{
++				"range": {
++					"start": {"line": 1, "character": 2},
++					"end": {"line": 1, "character": 5}
++				},
++				"newText": "count"
++			}]
++		}`
++		raw, err := json.Marshal(&change)
++		require.NoError(t, err)
++		assert.JSONEq(t, wantJSON, string(raw))
++
++		var got DocumentChange
++		require.NoError(t, json.Unmarshal([]byte(wantJSON), &got))
++		assert.Equal(t, change, got)
++	})
++
++	t.Run("InvalidChange", func(t *testing.T) {
++		var empty DocumentChange
++		assert.False(t, empty.Valid())
++		assert.False(t, DocumentChange{CreateFile: new(CreateFile), DeleteFile: new(DeleteFile)}.Valid())
++		_, err := json.Marshal(&empty)
++		assert.ErrorContains(t, err, "empty DocumentChanges")
++		assert.ErrorContains(t, json.Unmarshal([]byte(`{"kind":"copy"}`), &empty), "unexpected kind")
++		assert.Error(t, json.Unmarshal([]byte("[]"), &empty))
++	})
++
++	t.Run("MalformedEdits", func(t *testing.T) {
++		want := DocumentChange{CreateFile: &CreateFile{Kind: "create", URI: uri}}
++		got := want
++		var typeErr *json.UnmarshalTypeError
++		err := json.Unmarshal([]byte(`{"textDocument":{"uri":"file:///main.xgo","version":7},"edits":{}}`), &got)
++		require.ErrorAs(t, err, &typeErr)
++		assert.Equal(t, "edits", typeErr.Field)
++		assert.Equal(t, want, got)
++	})
++}
++
++func TestTextDocumentEditElementJSON(t *testing.T) {
++	const editRangeJSON = `"range":{"start":{"line":1,"character":2},"end":{"line":1,"character":5}}`
++	const snippetJSON = `"snippet":{"kind":"snippet","value":"count($0)"}`
++	const annotationJSON = `"annotationId":"rename"`
++	editRange := Range{
++		Start: Position{Line: 1, Character: 2},
++		End:   Position{Line: 1, Character: 5},
++	}
++	plain := TextEdit{Range: editRange, NewText: "count"}
++	snippet := StringValue{Kind: "snippet", Value: "count($0)"}
++	wrap := func(value any) jsonUnion { return &Or_TextDocumentEdit_edits_Elem{Value: value} }
++	testJSONUnion(t, wrap, []jsonUnionVariant{
++		{
++			name:     "Plain",
++			value:    plain,
++			wantJSON: `{` + editRangeJSON + `,"newText":"count"}`,
++		},
++		{
++			name:     "Deletion",
++			value:    TextEdit{Range: editRange},
++			wantJSON: `{` + editRangeJSON + `,"newText":""}`,
++		},
++		{
++			name:     "Annotated",
++			value:    AnnotatedTextEdit{AnnotationID: new("rename"), TextEdit: plain},
++			wantJSON: `{` + editRangeJSON + `,"newText":"count",` + annotationJSON + `}`,
++		},
++		{
++			name:     "Snippet",
++			value:    SnippetTextEdit{Range: editRange, Snippet: snippet},
++			wantJSON: `{` + editRangeJSON + `,` + snippetJSON + `}`,
++		},
++		{
++			name: "AnnotatedSnippet",
++			value: SnippetTextEdit{
++				Range:        editRange,
++				Snippet:      snippet,
++				AnnotationID: new("rename"),
++			},
++			wantJSON: `{` + editRangeJSON + `,` + snippetJSON + `,` + annotationJSON + `}`,
++		},
++	})
++
++	t.Run("MalformedEdit", func(t *testing.T) {
++		const wantMissingContent = "unmarshal failed to match one of [AnnotatedTextEdit SnippetTextEdit TextEdit]"
++		for _, tt := range []struct{ name, data, wantField string }{
++			{"MissingContent", `{` + editRangeJSON + `}`, ""},
++			{"NullText", `{` + editRangeJSON + `,"newText":null}`, ""},
++			{"MalformedRange", `{"range":"invalid","newText":"count"}`, "range"},
++			{"MalformedAnnotation", `{` + editRangeJSON + `,"newText":"count","annotationId":false}`, "annotationId"},
++			{"MalformedSnippet", `{` + editRangeJSON + `,"snippet":{"kind":"snippet","value":1}}`, "snippet.value"},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				got := Or_TextDocumentEdit_edits_Elem{Value: plain}
++				err := json.Unmarshal([]byte(tt.data), &got)
++				var unmarshalErr *UnmarshalError
++				assert.ErrorAs(t, err, &unmarshalErr)
++				if tt.wantField == "" {
++					assert.EqualError(t, err, wantMissingContent)
++				} else {
++					assert.ErrorContains(t, err, tt.wantField)
++				}
++				assert.Equal(t, plain, got.Value)
++			})
++		}
++	})
++}
++
++func TestUnionJSON(t *testing.T) {
++	documentation := []jsonUnionVariant{
++		{
++			name:     "MarkupContent",
++			value:    MarkupContent{Kind: Markdown, Value: "**value**"},
++			wantJSON: `{"kind":"markdown","value":"**value**"}`,
++		},
++		{name: "String", value: "plain value", wantJSON: `"plain value"`},
++	}
++	location := Location{
++		URI: "file:///main.xgo",
++		Range: Range{
++			Start: Position{Line: 1, Character: 2},
++			End:   Position{Line: 1, Character: 5},
++		},
++	}
++	const locationJSON = `{"uri":"file:///main.xgo","range":{"start":{"line":1,"character":2},"end":{"line":1,"character":5}}}`
++	for _, tt := range []struct {
++		name     string
++		wrap     func(any) jsonUnion
++		variants []jsonUnionVariant
++	}{
++		{
++			name: "CancelRequestID",
++			wrap: func(value any) jsonUnion { return &Or_CancelParams_id{Value: value} },
++			variants: []jsonUnionVariant{
++				{name: "Integer", value: int32(7), wantJSON: "7"},
++				{name: "String", value: "request-7", wantJSON: `"request-7"`},
++			},
++		},
++		{
++			name:     "CompletionDocumentation",
++			wrap:     func(value any) jsonUnion { return &Or_CompletionItem_documentation{Value: value} },
++			variants: documentation,
++		},
++		{
++			name:     "SignatureDocumentation",
++			wrap:     func(value any) jsonUnion { return &Or_SignatureInformation_documentation{Value: value} },
++			variants: documentation,
++		},
++		{
++			name: "DiagnosticCode",
++			wrap: func(value any) jsonUnion { return &Or_Diagnostic_code{Value: value} },
++			variants: []jsonUnionVariant{
++				{name: "Integer", value: int32(12), wantJSON: "12"},
++				{name: "String", value: "unknown-property", wantJSON: `"unknown-property"`},
++			},
++		},
++		{
++			name: "Definition",
++			wrap: func(value any) jsonUnion { return &Or_Definition{Value: value} },
++			variants: []jsonUnionVariant{
++				{name: "Location", value: location, wantJSON: locationJSON},
++				{name: "Locations", value: []Location{location}, wantJSON: "[" + locationJSON + "]"},
++			},
++		},
++		{
++			name: "InlayHintLabel",
++			wrap: func(value any) jsonUnion { return &Or_InlayHint_label{Value: value} },
++			variants: []jsonUnionVariant{
++				{
++					name:     "LabelParts",
++					value:    []InlayHintLabelPart{{Value: "name", Location: &location}},
++					wantJSON: `[{"value":"name","location":` + locationJSON + `}]`,
++				},
++				{name: "String", value: "name:", wantJSON: `"name:"`},
++			},
++		},
++		{
++			name:     "InlayHintTooltip",
++			wrap:     func(value any) jsonUnion { return &OrPTooltip_textDocument_inlayHint{Value: value} },
++			variants: documentation,
++		},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			testJSONUnion(t, tt.wrap, tt.variants)
++		})
++	}
++}
++
++func TestServerCapabilitiesUnionJSON(t *testing.T) {
++	t.Run("TextDocumentSync", func(t *testing.T) {
++		wrap := func(value any) jsonUnion { return &Or_ServerCapabilities_textDocumentSync{Value: value} }
++		testJSONUnion(t, wrap, []jsonUnionVariant{
++			{name: "Kind", value: Incremental, wantJSON: "2"},
++			{
++				name:     "Options",
++				value:    TextDocumentSyncOptions{OpenClose: true, Change: Incremental},
++				wantJSON: `{"openClose":true,"change":2}`,
++			},
++		})
++	})
++
++	t.Run("SaveNotification", func(t *testing.T) {
++		wrap := func(value any) jsonUnion { return &Or_TextDocumentSyncOptions_save{Value: value} }
++		testJSONUnion(t, wrap, []jsonUnionVariant{
++			{name: "Options", value: SaveOptions{IncludeText: true}, wantJSON: `{"includeText":true}`},
++			{name: "Boolean", value: false, wantJSON: "false"},
++		})
++	})
++
++	progress := WorkDoneProgressOptions{WorkDoneProgress: true}
++	const progressJSON = `{"workDoneProgress":true}`
++	for _, tt := range []struct {
++		name     string
++		wrap     func(any) jsonUnion
++		options  any
++		wantJSON string
++		enabled  bool
++	}{
++		{
++			name:     "HoverProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_hoverProvider{Value: value} },
++			options:  HoverOptions{WorkDoneProgressOptions: progress},
++			wantJSON: progressJSON,
++			enabled:  true,
++		},
++		{
++			name:     "DefinitionProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_definitionProvider{Value: value} },
++			options:  DefinitionOptions{WorkDoneProgressOptions: progress},
++			wantJSON: progressJSON,
++			enabled:  true,
++		},
++		{
++			name:     "TypeDefinitionProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_typeDefinitionProvider{Value: value} },
++			options:  TypeDefinitionOptions{WorkDoneProgressOptions: progress},
++			wantJSON: progressJSON,
++			enabled:  true,
++		},
++		{
++			name:     "ImplementationProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_implementationProvider{Value: value} },
++			options:  ImplementationOptions{WorkDoneProgressOptions: progress},
++			wantJSON: progressJSON,
++			enabled:  true,
++		},
++		{
++			name:     "ReferencesProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_referencesProvider{Value: value} },
++			options:  ReferenceOptions{WorkDoneProgressOptions: progress},
++			wantJSON: progressJSON,
++			enabled:  true,
++		},
++		{
++			name:     "DocumentHighlightProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_documentHighlightProvider{Value: value} },
++			options:  DocumentHighlightOptions{WorkDoneProgressOptions: progress},
++			wantJSON: progressJSON,
++			enabled:  true,
++		},
++		{
++			name:     "CodeActionProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_codeActionProvider{Value: value} },
++			options:  CodeActionOptions{CodeActionKinds: []CodeActionKind{QuickFix}},
++			wantJSON: `{"codeActionKinds":["quickfix"]}`,
++		},
++		{
++			name:     "DocumentFormattingProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_documentFormattingProvider{Value: value} },
++			options:  DocumentFormattingOptions{WorkDoneProgressOptions: progress},
++			wantJSON: progressJSON,
++			enabled:  true,
++		},
++		{
++			name:     "RenameProvider",
++			wrap:     func(value any) jsonUnion { return &Or_ServerCapabilities_renameProvider{Value: value} },
++			options:  RenameOptions{PrepareProvider: true},
++			wantJSON: `{"prepareProvider":true}`,
++			enabled:  true,
++		},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			testJSONUnion(t, tt.wrap, []jsonUnionVariant{
++				{name: "Options", value: tt.options, wantJSON: tt.wantJSON},
++				{name: "Boolean", value: tt.enabled, wantJSON: strconv.FormatBool(tt.enabled)},
++			})
++		})
++	}
++}
++
++type jsonUnion interface {
++	json.Marshaler
++	json.Unmarshaler
++}
++
++type jsonUnionVariant struct {
++	name     string
++	value    any
++	wantJSON string
++}
++
++func testJSONUnion(t *testing.T, wrap func(any) jsonUnion, variants []jsonUnionVariant) {
++	t.Helper()
++
++	for _, tt := range variants {
++		t.Run(tt.name, func(t *testing.T) {
++			want := wrap(tt.value)
++			data, err := json.Marshal(want)
++			require.NoError(t, err)
++			assert.JSONEq(t, tt.wantJSON, string(data))
++
++			got := wrap(nil)
++			require.NoError(t, json.Unmarshal([]byte(tt.wantJSON), got))
++			assert.Equal(t, want, got)
++		})
++	}
++
++	t.Run("Null", func(t *testing.T) {
++		want := wrap(nil)
++		data, err := json.Marshal(want)
++		require.NoError(t, err)
++		assert.JSONEq(t, "null", string(data))
++
++		got := wrap(variants[0].value)
++		require.NoError(t, json.Unmarshal([]byte("null"), got))
++		assert.Equal(t, want, got)
++	})
++
++	t.Run("InvalidType", func(t *testing.T) {
++		_, err := json.Marshal(wrap(struct{}{}))
++		var marshalErr *json.MarshalerError
++		assert.ErrorAs(t, err, &marshalErr)
++
++		var unmarshalErr *UnmarshalError
++		assert.ErrorAs(t, json.Unmarshal([]byte("0.5"), wrap(nil)), &unmarshalErr)
++	})
++}
+diff --git a/xgo/project_test.go b/xgo/project_test.go
+index 6f52ed4..3bdd0f5 100644
+--- a/xgo/project_test.go
++++ b/xgo/project_test.go
+@@ -704,6 +704,37 @@ func Reset() { value = 0 }
+ 		assert.Len(t, snapshot.fileCaches, len(proj.fileCaches))
+ 	})
+ 
++	t.Run("FileCacheWithoutAST", func(t *testing.T) {
++		const filename = "main.xgo"
++		proj := newTestProject(t, map[string]*File{filename: file("echo 1\n")}, FeatAll)
++		type testCacheKind struct{}
++		kind := testCacheKind{}
++		var builds int
++		proj.RegisterFileCacheBuilder(kind, func(_ *Project, _ string, file *File) (any, error) {
++			builds++
++			return string(file.Content), nil
++		})
++
++		value, err := proj.FileCache(kind, filename)
++		require.NoError(t, err)
++		assert.Equal(t, "echo 1\n", value)
++
++		snapshot := proj.Snapshot()
++		value, err = snapshot.FileCache(kind, filename)
++		require.NoError(t, err)
++		assert.Equal(t, "echo 1\n", value)
++		assert.Equal(t, 1, builds)
++
++		snapshot.PutFile(filename, file("echo 2\n"))
++		value, err = snapshot.FileCache(kind, filename)
++		require.NoError(t, err)
++		assert.Equal(t, "echo 2\n", value)
++		value, err = proj.FileCache(kind, filename)
++		require.NoError(t, err)
++		assert.Equal(t, "echo 1\n", value)
++		assert.Equal(t, 2, builds)
++	})
++
+ 	t.Run("FilesSnapshotIsUpdated", func(t *testing.T) {
+ 		files := map[string]*File{
+ 			"test.go": file("package test"),
+diff --git a/xgo/xgoutil/call_signature_test.go b/xgo/xgoutil/call_signature_test.go
+index 87e2de1..2eace6d 100644
+--- a/xgo/xgoutil/call_signature_test.go
++++ b/xgo/xgoutil/call_signature_test.go
+@@ -4,6 +4,7 @@ import (
+ 	goast "go/ast"
+ 	goparser "go/parser"
+ 	gotypes "go/types"
++	"slices"
+ 	"testing"
+ 
+ 	"github.com/goplus/gogen"
+@@ -363,6 +364,40 @@ func TestResolveCallExprArg(t *testing.T) {
+ 	})
+ }
+ 
++func TestResolvedCallExprArgsForFunc(t *testing.T) {
++	pkg := gotypes.NewPackage("example.com/choose", "choose")
++	markAsXGoPackage(pkg)
++	param := gotypes.NewTypeParam(gotypes.NewTypeName(token.NoPos, pkg, "T", nil), anyType())
++	sig := gotypes.NewSignatureType(nil, nil, []*gotypes.TypeParam{param},
++		gotypes.NewTuple(gotypes.NewParam(token.NoPos, pkg, "value", param)), nil, false)
++	candidate := gotypes.NewFunc(token.NoPos, pkg, "XGox_Choose", sig)
++	selected := newTestFunc(pkg, "choose", false,
++		gotypes.NewParam(token.NoPos, pkg, "value", gotypes.Typ[gotypes.String]))
++
++	expr, err := parser.ParseExpr("choose(int, 1)")
++	require.NoError(t, err)
++	call, ok := expr.(*ast.CallExpr)
++	require.True(t, ok)
++	require.Len(t, call.Args, 2)
++	typeArg, ok := call.Args[0].(*ast.Ident)
++	require.True(t, ok)
++	info := newTestTypeInfo(nil, map[*ast.Ident]gotypes.Object{
++		CallExprFunIdent(call): selected,
++		typeArg:                gotypes.Universe.Lookup("int"),
++	})
++
++	args := slices.Collect(ResolvedCallExprArgsForFunc(info, call, candidate))
++	require.Len(t, args, 2)
++	assert.Same(t, candidate, args[0].Fun)
++	assert.Same(t, typeArg, args[0].Arg)
++	assert.True(t, args[0].IsTypeArg())
++	assert.Same(t, candidate, args[1].Fun)
++	assert.Same(t, call.Args[1], args[1].Arg)
++	assert.False(t, args[1].IsTypeArg())
++	assert.Equal(t, 1, args[1].ParamIndex)
++	assert.Equal(t, gotypes.Typ[gotypes.Int], args[1].ExpectedType)
++}
++
+ func TestResolvedCallExprArgsForSignature(t *testing.T) {
+ 	pkg := gotypes.NewPackage("example.com/overloads", "overloads")
+ 	selected := newTestFunc(pkg, "use", false, gotypes.NewParam(token.NoPos, pkg, "value", gotypes.Typ[gotypes.String]))
+@@ -530,6 +565,7 @@ func TestBindCallExprParamsTemplateReceiver(t *testing.T) {
+ 	const declarations = `package fixture
+ const XGoPackage = true
+ type Client[T any] struct{}
++var value int
+ func XGot_Client_Accept(client *Client[int], value int) {}
+ func XGot_Client_Reject(client string, value int) {}
+ func XGot_Client_Use[T any](client *Client[T], value T) {}
+@@ -544,6 +580,7 @@ func XGot_Client_XGox_Require[T ~int](client Client[T], value T) {}
+ 		{"IncompatibleReceiver", "client.reject(value)", "XGot_Client_Reject", false},
+ 		{"BeforeFirstArgument", "client.use()", "XGot_Client_Use", true},
+ 		{"MatchingTypeArgument", "client.select(int, value)", "XGot_Client_XGox_Select", true},
++		{"ValueAsTypeArgument", "client.select(value, value)", "XGot_Client_XGox_Select", false},
+ 		{"IncompatibleTypeArgument", "client.select(string, value)", "XGot_Client_XGox_Select", false},
+ 		{"UnsatisfiedConstraint", "client.require(string, value)", "XGot_Client_XGox_Require", false},
+ 	} {
+@@ -570,7 +607,12 @@ func XGot_Client_XGox_Require[T ~int](client Client[T], value T) {}
+ 			if len(call.Args) == 2 {
+ 				typeArg, ok := call.Args[0].(*ast.Ident)
+ 				require.True(t, ok)
+-				info.Uses[typeArg] = gotypes.Universe.Lookup(typeArg.Name)
++				obj := pkg.Scope().Lookup(typeArg.Name)
++				if obj == nil {
++					obj = gotypes.Universe.Lookup(typeArg.Name)
++				}
++				require.NotNil(t, obj)
++				info.Uses[typeArg] = obj
+ 			}
+ 
+ 			sig, params := ResolveFuncSignatureForCall(info, call, fun)
+diff --git a/xgo/xgoutil/enclosing_test.go b/xgo/xgoutil/enclosing_test.go
+index 78b59a1..7795332 100644
+--- a/xgo/xgoutil/enclosing_test.go
++++ b/xgo/xgoutil/enclosing_test.go
+@@ -88,6 +88,7 @@ func run() {
+ 		selection string
+ 		want      ast.Node
+ 	}{
++		{"GroupedDeclaration", "var (count int)", "(", (*ast.GenDecl)(nil)},
+ 		{"ReceiveChannel", "var ch <-chan int", "<-chan", (*ast.ChanType)(nil)},
+ 		{"SendChannel", "var ch chan<- int", "chan<-", (*ast.ChanType)(nil)},
+ 		{"BidirectionalChannel", "var ch chan int", "chan", (*ast.ChanType)(nil)},
+@@ -101,6 +102,7 @@ func run() {
+ 		{"IfKeyword", "if ready { work() }", "if", (*ast.IfStmt)(nil)},
+ 		{"ForKeyword", "for ready { work() }", "for", (*ast.ForStmt)(nil)},
+ 		{"RangeKeyword", "for key := range values { work(key) }", "for", (*ast.RangeStmt)(nil)},
++		{"BreakKeyword", "for {\nbreak\n}", "break", (*ast.BranchStmt)(nil)},
+ 		{"SwitchKeyword", "switch value { case 1: work() }", "switch", (*ast.SwitchStmt)(nil)},
+ 		{"SwitchCase", "switch value { case 1: work() }", "case", (*ast.CaseClause)(nil)},
+ 		{"SwitchDefault", "switch value { default: work() }", "default", (*ast.CaseClause)(nil)},
+@@ -125,18 +127,43 @@ func run() {
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			const prefix = "func run() {\n"
+-			fset, file, err := newTestFile("main.xgo", prefix+tt.source+"\n}\n")
+-			require.NoError(t, err)
+-			tokenFile := fset.File(file.Pos())
+-			require.NotNil(t, tokenFile)
+ 			offset := strings.Index(tt.source, tt.selection)
+ 			require.NotEqual(t, -1, offset)
+-			start := tokenFile.Pos(len(prefix) + offset)
+-			path, exact := PathEnclosingInterval(file, start, start+token.Pos(len(tt.selection)))
+-			require.NotEmpty(t, path)
+-			assert.IsType(t, tt.want, path[0])
+-			assert.True(t, exact)
+-			assert.Same(t, file, path[len(path)-1])
++			start := len(prefix) + offset
++			assertExactEnclosingSelection(t, prefix+tt.source+"\n}\n", start, start+len(tt.selection), tt.want)
+ 		})
+ 	}
++
++	t.Run("DeclarationParts", func(t *testing.T) {
++		for _, tt := range []struct {
++			name      string
++			source    string
++			selection string
++			want      ast.Node
++		}{
++			{"MethodReceiver", "func (value Record) handle(data int) {}", "(value Record)", (*ast.FieldList)(nil)},
++			{"VariadicDecorator", "@track(values...)\nfunc run() {}", "...", (*ast.FuncDecorator)(nil)},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				start := strings.Index(tt.source, tt.selection)
++				require.NotEqual(t, -1, start)
++				assertExactEnclosingSelection(t, tt.source+"\n", start, start+len(tt.selection), tt.want)
++			})
++		}
++	})
++}
++
++func assertExactEnclosingSelection(t *testing.T, source string, start, end int, want ast.Node) {
++	t.Helper()
++
++	fset, file, err := newTestFile("main.xgo", source)
++	require.NoError(t, err)
++	tokenFile := fset.File(file.Pos())
++	require.NotNil(t, tokenFile)
++
++	path, exact := PathEnclosingInterval(file, tokenFile.Pos(start), tokenFile.Pos(end))
++	require.NotEmpty(t, path)
++	assert.IsType(t, want, path[0])
++	assert.True(t, exact)
++	assert.Same(t, file, path[len(path)-1])
+ }
+diff --git a/xgo/xgoutil/struct_test.go b/xgo/xgoutil/struct_test.go
+index a11791d..7d069bf 100644
+--- a/xgo/xgoutil/struct_test.go
++++ b/xgo/xgoutil/struct_test.go
+@@ -240,6 +240,27 @@ func TestStructMembers(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("StopAtTransitivelyEmbeddedMethod", func(t *testing.T) {
++		pkg := gotypes.NewPackage("example.com/framework", "framework")
++		read := newTestFunc(pkg, "Read", false)
++		write := newTestFunc(pkg, "Write", false)
++		reader := gotypes.NewNamed(gotypes.NewTypeName(token.NoPos, pkg, "Reader", nil),
++			gotypes.NewInterfaceType([]*gotypes.Func{read, write}, nil).Complete(), nil)
++		derived := gotypes.NewNamed(gotypes.NewTypeName(token.NoPos, pkg, "Derived", nil),
++			gotypes.NewInterfaceType(nil, []gotypes.Type{reader}).Complete(), nil)
++		field := gotypes.NewField(token.NoPos, pkg, "Derived", derived, true)
++		outer := gotypes.NewStruct([]*gotypes.Var{field}, nil)
++
++		var members []StructMember
++		for member := range StructMembers(outer, nil) {
++			members = append(members, member)
++			if member.Member == read {
++				break
++			}
++		}
++		assert.Equal(t, []StructMember{{Member: field}, {Member: read, Selector: reader}}, members)
++	})
++
+ 	t.Run("NilNamedType", func(t *testing.T) {
+ 		var (
+ 			named  *gotypes.Named
+@@ -251,6 +272,10 @@ func TestStructMembers(t *testing.T) {
+ 		assert.False(t, called)
+ 	})
+ 
++	t.Run("BasicType", func(t *testing.T) {
++		assert.Empty(t, slices.Collect(StructMembers(gotypes.Typ[gotypes.String], nil)))
++	})
++
+ 	t.Run("NonStructType", func(t *testing.T) {
+ 		pkg := gotypes.NewPackage("test", "test")
+ 		typeName := gotypes.NewTypeName(token.NoPos, pkg, "TestInt", gotypes.Typ[gotypes.Int])

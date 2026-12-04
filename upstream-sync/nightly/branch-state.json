@@ -1,0 +1,29 @@
+{
+  "candidateId": "16c628308d77b250",
+  "files": {
+    "upstream-sync/nightly/changes.json": "b247b8ff36f535155e83b7ffb2685345763f84ee334845943def3e278ff25511",
+    "upstream-sync/nightly/evidence/goplus/builder/ff00add1d599c738db1fff06c2f143b9bffb5dd1/commits.json": "cbd699096f0c1af895fa81b3f31f3a7e4f891cf24161a7abdee270679ad042ac",
+    "upstream-sync/nightly/evidence/goplus/builder/ff00add1d599c738db1fff06c2f143b9bffb5dd1/diff.patch": "ce9a07160a41c5b9241c3f863eb1da5ce4ae37117c790e41fd46f7feecece3f4",
+    "upstream-sync/nightly/evidence/goplus/builder/ff00add1d599c738db1fff06c2f143b9bffb5dd1/summary.json": "4c8ad0a5452ece4ddb4e3df3e2184e9205a066b42a8ddbe9d7abf163da9799ac",
+    "upstream-sync/nightly/evidence/goplus/reflectx/431f42452aaad61ae1b0558d4116582b325d5e48/commits.json": "4c8f27394cdbb519f39c06cd9737c7c8b08df8aaa68006fae682342462224ece",
+    "upstream-sync/nightly/evidence/goplus/reflectx/431f42452aaad61ae1b0558d4116582b325d5e48/diff.patch": "77ee9b139081cc69f37f4a90555a4d735b76da9fe8304321f135bd191aec424e",
+    "upstream-sync/nightly/evidence/goplus/reflectx/431f42452aaad61ae1b0558d4116582b325d5e48/summary.json": "729bd7fe8a08311b8c618a5d1fc3b0d77c78183b62097821daa961b2c40aafb5",
+    "upstream-sync/nightly/evidence/goplus/spx/647fc46812bb5d221af251cdc4750796862d9d46/commits.json": "32e67441266e871676866231756c8f79b25477a69254cc420c280d99e92f84c7",
+    "upstream-sync/nightly/evidence/goplus/spx/647fc46812bb5d221af251cdc4750796862d9d46/diff.patch": "6a5b957cbca49d0abcb2e396aaa899fe8c114692ede39154ae34f56c3e02c3bc",
+    "upstream-sync/nightly/evidence/goplus/spx/647fc46812bb5d221af251cdc4750796862d9d46/summary.json": "a3bf25db2c67da126aebe6f35fa006647ca880405f58a9adbc26f9b934ce7749",
+    "upstream-sync/nightly/evidence/goplus/xgolsw/f04b057ce6e5c4768cf477afe5398e132b92d3cb/commits.json": "d176f8603e524bc5aa4228f8b7abc0fcda6d617ceaa2b1d7b355becbf2b0a41d",
+    "upstream-sync/nightly/evidence/goplus/xgolsw/f04b057ce6e5c4768cf477afe5398e132b92d3cb/diff.patch": "5ff96900a988213c546db32b8f2d1bd5b4ffffba71502e2e2609a9a398875d85",
+    "upstream-sync/nightly/evidence/goplus/xgolsw/f04b057ce6e5c4768cf477afe5398e132b92d3cb/summary.json": "dc0048885343edf94584f5393e6eedb2af0df642fb0dc5cb36b7f2fab2bc5ea4",
+    "upstream-sync/nightly/evidence/xgo-dev/llgo/711a1ca2d7b4ed58b486b15877d1fe10dfcd901d/commits.json": "53076706018347e21094d6a97ff70d99edab3784c772d6912478e1a20eb18e15",
+    "upstream-sync/nightly/evidence/xgo-dev/llgo/711a1ca2d7b4ed58b486b15877d1fe10dfcd901d/diff.patch": "41a75d3d50b360a70474434686744e534340921f9521930dab78019e0801dcf6",
+    "upstream-sync/nightly/evidence/xgo-dev/llgo/711a1ca2d7b4ed58b486b15877d1fe10dfcd901d/summary.json": "feafb78e35d71278d74440b60e288e7472f1db8124d7ec55500cfbb41be5ff2c",
+    "upstream-sync/nightly/generation-report.md": "7c123a629f4bfd05160d10c67806476514f393b042fda19c02100fb73c3aa6e7",
+    "upstream-sync/nightly/generation.json": "1647ca9cbfbe5b763e28684ca815463f636eeaf1f1004db83fe13f9511de7a78",
+    "upstream-sync/nightly/report.md": "7c123a629f4bfd05160d10c67806476514f393b042fda19c02100fb73c3aa6e7",
+    "upstream-sync/nightly/repository-state.json": "2ae27bc403d689db09e81e008b3b2a817dda7fcd7ef75f48ae68eefb1f6aa04c",
+    "upstream-sync/nightly/run.json": "0e2bd417b773bec5b7976ebf019d4d463960853ed18eab5f9b10909ee81360e5",
+    "upstream-sync/nightly/evidence/goplus/xgolsw/41e6bbbcf183f074ae21b305803f22d8a6b53334/commits.json": "7c379a84d7d98d8455d0e604bfc02106e88f26e43d31d827257021462a521fa4",
+    "upstream-sync/nightly/evidence/goplus/xgolsw/41e6bbbcf183f074ae21b305803f22d8a6b53334/diff.patch": "58b15ab886b3c9a164817c11575c65d68860f556f6c84a7795f445717e1212de",
+    "upstream-sync/nightly/evidence/goplus/xgolsw/41e6bbbcf183f074ae21b305803f22d8a6b53334/summary.json": "08ff513f0eebaf042716b325b68719c4b98984cc3bb80763679a0ba334c02a82"
+  }
+}

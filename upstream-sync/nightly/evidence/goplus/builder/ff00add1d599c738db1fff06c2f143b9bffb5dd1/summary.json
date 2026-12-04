@@ -1,0 +1,346 @@
+{
+  "repository": "goplus/builder",
+  "organization": "goplus",
+  "defaultBranch": "dev",
+  "fromSha": "4df0b4b2115b422da9e6efbe298ffce8ce9cd5ac",
+  "toSha": "ff00add1d599c738db1fff06c2f143b9bffb5dd1",
+  "sourceCommit": "ff00add1d599c738db1fff06c2f143b9bffb5dd1",
+  "previousCommit": "4df0b4b2115b422da9e6efbe298ffce8ce9cd5ac",
+  "stableRelease": {
+    "tag": "v1.16.2",
+    "sha": "2d3471b942789f7297678c05294a4b0fca72f5a3",
+    "publishedAt": "2026-11-27T03:57:13Z",
+    "url": "https://github.com/goplus/builder/releases/tag/v1.16.2"
+  },
+  "releaseNotes": "# XBuilder v1.16.2\n\nLearners can now keep their work from a course or public project, and course authors can switch between lessons directly in the Course Editor.\n\n## Keep a copy of your work\n\nWhen editing a public project or working through a Guided Course or Playground exercise, choose **Save as my project...** to name and open a personal copy. You can reopen it later from **My projects**. The copy includes your current game files and assets. Course activity and Copilot history stay in the original session. In Playground, you can also download the exercise as a project file. [Project saving and export](https://github.com/goplus/builder/pull/3831)\n\n## Learning and teaching\n\n- **Switch lessons while editing.** Open the lesson list beside Undo and Redo to jump to another lesson in the same series. The list marks the lesson you are editing, and the editor prompts you before you leave unsaved changes. [Course Editor switcher](https://github.com/goplus/builder/pull/3834)\n- **Leave a fresh lesson in one step.** You can leave, restart, or switch courses without a course confirmation until you have made progress. The editor still prompts before discarding unsaved project edits. [Course navigation](https://github.com/goplus/builder/pull/3800)\n- **Hover to see sprite names in Simple Mode.** The selected sprite now follows the same rule as the others. Hover over a sprite to reveal its name, then click the name to insert it into your code. [Sprite labels](https://github.com/goplus/builder/pull/3840)\n- Copilot’s instructions now ask it to look up unseen project code only when the question needs that code and a code-reading tool is available. The course authoring guide also explains how to use `//xgols:notRecommended` to keep internal helpers out of learners’ suggestions. [Copilot guidance](https://github.com/goplus/builder/pull/3814) · [Course authoring guide update](https://github.com/goplus/builder/pull/3806)\n\n## Assets and editor updates\n\n- Adopting an AI-generated sprite or backdrop adds it to your project. Automatic publication has been removed. To keep the asset in your library, save it from the editor. Asset pickers now label the selection action **Add** and show clearer messages when the library has few results or fails to load. [Generated assets](https://github.com/goplus/builder/pull/3837) · [Asset pickers](https://github.com/goplus/builder/pull/3826)\n- XBuilder and XBuilder Account now provide page metadata in each site’s default language, including Chinese descriptions for link previews. The profile menu also labels **My projects** and the Chinese sign-out action more clearly. [Localized page metadata](https://github.com/goplus/builder/pull/3836) · [Profile menu](https://github.com/goplus/builder/pull/3818)\n- The editor’s browser language server, xgolsw, has been upgraded to **v0.24.0**, with XGo tooling fixes and reduced overhead for code completion and WebAssembly responses. [Language server upgrade](https://github.com/goplus/builder/pull/3851)\n\n**[Full changelog from v1.16.1 to v1.16.2](https://github.com/goplus/builder/compare/v1.16.1...v1.16.2)**\n",
+  "commits": [
+    {
+      "sha": "06ac4095972a00d449e898213bbe33749e7da277",
+      "parents": [
+        "4df0b4b2115b422da9e6efbe298ffce8ce9cd5ac"
+      ],
+      "date": "2026-12-02T14:13:01+08:00",
+      "subject": "feat(models): support Guided and Playground course projects (#3848)",
+      "body": "* Support Guided and Playground course project files\n\n* feat(models): integrate guided and playground course projects\n\n* fix(models): coordinate embedded game edits and normalize course media exports"
+    },
+    {
+      "sha": "ff00add1d599c738db1fff06c2f143b9bffb5dd1",
+      "parents": [
+        "06ac4095972a00d449e898213bbe33749e7da277"
+      ],
+      "date": "2026-12-02T17:10:10+08:00",
+      "subject": "feat(gui): add sprite collision shape selection in developer mode (#3873)",
+      "body": "* feat(editor): expose collider shape controls in developer mode\n\n* fix(editor): preserve collider drafts and initialize empty shapes\n\n* test(editor): consolidate collider shape regression setup\n\n* refactor(gui): address collision editor review feedback"
+    }
+  ],
+  "changes": [
+    {
+      "status": "M",
+      "path": "gui/src/apis/project.ts",
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/editing.test.ts",
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/editor-state.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/history.test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/sprite/pivot-collision-editor/collider.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/ui/icons/UIIcon.vue",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/components/ui/icons/collider-auto.svg",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/components/ui/icons/collider-capsule.svg",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/components/ui/icons/collider-circle.svg",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/components/ui/icons/collider-rect.svg",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/AGENTS.md",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/common/file.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/common/test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/common/xbp.ts",
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ]
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/course-project.test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/guided-course/project.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/playground-course/asset-name.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/playground-course/image.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/playground-course/project.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/playground-course/video.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/project.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/spx/project.ts",
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "status": "M",
+      "path": "gui/src/apis/project.ts",
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/editing.test.ts",
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ]
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/editor-state.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/history.test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/editor/sprite/pivot-collision-editor/collider.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/components/ui/icons/UIIcon.vue",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/components/ui/icons/collider-auto.svg",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/components/ui/icons/collider-capsule.svg",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/components/ui/icons/collider-circle.svg",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/components/ui/icons/collider-rect.svg",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/AGENTS.md",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/common/file.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/common/test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/common/xbp.ts",
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ]
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/course-project.test.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/guided-course/project.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/playground-course/asset-name.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/playground-course/image.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/playground-course/project.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "gui/src/models/playground-course/video.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/project.ts",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "gui/src/models/spx/project.ts",
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ]
+    }
+  ],
+  "affectedPages": [
+    "content/docs/en/xbuilder/project-model.mdx",
+    "content/docs/zh-CN/xbuilder/project-model.mdx"
+  ],
+  "unmappedChanges": [
+    "gui/src/components/editor/editor-state.ts",
+    "gui/src/components/editor/history.test.ts",
+    "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts",
+    "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue",
+    "gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts",
+    "gui/src/components/editor/sprite/pivot-collision-editor/collider.ts",
+    "gui/src/components/ui/icons/UIIcon.vue",
+    "gui/src/components/ui/icons/collider-auto.svg",
+    "gui/src/components/ui/icons/collider-capsule.svg",
+    "gui/src/components/ui/icons/collider-circle.svg",
+    "gui/src/components/ui/icons/collider-rect.svg",
+    "gui/src/models/AGENTS.md",
+    "gui/src/models/common/file.ts",
+    "gui/src/models/common/test.ts",
+    "gui/src/models/course-project.test.ts",
+    "gui/src/models/guided-course/project.ts",
+    "gui/src/models/playground-course/asset-name.ts",
+    "gui/src/models/playground-course/image.ts",
+    "gui/src/models/playground-course/project.ts",
+    "gui/src/models/playground-course/video.ts",
+    "gui/src/models/project.ts"
+  ],
+  "patchBytes": 79920,
+  "patchHash": "ce9a07160a41c5b9241c3f863eb1da5ce4ae37117c790e41fd46f7feecece3f4",
+  "truncated": false,
+  "patchPath": "upstream-sync/nightly/evidence/goplus/builder/ff00add1d599c738db1fff06c2f143b9bffb5dd1/diff.patch",
+  "candidateId": "abddbd65fdd0f8e7"
+}

@@ -1,0 +1,1810 @@
+diff --git a/gui/src/apis/project.ts b/gui/src/apis/project.ts
+index 7d2e017b..af6b663e 100644
+--- a/gui/src/apis/project.ts
++++ b/gui/src/apis/project.ts
+@@ -14,11 +14,15 @@ export const projectInstructionsMaxLength = 400
+ 
+ export enum ProjectType {
+   /** 2D game project based on spx. */
+-  Game = 'game'
++  Game = 'game',
++  /** Copilot guides learners step by step through tasks in the XBuilder UI. */
++  GuidedCourse = 'guided-course',
++  /** Course code sets goals that learners work toward by editing the course project. */
++  PlaygroundCourse = 'playground-course'
+ }
+ 
+ export function isSupportedProjectType(type: string | null | undefined): boolean {
+-  return type === ProjectType.Game
++  return type === ProjectType.Game || type === ProjectType.GuidedCourse || type === ProjectType.PlaygroundCourse
+ }
+ 
+ /** Source of extra settings of the project. */
+diff --git a/gui/src/components/editor/editing.test.ts b/gui/src/components/editor/editing.test.ts
+index 622c5d9a..24f6d745 100644
+--- a/gui/src/components/editor/editing.test.ts
++++ b/gui/src/components/editor/editing.test.ts
+@@ -9,6 +9,8 @@ import { type Files } from '@/models/common/file'
+ import type { PreferPublishedContent } from '@/models/common/cloud'
+ import { mockFile, MockProject } from '@/models/common/test'
+ import type { IProject, Metadata, ProjectSerialized } from '@/models/project'
++import { GuidedCourseProject } from '@/models/guided-course/project'
++import { PlaygroundCourseProject } from '@/models/playground-course/project'
+ import { makeSignedInMock, makeSignedInUser, makeSignedInUserQuery } from '@/stores/user/test'
+ import {
+   Editing,
+@@ -147,6 +149,30 @@ describe('Editing', () => {
+     vi.useRealTimers()
+   })
+ 
++  it.each([GuidedCourseProject, PlaygroundCourseProject])('autosaves course model %s', async (Model) => {
++    const project = new Model()
++    project.setMetadata({ owner: 'teacher', name: 'lesson' })
++    const localCacheHelper = makeLocalCache()
++    const cloudHelpers = makeCloudHelpers()
++    const editing = makeEditing({ project, localCacheHelper, cloudHelpers })
++    editing.startEditing()
++    if (project.type === ProjectType.GuidedCourse) project.setPrompt('Updated prompt')
++    else project.setCourseCode('onStart => {}')
++    await flushPromises()
++    expect(editing.dirty).toBe(true)
++    await vi.advanceTimersByTimeAsync(autoSaveToCloudDelay)
++    const expected = expect.objectContaining({
++      metadata: expect.objectContaining({ type: project.type }),
++      files: project.exportFiles()
++    })
++    expect(localCacheHelper.save).toHaveBeenCalledWith(expected, expect.any(AbortSignal))
++    expect(cloudHelpers.save).toHaveBeenCalledWith(expected, expect.any(AbortSignal))
++    expect(project.metadata.id).toBe('project-id')
++    expect(editing.dirty).toBe(false)
++    editing.dispose()
++    project.dispose()
++  })
++
+   it('should do auto-save correctly', async () => {
+     const cloudHelpers = makeCloudHelpers()
+     vi.mocked(cloudHelpers.save).mockImplementation(({ metadata, files }: ProjectSerialized, signal?: AbortSignal) =>
+diff --git a/gui/src/components/editor/editor-state.ts b/gui/src/components/editor/editor-state.ts
+index f08b6964..901260c7 100644
+--- a/gui/src/components/editor/editor-state.ts
++++ b/gui/src/components/editor/editor-state.ts
+@@ -45,6 +45,9 @@ class SpxProjectWithGens implements IProject {
+     private project: SpxProject,
+     private genState: GenState
+   ) {}
++  get type() {
++    return this.project.type
++  }
+   get mutex() {
+     return this.project.mutex
+   }
+diff --git a/gui/src/components/editor/history.test.ts b/gui/src/components/editor/history.test.ts
+index 9401e2ea..499e647f 100644
+--- a/gui/src/components/editor/history.test.ts
++++ b/gui/src/components/editor/history.test.ts
+@@ -4,6 +4,8 @@ import { fromText } from '@/models/common/file'
+ import { Costume } from '@/models/spx/costume'
+ import { Sprite } from '@/models/spx/sprite'
+ import { SpxProject } from '@/models/spx/project'
++import { GuidedCourseProject } from '@/models/guided-course/project'
++import { PlaygroundCourseProject } from '@/models/playground-course/project'
+ import { History, type Action } from './history'
+ 
+ function mockFile(name = 'mocked') {
+@@ -38,6 +40,21 @@ function makeProject() {
+ }
+ 
+ describe('History', () => {
++  it.each([GuidedCourseProject, PlaygroundCourseProject])('restores course edits with %s', async (Model) => {
++    const project = new Model()
++    const history = new History(project)
++    const read = () => (project instanceof GuidedCourseProject ? project.prompt : project.courseCode)
++    await history.doAction(actionUpdateCode, () => {
++      if (project instanceof GuidedCourseProject) project.setPrompt('updated')
++      else project.setCourseCode('updated')
++    })
++    await history.undo()
++    expect(read()).toBe('')
++    await history.redo()
++    expect(read()).toBe('updated')
++    project.dispose()
++  })
++
+   it('preserves undo and redo when an action fails validation', async () => {
+     const project = makeProject()
+     const history = new History(project)
+diff --git a/gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts b/gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts
+index 0d725ad7..b6d2b5a4 100644
+--- a/gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts
++++ b/gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts
+@@ -1,7 +1,9 @@
+ import { flushPromises, mount } from '@vue/test-utils'
+ import { defineComponent, h, ref } from 'vue'
+-import { beforeEach, describe, expect, it, vi } from 'vitest'
++import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+ import { createI18n } from '@/utils/i18n'
++import { isDeveloperMode } from '@/utils/developer-mode'
++import { getContentBoundingRect } from '@/utils/img'
+ import { File } from '@/models/common/file'
+ import { Costume } from '@/models/spx/costume'
+ import { CollisionShapeType, Sprite } from '@/models/spx/sprite'
+@@ -17,6 +19,10 @@ vi.mock('@/components/ui', async (importOriginal) => ({
+ }))
+ vi.mock('@/utils/img-rendering', () => ({ useRenderableImage: () => [ref(null)] }))
+ vi.mock('@/utils/dom', () => ({ useContentSize: () => ref({ width: 640, height: 320 }) }))
++vi.mock('@/utils/img', async (importOriginal) => ({
++  ...(await importOriginal<object>()),
++  getContentBoundingRect: vi.fn(async () => ({ x: 20, y: 12, width: 120, height: 80 }))
++}))
+ 
+ const shapeStub = (name: string) =>
+   defineComponent({
+@@ -54,6 +60,7 @@ function makeEditor(type: CollisionShapeType, params: number[], collisionEditing
+         directives: { radar: {} },
+         stubs: {
+           UIButton: { props: ['disabled'], template: '<button :disabled="disabled"><slot /></button>' },
++          UITooltip: { template: '<slot name="trigger" />' },
+           'v-stage': shapeStub('v-stage'),
+           'v-layer': shapeStub('v-layer'),
+           'v-circle': shapeStub('v-circle'),
+@@ -70,8 +77,186 @@ function makeEditor(type: CollisionShapeType, params: number[], collisionEditing
+   return { sprite, wrapper }
+ }
+ 
++async function setupShapeEditor(type: CollisionShapeType, params: readonly number[], enabled = true) {
++  const { sprite, wrapper } = makeEditor(type, [...params], enabled)
++  onTestFinished(() => {
++    if (wrapper.exists()) wrapper.unmount()
++    sprite.dispose()
++    vi.restoreAllMocks()
++  })
++  await flushPromises()
++  const options = () => wrapper.findAll('[role="button"][aria-pressed]')
++  const selectShape = async (index: number, event: 'click' | 'keydown' = 'click') => {
++    await options()[index].trigger(event, { key: 'Enter' })
++    await flushPromises()
++  }
++  const save = async () => {
++    await wrapper.get('button:last-child').trigger('click')
++    await flushPromises()
++  }
++  return { sprite, wrapper, options, selectShape, save }
++}
++
+ describe('PivotCollisionEditor', () => {
+-  beforeEach(() => vi.clearAllMocks())
++  beforeEach(() => {
++    vi.clearAllMocks()
++    isDeveloperMode.value = false
++    vi.mocked(getContentBoundingRect).mockReset().mockResolvedValue({ x: 20, y: 12, width: 120, height: 80 })
++  })
++
++  it.each([
++    [false, true, 0],
++    [true, false, 0],
++    [true, true, 4]
++  ])('gates shape selection by developer mode=%s and collision editing=%s', async (developerMode, enabled, count) => {
++    isDeveloperMode.value = developerMode
++    const { wrapper, options } = await setupShapeEditor(CollisionShapeType.Auto, [], enabled)
++    expect(options()).toHaveLength(count)
++    if (count > 0) {
++      expect(wrapper.text()).toContain('Collision shape')
++      expect(options().map((option) => option.attributes('aria-pressed'))).toEqual(['true', 'false', 'false', 'false'])
++      expect(wrapper.findComponent({ name: 'v-custom-transformer' }).exists()).toBe(false)
++      expect(wrapper.get('button:last-child').attributes('disabled')).toBeDefined()
++    }
++  })
++
++  it.each([
++    [CollisionShapeType.Auto, [], 1, CollisionShapeType.Rect, [30, 20]],
++    [CollisionShapeType.Auto, [], 2, CollisionShapeType.Circle, [15]],
++    [CollisionShapeType.Auto, [], 3, CollisionShapeType.Capsule, [5, 20]],
++    [CollisionShapeType.None, [], 1, CollisionShapeType.Rect, [30, 20]],
++    [CollisionShapeType.None, [], 2, CollisionShapeType.Circle, [15]],
++    [CollisionShapeType.None, [], 3, CollisionShapeType.Capsule, [5, 20]],
++    [CollisionShapeType.Rect, [0, 20], 2, CollisionShapeType.Circle, [15]],
++    [CollisionShapeType.Rect, [20, 0], 3, CollisionShapeType.Capsule, [5, 20]]
++  ] as const)(
++    'previews and saves %s (%j) as option %i with usable bounds',
++    async (initialType, initialParams, index, type, params) => {
++      isDeveloperMode.value = true
++      const { sprite, wrapper, options, selectShape, save } = await setupShapeEditor(initialType, initialParams)
++      await selectShape(index, initialType === CollisionShapeType.Auto ? 'keydown' : 'click')
++      expect(options()[index].attributes('aria-pressed')).toBe('true')
++      expect(wrapper.findComponent({ name: 'v-custom-transformer' }).exists()).toBe(true)
++      expect(sprite.collisionShapeType).toBe(initialType)
++      await save()
++      expect(sprite.collisionShapeType).toBe(type)
++      expect(sprite.collisionShapeParams).toEqual(params)
++      expect(sprite.collisionPivot).toEqual({ x: -5, y: 5.75 })
++    }
++  )
++
++  it('uses the full costume bounds when no non-transparent content is available', async () => {
++    isDeveloperMode.value = true
++    vi.mocked(getContentBoundingRect).mockResolvedValueOnce({ x: 0, y: 0, width: 0, height: 0 })
++    const { sprite, wrapper, selectShape, save } = await setupShapeEditor(CollisionShapeType.None, [])
++    await selectShape(1)
++    expect(wrapper.getComponent({ name: 'v-rect' }).props('config')).toMatchObject({
++      x: 0,
++      y: 0,
++      width: 60,
++      height: 50,
++      draggable: true
++    })
++    await save()
++    expect(sprite.collisionShapeType).toBe(CollisionShapeType.Rect)
++    expect(sprite.collisionShapeParams).toEqual([60, 50])
++  })
++
++  it.each([
++    [CollisionShapeType.Rect, [18, 24], 1, 'v-rect'],
++    [CollisionShapeType.Circle, [7], 2, 'v-circle'],
++    [CollisionShapeType.Capsule, [4, 26], 3, 'v-rect']
++  ] as const)('restores the previous %s geometry after previewing Automatic', async (type, params, index, nodeName) => {
++    isDeveloperMode.value = true
++    const { sprite, wrapper, selectShape, save } = await setupShapeEditor(type, params)
++    const originalConfig = { ...wrapper.getComponent({ name: nodeName }).props('config') }
++    for (let preview = 0; preview < 2; preview++) {
++      await selectShape(0)
++      expect(wrapper.findComponent({ name: 'v-custom-transformer' }).exists()).toBe(false)
++      await selectShape(index)
++      expect(wrapper.getComponent({ name: nodeName }).props('config')).toEqual(originalConfig)
++    }
++    await save()
++    expect(sprite.collisionShapeType).toBe(type)
++    expect(sprite.collisionShapeParams).toEqual(params)
++    expect(sprite.collisionPivot).toEqual({ x: 0, y: 0 })
++  })
++
++  it('does not restore empty capsule bounds after previewing Automatic', async () => {
++    isDeveloperMode.value = true
++    const { sprite, selectShape, save } = await setupShapeEditor(CollisionShapeType.Capsule, [0, 0])
++    await selectShape(0)
++    await selectShape(3)
++    await save()
++    expect(sprite.collisionShapeType).toBe(CollisionShapeType.Capsule)
++    expect(sprite.collisionShapeParams).toEqual([5, 20])
++  })
++
++  it('leaves the model unchanged when neither content nor costume has usable bounds', async () => {
++    isDeveloperMode.value = true
++    vi.mocked(getContentBoundingRect).mockResolvedValueOnce({ x: 0, y: 0, width: 0, height: 0 })
++    const { sprite, wrapper, selectShape } = await setupShapeEditor(CollisionShapeType.None, [])
++    vi.spyOn(sprite.defaultCostume!, 'getSize').mockResolvedValue({ width: 0, height: 0 })
++    await selectShape(1)
++    expect(messages.error).toHaveBeenCalledWith('Failed to change collision shape')
++    expect(wrapper.get('button:last-child').attributes('disabled')).toBeDefined()
++    expect(sprite.collisionShapeType).toBe(CollisionShapeType.None)
++    expect(sprite.collisionShapeParams).toEqual([])
++  })
++
++  it('keeps unsaved manual resizing and positioning across an Automatic preview', async () => {
++    isDeveloperMode.value = true
++    const { sprite, wrapper, selectShape, save } = await setupShapeEditor(CollisionShapeType.Rect, [12, 16])
++    wrapper.getComponent({ name: 'v-rect' }).vm.$emit('transformend', {
++      target: {
++        x: () => 8,
++        y: () => 12,
++        width: () => 12,
++        height: () => 16,
++        scaleX: vi.fn(() => 1.5),
++        scaleY: vi.fn(() => 1.25)
++      }
++    })
++    await flushPromises()
++    await selectShape(0)
++    await selectShape(1)
++    expect(wrapper.getComponent({ name: 'v-rect' }).props('config')).toMatchObject({
++      x: 8,
++      y: 12,
++      width: 18,
++      height: 20,
++      draggable: true
++    })
++    expect(sprite.collisionShapeParams).toEqual([12, 16])
++    await save()
++    expect(sprite.collisionShapeParams).toEqual([18, 20])
++    expect(sprite.collisionPivot).toEqual({ x: -8, y: -3.25 })
++  })
++
++  it('restores Automatic from a circle without keeping explicit shape parameters', async () => {
++    isDeveloperMode.value = true
++    const { sprite, wrapper, options, selectShape, save } = await setupShapeEditor(CollisionShapeType.Circle, [10])
++    expect(options()[2].attributes('aria-pressed')).toBe('true')
++    await selectShape(0)
++    expect(sprite.collisionShapeType).toBe(CollisionShapeType.Circle)
++    expect(wrapper.findComponent({ name: 'v-custom-transformer' }).exists()).toBe(false)
++    await save()
++    expect(sprite.collisionShapeType).toBe(CollisionShapeType.Auto)
++    expect(sprite.collisionShapeParams).toEqual([])
++  })
++
++  it('discards an unsaved shape switch when the editor closes', async () => {
++    isDeveloperMode.value = true
++    const { sprite, wrapper, options, selectShape } = await setupShapeEditor(CollisionShapeType.Rect, [30, 20])
++    await selectShape(2)
++    expect(options()[2].attributes('aria-pressed')).toBe('true')
++    expect(wrapper.findComponent({ name: 'v-custom-transformer' }).exists()).toBe(true)
++    expect(wrapper.getComponent({ name: 'v-circle' }).props('config')).toMatchObject({ radius: 15 })
++    expect(sprite.collisionShapeType).toBe(CollisionShapeType.Rect)
++    wrapper.unmount()
++    expect(sprite.collisionShapeType).toBe(CollisionShapeType.Rect)
++    expect(sprite.collisionShapeParams).toEqual([30, 20])
++  })
+ 
+   it.each([true, false])('preserves circle parameters on a pivot-only save (collision editing=%s)', async (enabled) => {
+     const { sprite, wrapper } = makeEditor(CollisionShapeType.Circle, [10], enabled)
+diff --git a/gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue b/gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue
+index 5f93ffd7..b54ee146 100644
+--- a/gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue
++++ b/gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue
+@@ -1,3 +1,14 @@
++<script lang="ts">
++import { CollisionShapeType } from '@/models/spx/sprite'
++
++const collisionShapeOptions = [
++  { type: CollisionShapeType.Auto, icon: 'colliderAuto', label: { en: 'Automatic', zh: '自动' } },
++  { type: CollisionShapeType.Rect, icon: 'colliderRect', label: { en: 'Rectangle', zh: '矩形' } },
++  { type: CollisionShapeType.Circle, icon: 'colliderCircle', label: { en: 'Circle', zh: '圆形' } },
++  { type: CollisionShapeType.Capsule, icon: 'colliderCapsule', label: { en: 'Capsule', zh: '胶囊形' } }
++] as const
++</script>
++
+ <script setup lang="ts">
+ import { computed, ref, watch, watchEffect } from 'vue'
+ import type { Circle } from 'konva/lib/shapes/Circle'
+@@ -13,13 +24,20 @@ import { useI18n } from '@/utils/i18n'
+ import { useRenderableImage } from '@/utils/img-rendering'
+ import { useContentSize } from '@/utils/dom'
+ import { useMessageHandle } from '@/utils/exception'
+-import { CollisionShapeType, type Sprite } from '@/models/spx/sprite'
++import { isDeveloperMode } from '@/utils/developer-mode'
++import type { Sprite } from '@/models/spx/sprite'
+ import type { Pivot as CostumePivot } from '@/models/spx/costume'
+-import { UIButton } from '@/components/ui'
++import { UIButton, UIButtonGroup, UIButtonGroupItem, UIIcon, UITooltip } from '@/components/ui'
+ import { useEditorCtx } from '../../EditorContextProvider.vue'
+ import type { CustomTransformer, CustomTransformerConfig } from '../../common/viewer/custom-transformer'
+ import { getPivotMarkerConfigs } from '../../common/pivot-marker'
+-import { applyPivotCollisionEdit, getColliderGeometry, isColliderEditable } from './collider'
++import {
++  applyPivotCollisionEdit,
++  getAutomaticColliderBounds,
++  getColliderGeometry,
++  isColliderEditable,
++  type ColliderBounds
++} from './collider'
+ import CheckerboardBackground from '../CheckerboardBackground.vue'
+ 
+ const props = defineProps<{
+@@ -52,10 +70,15 @@ const canvasSize = computed(() => {
+ /** Whether the values have been modified */
+ const dirty = ref(false)
+ const colliderDirty = ref(false)
++const collisionShapeType = ref(props.sprite.collisionShapeType)
++const showCollisionShapeControl = computed(() => isDeveloperMode.value && props.collisionEditingEnabled)
++const isAutoShapeSelected = computed(
++  () => showCollisionShapeControl.value && collisionShapeType.value === CollisionShapeType.Auto
++)
+ const canEditCollider = computed(
+-  () => props.collisionEditingEnabled && isColliderEditable(props.sprite.collisionShapeType)
++  () => props.collisionEditingEnabled && isColliderEditable(collisionShapeType.value) && !isAutoShapeSelected.value
+ )
+-const isCircle = computed(() => props.sprite.collisionShapeType === CollisionShapeType.Circle)
++const isCircle = computed(() => collisionShapeType.value === CollisionShapeType.Circle)
+ const polygonPoints = ref<number[]>([])
+ /** Position of the pivot in the layer */
+ const pivotPos = ref<CostumePivot>({ x: 0, y: 0 })
+@@ -63,6 +86,52 @@ const pivotPos = ref<CostumePivot>({ x: 0, y: 0 })
+ const colliderSize = ref({ width: 0, height: 0 })
+ /** Position of collider bounding box in the layer */
+ const colliderPos = ref({ x: 0, y: 0 })
++let automaticBounds: ColliderBounds | null = null
++let lastManualCollider: { type: CollisionShapeType; bounds: ColliderBounds } | null = null
++
++const { fn: changeCollisionShape, isLoading: changingCollisionShape } = useMessageHandle(
++  async (value: string) => {
++    if (!showCollisionShapeControl.value) return
++    const option = collisionShapeOptions.find((option) => option.type === value)
++    if (option == null || option.type === collisionShapeType.value) return
++    if (option.type === CollisionShapeType.Auto) {
++      automaticBounds ??= await getAutomaticColliderBounds(props.sprite)
++      lastManualCollider =
++        colliderSize.value.width > 0 && colliderSize.value.height > 0
++          ? { type: collisionShapeType.value, bounds: { ...colliderPos.value, ...colliderSize.value } }
++          : null
++      const { x, y, width, height } = automaticBounds
++      colliderPos.value = { x, y }
++      colliderSize.value = { width, height }
++    } else {
++      const restored = collisionShapeType.value === CollisionShapeType.Auto ? lastManualCollider : null
++      let bounds = restored?.bounds ?? { ...colliderPos.value, ...colliderSize.value }
++      if (bounds.width <= 0 || bounds.height <= 0) {
++        bounds = automaticBounds ??= await getAutomaticColliderBounds(props.sprite)
++        if (bounds.width <= 0 || bounds.height <= 0) {
++          bounds = { x: 0, y: 0, ...(await defaultCostume.value.getSize()) }
++        }
++        if (bounds.width <= 0 || bounds.height <= 0) {
++          throw new Error('Cannot create a collider without positive costume bounds')
++        }
++      }
++      const centerX = bounds.x + bounds.width / 2
++      const centerY = bounds.y + bounds.height / 2
++      let { width, height } = bounds
++      if (restored?.type !== option.type) {
++        if (option.type === CollisionShapeType.Circle) {
++          width = height = Math.max(width, height)
++        } else if (option.type === CollisionShapeType.Capsule) {
++          width = Math.min(width, height / 2)
++        }
++      }
++      colliderSize.value = { width, height }
++      colliderPos.value = { x: centerX - width / 2, y: centerY - height / 2 }
++    }
++    collisionShapeType.value = option.type
++  },
++  { en: 'Failed to change collision shape', zh: '切换碰撞体形状失败' }
++)
+ 
+ async function resetValues() {
+   const sprite = props.sprite
+@@ -71,12 +140,15 @@ async function resetValues() {
+   colliderSize.value = { width: bounds?.width ?? 0, height: bounds?.height ?? 0 }
+   colliderPos.value = { x: bounds?.x ?? 0, y: bounds?.y ?? 0 }
+   polygonPoints.value = points
++  collisionShapeType.value = sprite.collisionShapeType
++  automaticBounds = sprite.collisionShapeType === CollisionShapeType.Auto ? bounds : null
++  lastManualCollider = null
+   colliderDirty.value = false
+   dirty.value = false
+ }
+ 
+ watch(
+-  [pivotPos, colliderSize, colliderPos],
++  [pivotPos, colliderSize, colliderPos, collisionShapeType],
+   () => {
+     dirty.value = true
+   },
+@@ -183,7 +255,7 @@ const colliderConfig = computed(
+       stroke: '#0080ff',
+       strokeWidth: 1,
+       strokeScaleEnabled: false,
+-      cornerRadius: props.sprite.collisionShapeType === CollisionShapeType.Capsule ? colliderSize.value.width / 2 : 0
++      cornerRadius: collisionShapeType.value === CollisionShapeType.Capsule ? colliderSize.value.width / 2 : 0
+     }) satisfies RectConfig
+ )
+ 
+@@ -221,7 +293,7 @@ watchEffect(() => {
+   transformerNode.nodes([node])
+   transformerNode.boundBoxFunc((oldBounds, newBounds) => {
+     if (
+-      props.sprite.collisionShapeType === CollisionShapeType.Capsule &&
++      collisionShapeType.value === CollisionShapeType.Capsule &&
+       Math.abs(newBounds.width) > Math.abs(newBounds.height)
+     ) {
+       return oldBounds
+@@ -265,11 +337,14 @@ async function save() {
+         : { en: 'Update sprite pivot', zh: '更新精灵参考点' }
+     },
+     () =>
+-      applyPivotCollisionEdit(
+-        props.sprite,
+-        pivotPos.value,
+-        props.collisionEditingEnabled && colliderDirty.value ? { ...colliderPos.value, ...colliderSize.value } : null
+-      )
++      applyPivotCollisionEdit(props.sprite, {
++        shapeType: props.collisionEditingEnabled ? collisionShapeType.value : props.sprite.collisionShapeType,
++        pivot: pivotPos.value,
++        bounds:
++          props.collisionEditingEnabled && colliderDirty.value && !isAutoShapeSelected.value
++            ? { ...colliderPos.value, ...colliderSize.value }
++            : null
++      })
+   )
+   dirty.value = false
+   colliderDirty.value = false
+@@ -291,12 +366,42 @@ const { fn: savePivotAndCollision } = useMessageHandle(
+ 
+ <template>
+   <div class="h-full w-full flex flex-col items-center gap-xl">
++    <div v-if="showCollisionShapeControl" class="w-full flex flex-none items-center gap-4">
++      <div class="whitespace-nowrap">{{ $t({ en: 'Collision shape', zh: '碰撞体形状' }) }}</div>
++      <UIButtonGroup
++        v-radar="{ name: 'collision-shape-control', desc: 'Select the sprite collision shape' }"
++        role="group"
++        :value="collisionShapeType"
++        @update:value="(value) => !changingCollisionShape && changeCollisionShape(value)"
++      >
++        <UITooltip v-for="option in collisionShapeOptions" :key="option.type">
++          {{ $t(option.label) }}
++          <template #trigger>
++            <UIButtonGroupItem
++              v-radar="{
++                name: 'collision-shape-option',
++                attrs: { name: option.type },
++                label: $t(option.label),
++                desc:
++                  option.type === CollisionShapeType.Auto
++                    ? 'Use the bounding box of non-transparent pixels in the default costume'
++                    : 'Use an adjustable collision shape'
++              }"
++              class="focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-400"
++              :value="option.type"
++            >
++              <UIIcon :type="option.icon" aria-hidden="true" />
++            </UIButtonGroupItem>
++          </template>
++        </UITooltip>
++      </UIButtonGroup>
++    </div>
+     <div ref="wrapper" class="relative h-full w-full flex-1 overflow-hidden rounded-md">
+       <CheckerboardBackground class="absolute inset-0" />
+       <v-stage v-if="stageConfig != null" :config="stageConfig">
+         <v-layer v-if="layerConfig != null" :config="layerConfig">
+           <v-image v-if="imgConfig != null" :config="imgConfig" />
+-          <template v-if="collisionEditingEnabled && sprite.collisionShapeType !== CollisionShapeType.None">
++          <template v-if="collisionEditingEnabled && collisionShapeType !== CollisionShapeType.None">
+             <v-text ref="colliderTitle" :config="colliderTitleConfig" />
+             <v-circle
+               v-if="isCircle"
+@@ -313,7 +418,7 @@ const { fn: savePivotAndCollision } = useMessageHandle(
+               @transformend="handleColliderTransformEnd"
+             />
+             <v-line
+-              v-else-if="sprite.collisionShapeType === CollisionShapeType.Polygon"
++              v-else-if="collisionShapeType === CollisionShapeType.Polygon"
+               :config="{
+                 points: polygonPoints,
+                 closed: true,
+@@ -356,7 +461,7 @@ const { fn: savePivotAndCollision } = useMessageHandle(
+         desc: collisionEditingEnabled ? 'Save sprite pivot and collision' : 'Save sprite pivot'
+       }"
+       type="green"
+-      :disabled="!dirty"
++      :disabled="!dirty || changingCollisionShape"
+       @click="collisionEditingEnabled ? savePivotAndCollision() : savePivot()"
+     >
+       {{ $t({ en: 'Save', zh: '保存' }) }}
+diff --git a/gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts b/gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts
+index 06fc30fa..b0fd1a3f 100644
+--- a/gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts
++++ b/gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts
+@@ -87,6 +87,33 @@ describe('physical collider geometry', () => {
+ })
+ 
+ describe('saving pivot and collider edits', () => {
++  it.each([
++    [CollisionShapeType.Rect, [20, 40]],
++    [CollisionShapeType.Circle, [10]],
++    [CollisionShapeType.Capsule, [10, 40]]
++  ])('switches an existing collider to %s through export/load', async (type, params) => {
++    const sprite = makeSprite(CollisionShapeType.Polygon, [-10, -5, 10, -5, 0, 15])
++    applyPivotCollisionEdit(sprite, {
++      shapeType: type,
++      pivot: { x: 30, y: 20 },
++      bounds: { x: 20, y: 15, width: 20, height: 40 }
++    })
++    const [loaded] = await Sprite.loadAll(sprite.export({ sounds: [] }), { sounds: [] })
++    expect(loaded.collisionShapeType).toBe(type)
++    expect(loaded.collisionShapeParams).toEqual(params)
++    expect(loaded.collisionPivot).toEqual({ x: 0, y: -15 })
++  })
++
++  it('switches back to Automatic while saving a pivot edit', async () => {
++    const sprite = makeSprite(CollisionShapeType.Circle, [10])
++    applyPivotCollisionEdit(sprite, { shapeType: CollisionShapeType.Auto, pivot: { x: 30, y: 20 }, bounds: null })
++    const [loaded] = await Sprite.loadAll(sprite.export({ sounds: [] }), { sounds: [] })
++    expect(loaded.collisionShapeType).toBe(CollisionShapeType.Auto)
++    expect(loaded.collisionShapeParams).toEqual([])
++    expect(loaded.collisionPivot).toEqual({ x: 0, y: 0 })
++    expect(loaded.defaultCostume!.pivot).toEqual({ x: 30, y: 20 })
++  })
++
+   it('preserves separate trigger configuration on physical collider edits', async () => {
+     const sprite = makeSprite(CollisionShapeType.Circle, [10])
+     const trigger = {
+@@ -97,7 +124,11 @@ describe('saving pivot and collider edits', () => {
+       triggerMask: 4
+     }
+     sprite.setExtraConfig(trigger)
+-    applyPivotCollisionEdit(sprite, { x: 30, y: 20 }, { x: 20, y: 15, width: 30, height: 30 })
++    applyPivotCollisionEdit(sprite, {
++      shapeType: sprite.collisionShapeType,
++      pivot: { x: 30, y: 20 },
++      bounds: { x: 20, y: 15, width: 30, height: 30 }
++    })
+     const [loaded] = await Sprite.loadAll(sprite.export({ sounds: [] }), { sounds: [] })
+     expect(loaded.extraConfig).toMatchObject(trigger)
+   })
+@@ -112,7 +143,7 @@ describe('saving pivot and collider edits', () => {
+   ])('preserves %s parameters when only the pivot moves, including export/load', async (type, params) => {
+     const sprite = makeSprite(type, params)
+     const geometry = await getColliderGeometry(sprite)
+-    applyPivotCollisionEdit(sprite, { x: 30, y: 20.75 }, null)
++    applyPivotCollisionEdit(sprite, { shapeType: type, pivot: { x: 30, y: 20.75 }, bounds: null })
+     const [loaded] = await Sprite.loadAll(sprite.export({ sounds: [] }), { sounds: [] })
+     expect(loaded.collisionShapeType).toBe(type)
+     expect(loaded.collisionShapeParams).toEqual(params)
+@@ -123,7 +154,11 @@ describe('saving pivot and collider edits', () => {
+ 
+   it('edits circle center and radius without changing its type', () => {
+     const sprite = makeSprite(CollisionShapeType.Circle, [10])
+-    applyPivotCollisionEdit(sprite, { x: 30, y: 20 }, { x: 20, y: 15, width: 30, height: 30 })
++    applyPivotCollisionEdit(sprite, {
++      shapeType: sprite.collisionShapeType,
++      pivot: { x: 30, y: 20 },
++      bounds: { x: 20, y: 15, width: 30, height: 30 }
++    })
+     expect(sprite.collisionShapeType).toBe(CollisionShapeType.Circle)
+     expect(sprite.collisionShapeParams).toEqual([15])
+     expect(sprite.collisionPivot).toEqual({ x: 5, y: -10 })
+@@ -133,7 +168,11 @@ describe('saving pivot and collider edits', () => {
+     'saves an explicitly edited %s as a rectangle',
+     (type) => {
+       const sprite = makeSprite(type, type === CollisionShapeType.Rect ? [20, 30] : [])
+-      applyPivotCollisionEdit(sprite, { x: 30, y: 20 }, { x: 20, y: 15, width: 40, height: 30 })
++      applyPivotCollisionEdit(sprite, {
++        shapeType: type,
++        pivot: { x: 30, y: 20 },
++        bounds: { x: 20, y: 15, width: 40, height: 30 }
++      })
+       expect(sprite.collisionShapeType).toBe(CollisionShapeType.Rect)
+       expect(sprite.collisionShapeParams).toEqual([40, 30])
+       expect(sprite.collisionPivot).toEqual({ x: 10, y: -10 })
+@@ -155,7 +194,11 @@ describe('collider bounds editing', () => {
+ 
+   it('saves capsule center, radius and total height through export/load', async () => {
+     const sprite = makeSprite(CollisionShapeType.Capsule, [4, 20])
+-    applyPivotCollisionEdit(sprite, { x: 30, y: 20 }, { x: 20, y: 15, width: 16, height: 30 })
++    applyPivotCollisionEdit(sprite, {
++      shapeType: sprite.collisionShapeType,
++      pivot: { x: 30, y: 20 },
++      bounds: { x: 20, y: 15, width: 16, height: 30 }
++    })
+     const [loaded] = await Sprite.loadAll(sprite.export({ sounds: [] }), { sounds: [] })
+     expect(loaded.collisionShapeType).toBe(CollisionShapeType.Capsule)
+     expect(loaded.collisionShapeParams).toEqual([8, 30])
+@@ -165,9 +208,13 @@ describe('collider bounds editing', () => {
+ 
+   it('rejects polygon bounds edits before changing the model', () => {
+     const sprite = makeSprite(CollisionShapeType.Polygon, [-10, -5, 10, -5, 0, 15])
+-    expect(() => applyPivotCollisionEdit(sprite, { x: 30, y: 20 }, { x: 20, y: 15, width: 40, height: 30 })).toThrow(
+-      'not editable'
+-    )
++    expect(() =>
++      applyPivotCollisionEdit(sprite, {
++        shapeType: sprite.collisionShapeType,
++        pivot: { x: 30, y: 20 },
++        bounds: { x: 20, y: 15, width: 40, height: 30 }
++      })
++    ).toThrow('not editable')
+     expect(sprite.defaultCostume!.pivot).toEqual({ x: 25, y: 18.75 })
+     expect(sprite.collisionPivot).toEqual({ x: 3, y: 5 })
+     expect(sprite.collisionShapeType).toBe(CollisionShapeType.Polygon)
+diff --git a/gui/src/components/editor/sprite/pivot-collision-editor/collider.ts b/gui/src/components/editor/sprite/pivot-collision-editor/collider.ts
+index b22a87b8..1011701b 100644
+--- a/gui/src/components/editor/sprite/pivot-collision-editor/collider.ts
++++ b/gui/src/components/editor/sprite/pivot-collision-editor/collider.ts
+@@ -12,6 +12,19 @@ type ColliderGeometry = {
+   polygonPoints: number[]
+ }
+ 
++export async function getAutomaticColliderBounds(sprite: Sprite): Promise<ColliderBounds> {
++  const costume = sprite.defaultCostume
++  if (costume == null) throw new Error('Sprite has no default costume')
++  const { img, bitmapResolution } = costume
++  const rect = await getContentBoundingRect(await toNativeFile(img))
++  return {
++    x: rect.x / bitmapResolution,
++    y: rect.y / bitmapResolution,
++    width: rect.width / bitmapResolution,
++    height: rect.height / bitmapResolution
++  }
++}
++
+ /** Reads collider geometry in costume units (after bitmapResolution), with screen y pointing down. */
+ export async function getColliderGeometry(sprite: Sprite): Promise<ColliderGeometry> {
+   const costume = sprite.defaultCostume
+@@ -21,19 +34,8 @@ export async function getColliderGeometry(sprite: Sprite): Promise<ColliderGeome
+   let width: number
+   let height: number
+   switch (sprite.collisionShapeType) {
+-    case CollisionShapeType.Auto: {
+-      const { img, bitmapResolution } = costume
+-      const rect = await getContentBoundingRect(await toNativeFile(img))
+-      return {
+-        bounds: {
+-          x: rect.x / bitmapResolution,
+-          y: rect.y / bitmapResolution,
+-          width: rect.width / bitmapResolution,
+-          height: rect.height / bitmapResolution
+-        },
+-        polygonPoints: []
+-      }
+-    }
++    case CollisionShapeType.Auto:
++      return { bounds: await getAutomaticColliderBounds(sprite), polygonPoints: [] }
+     case CollisionShapeType.Circle:
+       width = height = a * 2
+       break
+@@ -82,14 +84,25 @@ export function isColliderEditable(type: CollisionShapeType) {
+   return shapeSetters[type] != null
+ }
+ 
+-/** A null edited bounds preserves the configured shape, including Auto and None. */
+-export function applyPivotCollisionEdit(sprite: Sprite, newPivot: Pivot, editedBounds: ColliderBounds | null) {
++type PivotCollisionEdit = {
++  /**
++   * Shape to apply to edited bounds (Auto becomes Rect). With null bounds, only Auto
++   * can change the type, also resetting collisionPivot.
++   */
++  shapeType: CollisionShapeType
++  pivot: Pivot
++  bounds: ColliderBounds | null
++}
++
++/** A null edited bounds preserves the configured shape unless explicitly switching to Auto. */
++export function applyPivotCollisionEdit(sprite: Sprite, edit: PivotCollisionEdit) {
++  const { shapeType, pivot: newPivot, bounds: editedBounds } = edit
+   const costume = sprite.defaultCostume
+   if (costume == null) throw new Error('Sprite has no default costume')
+   const delta = { x: newPivot.x - costume.pivot.x, y: newPivot.y - costume.pivot.y }
+   if (editedBounds != null) {
+-    const setShape = shapeSetters[sprite.collisionShapeType]
+-    if (setShape == null) throw new Error(`Collision shape ${sprite.collisionShapeType} is not editable`)
++    const setShape = shapeSetters[shapeType]
++    if (setShape == null) throw new Error(`Collision shape ${shapeType} is not editable`)
+     sprite.applyCostumesPivotChange(delta)
+     sprite.setCollisionPivot({
+       x: editedBounds.x + editedBounds.width / 2 - newPivot.x,
+@@ -99,6 +112,11 @@ export function applyPivotCollisionEdit(sprite: Sprite, newPivot: Pivot, editedB
+     return
+   }
+   sprite.applyCostumesPivotChange(delta)
++  if (shapeType === CollisionShapeType.Auto && sprite.collisionShapeType !== CollisionShapeType.Auto) {
++    sprite.setCollisionShapeAuto()
++    sprite.setCollisionPivot({ x: 0, y: 0 })
++    return
++  }
+   // Keep the collider aligned with the artwork, including Auto shapes with a stored collisionPivot.
+   if (sprite.collisionShapeType !== CollisionShapeType.None) {
+     sprite.setCollisionPivot({ x: sprite.collisionPivot.x - delta.x, y: sprite.collisionPivot.y + delta.y })
+diff --git a/gui/src/components/ui/icons/UIIcon.vue b/gui/src/components/ui/icons/UIIcon.vue
+index db04718b..615191d3 100644
+--- a/gui/src/components/ui/icons/UIIcon.vue
++++ b/gui/src/components/ui/icons/UIIcon.vue
+@@ -96,6 +96,10 @@ import backdropScale from './backdrop-scale.svg?raw'
+ import backdropOriginal from './backdrop-original.svg?raw'
+ import angleLeft from './angle-left.svg?raw'
+ import notification from './notification.svg?raw'
++import colliderAuto from './collider-auto.svg?raw'
++import colliderRect from './collider-rect.svg?raw'
++import colliderCircle from './collider-circle.svg?raw'
++import colliderCapsule from './collider-capsule.svg?raw'
+ 
+ const typeIconMap = {
+   file,
+@@ -186,7 +190,11 @@ const typeIconMap = {
+   picture,
+   code,
+   angleLeft,
+-  notification
++  notification,
++  colliderAuto,
++  colliderRect,
++  colliderCircle,
++  colliderCapsule
+ }
+ 
+ export type Type = keyof typeof typeIconMap
+diff --git a/gui/src/components/ui/icons/collider-auto.svg b/gui/src/components/ui/icons/collider-auto.svg
+new file mode 100644
+index 00000000..39ae6f60
+--- /dev/null
++++ b/gui/src/components/ui/icons/collider-auto.svg
+@@ -0,0 +1,5 @@
++<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path d="M15 14H9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++<path d="M8 16.0005L11.453 8.35247C11.5005 8.24714 11.5773 8.15777 11.6744 8.09507C11.7714 8.03237 11.8845 7.99902 12 7.99902C12.1155 7.99902 12.2286 8.03237 12.3256 8.09507C12.4227 8.15777 12.4995 8.24714 12.547 8.35247L16 16.0005" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++<circle cx="12" cy="12" r="9" stroke-width="1.75" stroke="currentColor"/>
++</svg>
+diff --git a/gui/src/components/ui/icons/collider-capsule.svg b/gui/src/components/ui/icons/collider-capsule.svg
+new file mode 100644
+index 00000000..b54b2ef7
+--- /dev/null
++++ b/gui/src/components/ui/icons/collider-capsule.svg
+@@ -0,0 +1,3 @@
++<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
++<rect x="5" y="1" width="14" height="22" rx="7" stroke-width="1.75" stroke="currentColor"/>
++</svg>
+diff --git a/gui/src/components/ui/icons/collider-circle.svg b/gui/src/components/ui/icons/collider-circle.svg
+new file mode 100644
+index 00000000..a439dd26
+--- /dev/null
++++ b/gui/src/components/ui/icons/collider-circle.svg
+@@ -0,0 +1,3 @@
++<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++</svg>
+diff --git a/gui/src/components/ui/icons/collider-rect.svg b/gui/src/components/ui/icons/collider-rect.svg
+new file mode 100644
+index 00000000..9a95849d
+--- /dev/null
++++ b/gui/src/components/ui/icons/collider-rect.svg
+@@ -0,0 +1,3 @@
++<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path d="M5.77778 4H18.2222C19.2041 4 20 4.79594 20 5.77778V18.2222C20 19.2041 19.2041 20 18.2222 20H5.77778C4.79594 20 4 19.2041 4 18.2222V5.77778C4 4.79594 4.79594 4 5.77778 4Z" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
++</svg>
+diff --git a/gui/src/models/AGENTS.md b/gui/src/models/AGENTS.md
+new file mode 100644
+index 00000000..64bbd4d0
+--- /dev/null
++++ b/gui/src/models/AGENTS.md
+@@ -0,0 +1,14 @@
++# Model conventions
++
++Callers read model properties directly and edit model state through explicit methods.
++For example, read `project.courseCode` and call `project.setCourseCode(code)` to update it.
++Follow this convention in tests as well.
++
++- Document the role of public model APIs with concise JSDoc, especially fields with domain-specific meaning. Put the comment directly above the declaration and explain who uses the value, what it represents, or any behavior a caller needs to know. Keep internal storage details with the code that loads or exports the model. A field comment can also cover its straightforward setter.
++- Group class members by the property or collection they operate on. Keep a field near its getter, setter, or collection methods so readers can see how it is used and changed.
++- For observable editor models, return `reactive(this)` from the constructor. When setting up a computed value in the constructor, read its dependencies through that reactive instance.
++- Let the parent model manage its child collections. Its add and remove methods maintain related state such as parent references, valid names, ordering, and the default selection.
++- Share path definitions between loading and exporting. Use constants for fixed paths and functions for paths derived from values such as resource names.
++- For data specific to XBuilder's editor or project management, prefix serialized fields with `builder_` (e.g. `builder_id` for a stable editor ID) and standalone filenames with `builder-` (e.g. `builder-meta.json` for XBP project metadata). Game and course data use their domain names, such as `zorder` for drawing order and `path` for a course media file. Each format defines which values are required and how to handle missing ones.
++- When loading files, convert stored values to the values the editor uses. Convert them back when exporting. For example, an animation loads a sound name as a sound ID and exports the current name for that ID.
++- Models that own disposable resources register their cleanup with `addDisposable()` or `addDisposer()`. This includes owned child models, tasks, and subscriptions.
+diff --git a/gui/src/models/common/file.ts b/gui/src/models/common/file.ts
+index 5b3a155f..2e45896c 100644
+--- a/gui/src/models/common/file.ts
++++ b/gui/src/models/common/file.ts
+@@ -178,8 +178,8 @@ export function fromConfig(name: string, config: unknown, options?: Options) {
+   return fromText(name, JSON.stringify(config), options)
+ }
+ 
+-export async function toConfig(file: File) {
+-  const text = await toText(file)
++export async function toConfig(file: File, signal?: AbortSignal) {
++  const text = await toText(file, signal)
+   return JSON.parse(text) as unknown
+ }
+ 
+diff --git a/gui/src/models/common/test.ts b/gui/src/models/common/test.ts
+index cd24e968..121ff0d9 100644
+--- a/gui/src/models/common/test.ts
++++ b/gui/src/models/common/test.ts
+@@ -1,5 +1,6 @@
+ import { vi } from 'vitest'
+ import { shallowRef } from 'vue'
++import { ProjectType } from '@/apis/project'
+ import Mutex from '@/utils/mutex'
+ import type { IProject, PartialMetadata, ProjectSerialized } from '@/models/project'
+ import { File, fromText, type Files } from '../common/file'
+@@ -10,6 +11,7 @@ export function mockFile(name = 'mocked') {
+ }
+ 
+ export class MockProject implements IProject {
++  readonly type = ProjectType.Game
+   mutex = new Mutex()
+ 
+   private filesRef = shallowRef<Files>({})
+diff --git a/gui/src/models/common/xbp.ts b/gui/src/models/common/xbp.ts
+index 68e82eb5..3cabfb52 100644
+--- a/gui/src/models/common/xbp.ts
++++ b/gui/src/models/common/xbp.ts
+@@ -41,13 +41,6 @@ export async function load(xbpFile: File) {
+       const file = new LazyFile(filename(path), () => Promise.resolve(uint8Array.buffer))
+       if (path === metadataFileName) {
+         const m = (await toConfig(file)) as PartialMetadata
+-        if (m.type == null) m.type = ProjectType.Game // Default to Game type for backward compatibility
+-        if (!isSupportedProjectType(m.type)) {
+-          throw new DefaultException({
+-            en: `The project type "${m.type}" is not supported.`,
+-            zh: `该项目类型暂不支持：${m.type}。`
+-          })
+-        }
+         Object.assign(metadata, m)
+         return
+       }
+@@ -59,9 +52,14 @@ export async function load(xbpFile: File) {
+     })
+   )
+ 
+-  const { aiDescription, aiDescriptionHash } = await extractAIDescription(files)
+-  metadata.aiDescription = aiDescription
+-  metadata.aiDescriptionHash = aiDescriptionHash
++  if (metadata.type == null) metadata.type = ProjectType.Game // Default to Game type for backward compatibility
++  if (!isSupportedProjectType(metadata.type)) {
++    throw new DefaultException({
++      en: `The project type "${metadata.type}" is not supported.`,
++      zh: `该项目类型暂不支持：${metadata.type}。`
++    })
++  }
++  Object.assign(metadata, await extractAIDescription(files))
+ 
+   return { metadata, files }
+ }
+diff --git a/gui/src/models/course-project.test.ts b/gui/src/models/course-project.test.ts
+new file mode 100644
+index 00000000..949eb38f
+--- /dev/null
++++ b/gui/src/models/course-project.test.ts
+@@ -0,0 +1,155 @@
++import { describe, expect, it } from 'vitest'
++import { nextTick, watch } from 'vue'
++import { ProjectType } from '@/apis/project'
++import { fromConfig, fromText, toConfig, toText } from './common/file'
++import { xbpHelpers } from './common/xbp'
++import { SpxProject } from './spx/project'
++import { GuidedCourseProject } from './guided-course/project'
++import { PlaygroundCourseProject } from './playground-course/project'
++
++describe('course project models', () => {
++  it('loads, edits and round-trips a Guided project through the shared project contract', async () => {
++    const project = new GuidedCourseProject()
++    project.setMetadata({
++      owner: 'curator',
++      name: 'lesson',
++      displayName: '程序的开关',
++      aiDescription: 'Course summary',
++      aiDescriptionHash: 'hash'
++    })
++    project.setEntrypoint('/editor/curator/Lita-Course-31/sprites/Lita/code')
++    project.setPrompt('# 任务\n')
++    const before = project.exportFiles()
++    expect(project.exportFiles()).toBe(before)
++    const edits: string[] = []
++    const stop = watch(
++      () => project.exportFiles(),
++      () => edits.push(project.prompt)
++    )
++    project.setPrompt(project.prompt + 'Run the sample.\n')
++    await nextTick()
++    stop()
++    expect(edits).toEqual([project.prompt])
++    const serialized = await project.export()
++    expect(serialized.metadata).toMatchObject({
++      owner: project.owner,
++      name: project.name,
++      type: ProjectType.GuidedCourse
++    })
++    const decoded = await xbpHelpers.load(await xbpHelpers.save(serialized))
++    expect(decoded.metadata.type).toBe(project.type)
++    const imported = new GuidedCourseProject()
++    await imported.load(decoded)
++    expect(imported.metadata).toMatchObject({
++      displayName: '程序的开关',
++      aiDescription: 'Course summary',
++      aiDescriptionHash: 'hash'
++    })
++    expect(imported.entrypoint).toBe(project.entrypoint)
++    expect(imported.prompt).toBe(project.prompt)
++  })
++
++  it('exports the modeled Playground files across edits and waits for edits to the learner project', async () => {
++    const project = new PlaygroundCourseProject()
++    const metadata = { type: project.type, owner: 'teacher', name: 'lesson' }
++    const files = {
++      'index.json': fromConfig('index.json', {
++        project: { type: 'spx', root: 'exercise' },
++        copilotContext: '',
++        inEditorPath: ''
++      }),
++      'main_course.gox': fromText('main_course.gox', 'playVideo "story%25"'),
++      'exercise/assets/index.json': fromConfig('index.json', { fontPreferences: ['default'] }),
++      'exercise/main.spx': fromText('main.spx', 'println "Hello"'),
++      'assets/images/封面%2F.1/index.json': fromConfig('index.json', { path: 'media/original.svg' }),
++      'assets/images/封面%2F.1/media/original.svg': fromText('original.svg', '<svg/>'),
++      'assets/videos/story%25/index.json': fromConfig('index.json', { path: 'original.webm' }),
++      'assets/videos/story%25/original.webm': fromText('original.webm', 'video')
++    }
++    await project.load({ metadata, files: { ...files, 'README.md': fromText('README.md', 'Repository notes') } })
++    const learnerProject = project.project
++    const originalVideo = project.videos[0]
++    await expect(
++      project.loadFiles({ ...files, 'assets/images/封面%2F.1/index.json': fromConfig('index.json', {}) })
++    ).rejects.toThrow()
++    expect(project.project).toBe(learnerProject)
++    expect(learnerProject.isDisposed).toBe(false)
++    expect(project.videos[0]).toBe(originalVideo)
++    const loaded = project.exportFiles()
++    expect(loaded['README.md']).toBeUndefined()
++    expect(loaded['exercise/assets/index.json']).toBeDefined()
++    expect(await toText(loaded['exercise/main.spx']!)).toBe('println "Hello"')
++    expect(await toText(loaded['main_course.gox']!)).toBe('playVideo "story%25"')
++    const edit = project.project.mutex.runExclusive(async () => {
++      await Promise.resolve()
++      project.setCourseCode('playVideo "story%25"\n')
++    })
++    const exported = await project.export()
++    await edit
++    expect(exported.files).not.toBe(loaded)
++    expect(project.exportFiles()).toBe(exported.files)
++    expect(Object.keys(exported.files).sort()).toEqual(Object.keys(loaded).sort())
++    const decoded = await xbpHelpers.load(await xbpHelpers.save(exported))
++    expect(decoded.metadata.type).toBe(project.type)
++    const imported = new PlaygroundCourseProject()
++    await imported.load(decoded)
++    expect(imported.courseCode).toBe('playVideo "story%25"\n')
++    expect(imported.images[0].name).toBe('封面%2F.1')
++    expect(imported.videos[0].name).toBe('story%25')
++    expect(imported.images[0].file.name).toBe('image.svg')
++    expect(await toText(imported.images[0].file)).toBe('<svg/>')
++    expect(imported.videos[0].file.name).toBe('video.webm')
++    expect(await toText(imported.videos[0].file)).toBe('video')
++    expect(await toConfig(imported.exportFiles()['assets/videos/story%25/index.json']!)).toEqual({
++      path: 'video.webm',
++      builder_id: project.videos[0].id
++    })
++    imported.removeVideo(imported.videos[0].id)
++    expect(imported.exportFiles()['assets/videos/story%25/index.json']).toBeUndefined()
++    expect(imported.exportFiles()['assets/videos/story%25/video.webm']).toBeUndefined()
++    imported.dispose()
++    const video = project.videos[0]
++    project.dispose()
++    expect(video._project).toBeNull()
++    expect(project.project.isDisposed).toBe(true)
++  })
++
++  it('serializes learner exports with course edits and cancels exports queued behind a reload', async () => {
++    const course = new PlaygroundCourseProject()
++    const game = course.project
++    expect(game.mutex).toBe(course.mutex)
++
++    const edit = course.mutex.runExclusive(() => game.stage.setCode('println "updated"'))
++    const exported = await game.export()
++    await edit
++    expect(await toText(exported.files['main.spx']!)).toBe('println "updated"')
++
++    const reload = course.mutex.runExclusive(() => course.loadFiles(course.exportFiles()))
++    const staleExport = game.export()
++    await expect(staleExport).rejects.toThrow()
++    await reload
++    expect(course.project).not.toBe(game)
++    expect(course.project.mutex).toBe(course.mutex)
++    course.dispose()
++  })
++
++  it('keeps a loaded project intact after an invalid import', async () => {
++    const guided = new GuidedCourseProject()
++    guided.setPrompt('original')
++    await expect(guided.load({ metadata: { type: ProjectType.Game }, files: {} })).rejects.toThrow()
++    expect(guided.prompt).toBe('original')
++    const playground = new PlaygroundCourseProject()
++    const before = playground.project
++    await expect(playground.load({ metadata: { name: 'invalid' }, files: {} })).rejects.toThrow()
++    expect(playground.project).toBe(before)
++    expect(playground.name).toBeUndefined()
++    playground.dispose()
++
++    const game = new SpxProject()
++    await expect(game.load({ metadata: { type: guided.type }, files: {} })).rejects.toThrow(
++      'Expected game project, received guided-course'
++    )
++    expect(game.type).toBe(ProjectType.Game)
++    game.dispose()
++  })
++})
+diff --git a/gui/src/models/guided-course/project.ts b/gui/src/models/guided-course/project.ts
+new file mode 100644
+index 00000000..94f0093e
+--- /dev/null
++++ b/gui/src/models/guided-course/project.ts
+@@ -0,0 +1,97 @@
++import { computed, reactive, toValue, type ComputedRef } from 'vue'
++import { z } from 'zod'
++import { Disposable } from '@/utils/disposable'
++import Mutex from '@/utils/mutex'
++import { ProjectType } from '@/apis/project'
++import { fromConfig, fromText, toConfig, toText, type Files } from '../common/file'
++import type { IProject, PartialMetadata, ProjectSerialized } from '../project'
++
++const configFilePath = 'index.json'
++const promptFilePath = 'prompt.md'
++
++const rawGuidedCourseConfigSchema = z.object({
++  /** XBuilder route opened when the learner starts the course. */
++  entrypoint: z.string()
++})
++type RawGuidedCourseConfig = z.infer<typeof rawGuidedCourseConfigSchema>
++
++/** A course in which Copilot guides the learner from an author-selected starting page. */
++export class GuidedCourseProject extends Disposable implements IProject {
++  readonly type = ProjectType.GuidedCourse
++  readonly mutex = new Mutex()
++
++  readonly metadata: PartialMetadata = {}
++  get owner() {
++    return this.metadata.owner
++  }
++
++  get name() {
++    return this.metadata.name
++  }
++
++  private checkType(type: PartialMetadata['type']) {
++    if (type != null && type !== this.type) throw new Error(`Expected ${this.type} project, received ${type}`)
++  }
++
++  setMetadata(metadata: PartialMetadata) {
++    this.checkType(metadata.type)
++    Object.assign(this.metadata, metadata)
++  }
++
++  /** XBuilder route opened when the learner starts the course. */
++  entrypoint = ''
++  setEntrypoint(entrypoint: string) {
++    this.entrypoint = entrypoint
++  }
++
++  /** Author-written Markdown instructions for the Copilot guiding this course. */
++  prompt = ''
++  setPrompt(prompt: string) {
++    this.prompt = prompt
++  }
++
++  constructor() {
++    super()
++    const project = reactive(this) as this
++    this.exportFilesComputed = computed(() => project.exportFilesWithoutMemo())
++    return project
++  }
++
++  async load({ metadata, files }: ProjectSerialized, signal?: AbortSignal) {
++    this.checkType(metadata.type)
++    await this.loadFiles(files, signal)
++    Object.assign(this.metadata, metadata)
++  }
++
++  async loadFiles(files: Files, signal?: AbortSignal) {
++    const index = files[configFilePath]
++    const promptFile = files[promptFilePath]
++    if (index == null || promptFile == null)
++      throw new Error(`Guided course requires ${configFilePath} and ${promptFilePath}`)
++    const [config, prompt] = await Promise.all([toConfig(index, signal), toText(promptFile, signal)])
++    const { entrypoint } = rawGuidedCourseConfigSchema.parse(config)
++    signal?.throwIfAborted()
++    this.setEntrypoint(entrypoint)
++    this.setPrompt(prompt)
++  }
++
++  private exportFilesWithoutMemo(): Files {
++    const config: RawGuidedCourseConfig = { entrypoint: this.entrypoint }
++    return {
++      [configFilePath]: fromConfig(configFilePath, config),
++      [promptFilePath]: fromText(promptFilePath, this.prompt)
++    }
++  }
++
++  private exportFilesComputed: ComputedRef<Files>
++  exportFiles() {
++    return toValue(this.exportFilesComputed)
++  }
++
++  export(signal?: AbortSignal): Promise<ProjectSerialized> {
++    return this.mutex.runExclusive(() => {
++      signal?.throwIfAborted()
++      return { metadata: { ...this.metadata, type: this.type }, files: this.exportFiles() }
++    })
++  }
++}
+diff --git a/gui/src/models/playground-course/asset-name.ts b/gui/src/models/playground-course/asset-name.ts
+new file mode 100644
+index 00000000..fe3e52e4
+--- /dev/null
++++ b/gui/src/models/playground-course/asset-name.ts
+@@ -0,0 +1,56 @@
++import type { LocaleMessage } from '@/utils/i18n'
++import { validatePathSegment } from '@/utils/path'
++import { getStringLengthInCodePoints } from '@/utils/utils'
++import { getValidName } from '@/models/common/name'
++
++import type { Video } from './video'
++import type { Image } from './image'
++import type { PlaygroundCourseProject } from './project'
++
++const assetNameMaxLength = 100
++
++/** A resource name is the name of its directory, so it has to be a single path segment. */
++function validateAssetName(name: string): LocaleMessage | null {
++  if (name === '') return { en: 'The name must not be blank', zh: '名字不可为空' }
++  if (getStringLengthInCodePoints(name) > assetNameMaxLength) {
++    return {
++      en: `The name is too long (maximum is ${assetNameMaxLength} characters)`,
++      zh: `名字长度超出限制（最多 ${assetNameMaxLength} 个字符）`
++    }
++  }
++  return validatePathSegment(name) ?? null
++}
++
++export function validateVideoName(name: string, project: PlaygroundCourseProject | null): LocaleMessage | null {
++  const err = validateAssetName(name)
++  if (err != null) return err
++  if (project?.videos.some((video) => video.name === name)) {
++    return { en: `Video with name ${name} already exists`, zh: '存在同名的视频' }
++  }
++  return null
++}
++
++export function ensureValidVideoName(name: string, videos: readonly Video[]) {
++  const base = validateAssetName(name) == null ? name : 'video'
++  return getValidName(
++    base,
++    (candidate) => validateAssetName(candidate) == null && !videos.some((item) => item.name === candidate)
++  )
++}
++
++export function validateImageName(name: string, project: PlaygroundCourseProject | null): LocaleMessage | null {
++  const err = validateAssetName(name)
++  if (err != null) return err
++  if (project?.images.some((image) => image.name === name)) {
++    return { en: `Image with name ${name} already exists`, zh: '存在同名的图片' }
++  }
++  return null
++}
++
++export function ensureValidImageName(name: string, images: readonly Image[]) {
++  const base = validateAssetName(name) == null ? name : 'image'
++  return getValidName(
++    base,
++    (candidate) => validateAssetName(candidate) == null && !images.some((item) => item.name === candidate)
++  )
++}
+diff --git a/gui/src/models/playground-course/image.ts b/gui/src/models/playground-course/image.ts
+new file mode 100644
+index 00000000..45e516a6
+--- /dev/null
++++ b/gui/src/models/playground-course/image.ts
+@@ -0,0 +1,88 @@
++import { nanoid } from 'nanoid'
++import { reactive } from 'vue'
++import { z } from 'zod'
++
++import { extname, join, resolve } from '@/utils/path'
++import { fromConfig, listDirs, toConfig, type File, type Files } from '@/models/common/file'
++
++import { validateImageName } from './asset-name'
++import type { PlaygroundCourseProject } from './project'
++
++export type ImageInits = {
++  id?: string
++}
++
++const rawImageConfigSchema = z.object({
++  /** Stable editor ID for this image. The editor assigns one when omitted. */
++  builder_id: z.string().optional(),
++  /** Path to the image file, resolved from this resource's directory. */
++  path: z.string()
++})
++export type RawImageConfig = z.infer<typeof rawImageConfigSchema>
++
++export const imageAssetPath = 'assets/images'
++const imageConfigFileName = 'index.json'
++
++export function getImageAssetPath(name: string) {
++  return join(imageAssetPath, name)
++}
++
++export class Image {
++  /** Editor identity preserved when the resource is renamed. */
++  id: string
++
++  /** Owning course, or null while the resource is detached. */
++  _project: PlaygroundCourseProject | null = null
++  setProject(project: PlaygroundCourseProject | null) {
++    this._project = project
++  }
++
++  /** Unique name for this image within the course’s image collection. */
++  name: string
++  setName(name: string) {
++    const error = validateImageName(name, this._project)
++    if (error != null) throw new Error(`invalid image name ${name}: ${error.en}`)
++    this.name = name
++  }
++
++  /** The source file for this image. */
++  file: File
++  setFile(file: File) {
++    this.file = file
++  }
++
++  constructor(name: string, file: File, inits?: ImageInits) {
++    this.id = inits?.id ?? nanoid()
++    this.name = name
++    this.file = file
++    return reactive(this) as this
++  }
++
++  static async load(name: string, files: Files, signal?: AbortSignal) {
++    const pathPrefix = getImageAssetPath(name)
++    const configFile = files[join(pathPrefix, imageConfigFileName)]
++    if (configFile == null) return null
++    const { builder_id: id, path } = rawImageConfigSchema.parse(await toConfig(configFile, signal))
++    const file = files[resolve(pathPrefix, path)]
++    if (file == null) throw new Error(`file ${path} for image ${name} not found`)
++    return new Image(name, file, { id })
++  }
++
++  static async loadAll(files: Files, signal?: AbortSignal) {
++    const names = listDirs(files, imageAssetPath)
++    const images = (await Promise.all(names.map((name) => Image.load(name, files, signal)))).filter(
++      (image) => image != null
++    )
++    return images as Image[]
++  }
++
++  export(): Files {
++    const assetPath = getImageAssetPath(this.name)
++    const path = `image${extname(this.file.name)}`
++    const config: RawImageConfig = { path, builder_id: this.id }
++    return {
++      [join(assetPath, imageConfigFileName)]: fromConfig(imageConfigFileName, config),
++      [join(assetPath, path)]: this.file
++    }
++  }
++}
+diff --git a/gui/src/models/playground-course/project.ts b/gui/src/models/playground-course/project.ts
+new file mode 100644
+index 00000000..34fbd907
+--- /dev/null
++++ b/gui/src/models/playground-course/project.ts
+@@ -0,0 +1,201 @@
++import { computed, reactive, toValue, type ComputedRef } from 'vue'
++import { z } from 'zod'
++import { Disposable } from '@/utils/disposable'
++import Mutex from '@/utils/mutex'
++import { ProjectType } from '@/apis/project'
++import { fromConfig, fromText, prefixFiles, toConfig, toText, unprefixFiles, type Files } from '../common/file'
++import type { IProject, PartialMetadata, ProjectSerialized } from '../project'
++import { SpxProject } from '../spx/project'
++import { ensureValidImageName, ensureValidVideoName } from './asset-name'
++import { Image } from './image'
++import { Video } from './video'
++
++export const configFilePath = 'index.json'
++const mainCourseFilePath = 'main_course.gox'
++
++const playgroundCourseProjectConfigSchema = z.object({
++  /** The embedded learner project. */
++  project: z.object({
++    /** Selects the editor the learner gets; `spx` is the only one so far. */
++    type: z.literal('spx'),
++    /** Directory holding the embedded project's files, without trailing slash. */
++    root: z.string()
++  }),
++  /** The route initially displayed in the editor. */
++  inEditorPath: z.string(),
++  /** Copilot instructions supplied by the course author. */
++  copilotContext: z.string()
++})
++export type PlaygroundCourseProjectConfig = z.infer<typeof playgroundCourseProjectConfigSchema>
++
++/** A course that runs an author-written tutorial program alongside the learner’s embedded game. */
++export class PlaygroundCourseProject extends Disposable implements IProject {
++  readonly type = ProjectType.PlaygroundCourse
++  readonly mutex = new Mutex()
++
++  readonly metadata: PartialMetadata = {}
++  get owner() {
++    return this.metadata.owner
++  }
++
++  get name() {
++    return this.metadata.name
++  }
++
++  private checkType(type: PartialMetadata['type']) {
++    if (type != null && type !== this.type) throw new Error(`Expected ${this.type} project, received ${type}`)
++  }
++
++  setMetadata(metadata: PartialMetadata) {
++    this.checkType(metadata.type)
++    Object.assign(this.metadata, metadata)
++  }
++
++  /** XGo source for the author-written program that drives the lesson. */
++  courseCode = ''
++  setCourseCode(code: string) {
++    this.courseCode = code
++  }
++
++  /** The embedded SPX game that the learner edits and runs. */
++  project = new SpxProject(undefined, undefined, this.mutex)
++
++  /** Course settings, including the learner’s starting view and Copilot context. */
++  config: PlaygroundCourseProjectConfig = {
++    project: { type: 'spx', root: 'project' },
++    inEditorPath: '',
++    copilotContext: ''
++  }
++  setConfig(config: Partial<PlaygroundCourseProjectConfig>) {
++    this.config = { ...this.config, ...config }
++  }
++
++  /** Course-local videos the tutorial program can play by name. */
++  readonly videos: Video[] = []
++  /** Attaches the video to this course, choosing an available video name if needed. */
++  addVideo(video: Video) {
++    const name = ensureValidVideoName(video.name, this.videos)
++    video.setName(name)
++    video.setProject(this)
++    this.videos.push(video)
++  }
++
++  removeVideo(id: string) {
++    const index = this.videos.findIndex((video) => video.id === id)
++    if (index < 0) throw new Error(`video ${id} not found`)
++    const [video] = this.videos.splice(index, 1)
++    video.setProject(null)
++  }
++
++  /** Course-local images packaged with the lesson, separate from the game’s assets. */
++  readonly images: Image[] = []
++  /** Attaches the image to this course, choosing an available image name if needed. */
++  addImage(image: Image) {
++    const name = ensureValidImageName(image.name, this.images)
++    image.setName(name)
++    image.setProject(this)
++    this.images.push(image)
++  }
++
++  removeImage(id: string) {
++    const index = this.images.findIndex((image) => image.id === id)
++    if (index < 0) throw new Error(`image ${id} not found`)
++    const [image] = this.images.splice(index, 1)
++    image.setProject(null)
++  }
++
++  private clearMedia() {
++    this.videos.splice(0).forEach((video) => video.setProject(null))
++    this.images.splice(0).forEach((image) => image.setProject(null))
++  }
++
++  private files: ComputedRef<Files>
++
++  constructor() {
++    super()
++    const course = reactive(this) as this
++    this.files = computed(() => course.exportFilesWithoutMemo())
++    this.addDisposer(() => {
++      course.project.dispose()
++      course.clearMedia()
++    })
++    return course
++  }
++
++  async load({ metadata, files }: ProjectSerialized, signal?: AbortSignal) {
++    this.checkType(metadata.type)
++    await this.loadFiles(files, signal)
++    Object.assign(this.metadata, metadata)
++  }
++
++  async loadFiles(files: Files, signal?: AbortSignal) {
++    signal?.throwIfAborted()
++    const index = files[configFilePath]
++    if (index == null) throw new Error(`file ${configFilePath} not found`)
++    const courseFile = files[mainCourseFilePath]
++    if (courseFile == null) throw new Error(`file ${mainCourseFilePath} not found`)
++    const [rawConfig, courseCode, loadedVideos, loadedImages] = await Promise.all([
++      toConfig(index, signal),
++      toText(courseFile, signal),
++      Video.loadAll(files, signal),
++      Image.loadAll(files, signal)
++    ])
++    const config = playgroundCourseProjectConfigSchema.parse(rawConfig)
++    const videos: Video[] = []
++    for (const video of loadedVideos) {
++      video.setName(ensureValidVideoName(video.name, videos))
++      videos.push(video)
++    }
++    const images: Image[] = []
++    for (const image of loadedImages) {
++      image.setName(ensureValidImageName(image.name, images))
++      images.push(image)
++    }
++
++    const project = new SpxProject(undefined, undefined, this.mutex)
++    try {
++      await project.loadFiles(unprefixFiles(files, config.project.root))
++      signal?.throwIfAborted()
++      this.getSignal().throwIfAborted()
++    } catch (error) {
++      project.dispose()
++      throw error
++    }
++
++    this.project.dispose()
++    this.project = project
++    this.config = config
++    this.setCourseCode(courseCode)
++    this.clearMedia()
++    for (const video of videos) {
++      video.setProject(this)
++      this.videos.push(video)
++    }
++    for (const image of images) {
++      image.setProject(this)
++      this.images.push(image)
++    }
++  }
++
++  private exportFilesWithoutMemo(): Files {
++    const files: Files = {
++      [configFilePath]: fromConfig(configFilePath, this.config),
++      [mainCourseFilePath]: fromText(mainCourseFilePath, this.courseCode),
++      ...prefixFiles(this.project.exportFiles(), this.config.project.root)
++    }
++    for (const video of this.videos) Object.assign(files, video.export())
++    for (const image of this.images) Object.assign(files, image.export())
++    return files
++  }
++
++  exportFiles(): Files {
++    return toValue(this.files)
++  }
++
++  export(signal?: AbortSignal): Promise<ProjectSerialized> {
++    return this.mutex.runExclusive(() => {
++      signal?.throwIfAborted()
++      return { metadata: { ...this.metadata, type: this.type }, files: this.exportFiles() }
++    })
++  }
++}
+diff --git a/gui/src/models/playground-course/video.ts b/gui/src/models/playground-course/video.ts
+new file mode 100644
+index 00000000..a253182e
+--- /dev/null
++++ b/gui/src/models/playground-course/video.ts
+@@ -0,0 +1,143 @@
++import { nanoid } from 'nanoid'
++import { reactive } from 'vue'
++import { z } from 'zod'
++
++import { readVideoDimensions } from '@/utils/video'
++import { extname, join, resolve } from '@/utils/path'
++import { fromConfig, listDirs, toConfig, type File, type Files } from '@/models/common/file'
++
++import { validateVideoName } from './asset-name'
++import type { PlaygroundCourseProject } from './project'
++
++export type VideoInits = {
++  id?: string
++}
++
++const rawVideoConfigSchema = z.object({
++  /** Stable editor ID for this video. The editor assigns one when omitted. */
++  builder_id: z.string().optional(),
++  /** Path to the video file, resolved from this resource's directory. */
++  path: z.string(),
++  /** Video frame width in pixels, when known. */
++  width: z.number().optional().catch(undefined),
++  /** Video frame height in pixels, when known. */
++  height: z.number().optional().catch(undefined)
++})
++export type RawVideoConfig = z.infer<typeof rawVideoConfigSchema>
++
++export const videoAssetPath = 'assets/videos'
++const videoConfigFileName = 'index.json'
++
++export function getVideoAssetPath(name: string) {
++  return join(videoAssetPath, name)
++}
++
++export class Video {
++  /** Editor identity preserved when the resource is renamed. */
++  id: string
++
++  /** Owning course, or null while the resource is detached. */
++  _project: PlaygroundCourseProject | null = null
++  setProject(project: PlaygroundCourseProject | null) {
++    this._project = project
++  }
++
++  /** Unique name for this video within the course’s video collection. */
++  name: string
++  setName(name: string) {
++    const error = validateVideoName(name, this._project)
++    if (error != null) throw new Error(`invalid video name ${name}: ${error.en}`)
++    this.name = name
++  }
++
++  /** Video width in pixels, or null when unknown. */
++  width: number | null = null
++  /** Video height in pixels, or null when unknown. */
++  height: number | null = null
++
++  get aspectRatio() {
++    return this.width != null && this.height != null ? this.width / this.height : null
++  }
++
++  setDimensions(width: number | null, height: number | null) {
++    const valid = isValidVideoDimensions(width, height)
++    this.width = valid ? width : null
++    this.height = valid ? height : null
++    if (valid) this.file.meta.videoSize = { width: width!, height: height! }
++  }
++
++  /** Reads missing dimensions from the current video file when available. */
++  async ensureDimensions(signal?: AbortSignal) {
++    if (this.width != null && this.height != null) return
++    const file = this.file
++    try {
++      const dimensions = await readVideoDimensions(file, signal)
++      if (this.file === file && !signal?.aborted) {
++        this.setDimensions(dimensions.width, dimensions.height)
++      }
++    } catch {
++      // Dimensions are optional; failed extraction must not prevent editing or saving.
++    }
++  }
++
++  /** The source file for this video. */
++  file!: File
++  setFile(file: File) {
++    this.file = file
++    const size = file.meta.videoSize
++    this.setDimensions(size?.width ?? null, size?.height ?? null)
++  }
++
++  constructor(name: string, file: File, inits?: VideoInits) {
++    this.id = inits?.id ?? nanoid()
++    this.name = name
++    this.setFile(file)
++    return reactive(this) as this
++  }
++
++  static async load(name: string, files: Files, signal?: AbortSignal) {
++    const pathPrefix = getVideoAssetPath(name)
++    const configFile = files[join(pathPrefix, videoConfigFileName)]
++    if (configFile == null) return null
++    const { builder_id: id, path, width, height } = rawVideoConfigSchema.parse(await toConfig(configFile, signal))
++    const file = files[resolve(pathPrefix, path)]
++    if (file == null) throw new Error(`file ${path} for video ${name} not found`)
++    if (file.meta.videoSize == null && isValidVideoDimensions(width, height)) {
++      file.meta.videoSize = { width: width!, height: height! }
++    }
++    return new Video(name, file, { id })
++  }
++
++  static async loadAll(files: Files, signal?: AbortSignal) {
++    const names = listDirs(files, videoAssetPath)
++    const videos = (await Promise.all(names.map((name) => Video.load(name, files, signal)))).filter(
++      (video) => video != null
++    )
++    return videos as Video[]
++  }
++
++  export(): Files {
++    const assetPath = getVideoAssetPath(this.name)
++    const path = `video${extname(this.file.name)}`
++    const config: RawVideoConfig = { path, builder_id: this.id }
++    if (this.width != null && this.height != null) {
++      config.width = this.width
++      config.height = this.height
++    }
++    return {
++      [join(assetPath, videoConfigFileName)]: fromConfig(videoConfigFileName, config),
++      [join(assetPath, path)]: this.file
++    }
++  }
++}
++
++function isValidVideoDimensions(width: number | null | undefined, height: number | null | undefined) {
++  return (
++    typeof width === 'number' &&
++    Number.isInteger(width) &&
++    width > 0 &&
++    typeof height === 'number' &&
++    Number.isInteger(height) &&
++    height > 0
++  )
++}
+diff --git a/gui/src/models/project.ts b/gui/src/models/project.ts
+index e35c844a..8024acf5 100644
+--- a/gui/src/models/project.ts
++++ b/gui/src/models/project.ts
+@@ -1,17 +1,17 @@
+ import type { Prettify } from '@/utils/types'
+ import type Mutex from '@/utils/mutex'
+-import type { ProjectData } from '@/apis/project'
++import type { ProjectData, ProjectType } from '@/apis/project'
+ import type { File, Files } from './common/file'
+ 
+ export type Metadata = Prettify<
+   Omit<ProjectData, 'latestRelease' | 'files' | 'thumbnail'> & {
+     thumbnail: File | null
+-    // The ai-description related fields are specific for spx projects.
+-    // We retain them in the project metadata for easier access and management,
+-    // and they will be saved to the cloud or xbp as separate files.
++    // Cloud storage and XBP preserve the description and hash for any project type when present.
+     // TODO: Consider relocating them from project metadata (to project files?) if they are not applicable to other project types.
+     // Refer to https://github.com/goplus/builder/pull/1932#discussion_r2266234375 before implementing this change.
++    /** AI description of the project. SpxProject generates it from game content. */
+     aiDescription: string | null
++    /** Hash of the project files used by SpxProject to decide whether to regenerate the description. */
+     aiDescriptionHash: string | null
+   }
+ >
+@@ -24,6 +24,8 @@ export type ProjectSerialized<M extends PartialMetadata = PartialMetadata> = {
+ }
+ 
+ export interface IProject {
++  readonly type: ProjectType
++
+   /**
+    * Mutex for transaction operations on the project.
+    * Use this to ensure transactional operations atomicity.
+@@ -63,7 +65,7 @@ export interface IProject {
+   /**
+    * Load project from metadata and files.
+    *
+-   * Typically done in two steps: 1) set metadata via `setMetadata`, 2) load game content via `loadFiles`.
++   * Typically done in two steps: 1) set metadata via `setMetadata`, 2) load project content via `loadFiles`.
+    * Implementations may combine them to ensure transactional loading, control ordering, or perform
+    * additional work before, during, or after loading.
+    */
+@@ -72,7 +74,7 @@ export interface IProject {
+   /**
+    * Export project to metadata and files for saving.
+    *
+-   * Typically done in two steps: 1) collect metadata, 2) export game content via `exportFiles`.
++   * Typically done in two steps: 1) collect metadata, 2) export project content via `exportFiles`.
+    * Implementations may combine them to ensure transactional exporting, control ordering, or perform
+    * additional work before, during, or after exporting.
+    */
+diff --git a/gui/src/models/spx/project.ts b/gui/src/models/spx/project.ts
+index d087eb6f..a682e379 100644
+--- a/gui/src/models/spx/project.ts
++++ b/gui/src/models/spx/project.ts
+@@ -114,7 +114,7 @@ export class SpxProject extends Disposable implements IProject {
+   owner?: string
+   remixedFrom?: string | null
+   name?: string
+-  type = ProjectType.Game
++  readonly type = ProjectType.Game
+   displayName = ''
+   revision = 0
+   visibility?: Visibility
+@@ -350,7 +350,7 @@ export class SpxProject extends Disposable implements IProject {
+    * Mutex for transaction operations on the project.
+    * Use this to ensure transactional operations atomicity.
+    */
+-  mutex = new Mutex()
++  readonly mutex: Mutex
+ 
+   // In project editor, we use `bindScreenshotTaker` to register a screenshot taker and
+   // update thumbnail automatically. That way, the thumbnail will always reflect the latest changes
+@@ -394,8 +394,9 @@ export class SpxProject extends Disposable implements IProject {
+     return () => disposable.dispose()
+   }
+ 
+-  constructor(owner?: string, name?: string) {
++  constructor(owner?: string, name?: string, mutex = new Mutex()) {
+     super()
++    this.mutex = mutex
+     const reactiveThis = reactive(this) as this
+     this.owner = owner
+     this.name = name
+@@ -424,7 +425,10 @@ export class SpxProject extends Disposable implements IProject {
+     return reactiveThis
+   }
+ 
+-  setMetadata(metadata: PartialMetadata) {
++  setMetadata({ type, ...metadata }: PartialMetadata) {
++    if (type != null && type !== this.type) {
++      throw new Error(`Expected ${this.type} project, received ${type}`)
++    }
+     assign<SpxProject>(this, metadata)
+   }
+ 
+@@ -591,6 +595,7 @@ export class SpxProject extends Disposable implements IProject {
+   /** Export metadata & game files */
+   async export(signal?: AbortSignal): Promise<ProjectSerialized> {
+     return this.mutex.runExclusive(async () => {
++      this.getSignal().throwIfAborted()
+       // Do flush pending thumbnail updates to ensure the exported thumbnail up-to-date.
+       // So the caller of `export` (cloud-saving, local-saving, xbp-exporting, etc.) always get the latest thumbnail.
+       // For more details, see https://github.com/goplus/builder/issues/1807 .

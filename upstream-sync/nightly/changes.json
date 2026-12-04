@@ -1,0 +1,1679 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T18:12:22.284Z",
+  "changes": [
+    {
+      "repository": "goplus/builder",
+      "organization": "goplus",
+      "defaultBranch": "dev",
+      "fromSha": "4df0b4b2115b422da9e6efbe298ffce8ce9cd5ac",
+      "toSha": "ff00add1d599c738db1fff06c2f143b9bffb5dd1",
+      "sourceCommit": "ff00add1d599c738db1fff06c2f143b9bffb5dd1",
+      "previousCommit": "4df0b4b2115b422da9e6efbe298ffce8ce9cd5ac",
+      "stableRelease": {
+        "tag": "v1.16.2",
+        "sha": "2d3471b942789f7297678c05294a4b0fca72f5a3",
+        "publishedAt": "2026-11-27T03:57:13Z",
+        "url": "https://github.com/goplus/builder/releases/tag/v1.16.2"
+      },
+      "releaseNotes": "# XBuilder v1.16.2\n\nLearners can now keep their work from a course or public project, and course authors can switch between lessons directly in the Course Editor.\n\n## Keep a copy of your work\n\nWhen editing a public project or working through a Guided Course or Playground exercise, choose **Save as my project...** to name and open a personal copy. You can reopen it later from **My projects**. The copy includes your current game files and assets. Course activity and Copilot history stay in the original session. In Playground, you can also download the exercise as a project file. [Project saving and export](https://github.com/goplus/builder/pull/3831)\n\n## Learning and teaching\n\n- **Switch lessons while editing.** Open the lesson list beside Undo and Redo to jump to another lesson in the same series. The list marks the lesson you are editing, and the editor prompts you before you leave unsaved changes. [Course Editor switcher](https://github.com/goplus/builder/pull/3834)\n- **Leave a fresh lesson in one step.** You can leave, restart, or switch courses without a course confirmation until you have made progress. The editor still prompts before discarding unsaved project edits. [Course navigation](https://github.com/goplus/builder/pull/3800)\n- **Hover to see sprite names in Simple Mode.** The selected sprite now follows the same rule as the others. Hover over a sprite to reveal its name, then click the name to insert it into your code. [Sprite labels](https://github.com/goplus/builder/pull/3840)\n- Copilot’s instructions now ask it to look up unseen project code only when the question needs that code and a code-reading tool is available. The course authoring guide also explains how to use `//xgols:notRecommended` to keep internal helpers out of learners’ suggestions. [Copilot guidance](https://github.com/goplus/builder/pull/3814) · [Course authoring guide update](https://github.com/goplus/builder/pull/3806)\n\n## Assets and editor updates\n\n- Adopting an AI-generated sprite or backdrop adds it to your project. Automatic publication has been removed. To keep the asset in your library, save it from the editor. Asset pickers now label the selection action **Add** and show clearer messages when the library has few results or fails to load. [Generated assets](https://github.com/goplus/builder/pull/3837) · [Asset pickers](https://github.com/goplus/builder/pull/3826)\n- XBuilder and XBuilder Account now provide page metadata in each site’s default language, including Chinese descriptions for link previews. The profile menu also labels **My projects** and the Chinese sign-out action more clearly. [Localized page metadata](https://github.com/goplus/builder/pull/3836) · [Profile menu](https://github.com/goplus/builder/pull/3818)\n- The editor’s browser language server, xgolsw, has been upgraded to **v0.24.0**, with XGo tooling fixes and reduced overhead for code completion and WebAssembly responses. [Language server upgrade](https://github.com/goplus/builder/pull/3851)\n\n**[Full changelog from v1.16.1 to v1.16.2](https://github.com/goplus/builder/compare/v1.16.1...v1.16.2)**\n",
+      "commits": [
+        {
+          "sha": "06ac4095972a00d449e898213bbe33749e7da277",
+          "parents": [
+            "4df0b4b2115b422da9e6efbe298ffce8ce9cd5ac"
+          ],
+          "date": "2026-12-02T14:13:01+08:00",
+          "subject": "feat(models): support Guided and Playground course projects (#3848)",
+          "body": "* Support Guided and Playground course project files\n\n* feat(models): integrate guided and playground course projects\n\n* fix(models): coordinate embedded game edits and normalize course media exports"
+        },
+        {
+          "sha": "ff00add1d599c738db1fff06c2f143b9bffb5dd1",
+          "parents": [
+            "06ac4095972a00d449e898213bbe33749e7da277"
+          ],
+          "date": "2026-12-02T17:10:10+08:00",
+          "subject": "feat(gui): add sprite collision shape selection in developer mode (#3873)",
+          "body": "* feat(editor): expose collider shape controls in developer mode\n\n* fix(editor): preserve collider drafts and initialize empty shapes\n\n* test(editor): consolidate collider shape regression setup\n\n* refactor(gui): address collision editor review feedback"
+        }
+      ],
+      "changes": [
+        {
+          "status": "M",
+          "path": "gui/src/apis/project.ts",
+          "affectedPages": [
+            "content/docs/en/xbuilder/project-model.mdx",
+            "content/docs/zh-CN/xbuilder/project-model.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/editing.test.ts",
+          "affectedPages": [
+            "content/docs/en/xbuilder/project-model.mdx",
+            "content/docs/zh-CN/xbuilder/project-model.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/editor-state.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/history.test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/sprite/pivot-collision-editor/collider.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/ui/icons/UIIcon.vue",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/components/ui/icons/collider-auto.svg",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/components/ui/icons/collider-capsule.svg",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/components/ui/icons/collider-circle.svg",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/components/ui/icons/collider-rect.svg",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/AGENTS.md",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/common/file.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/common/test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/common/xbp.ts",
+          "affectedPages": [
+            "content/docs/en/xbuilder/project-model.mdx",
+            "content/docs/zh-CN/xbuilder/project-model.mdx"
+          ]
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/course-project.test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/guided-course/project.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/playground-course/asset-name.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/playground-course/image.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/playground-course/project.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/playground-course/video.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/project.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/spx/project.ts",
+          "affectedPages": [
+            "content/docs/en/xbuilder/project-model.mdx",
+            "content/docs/zh-CN/xbuilder/project-model.mdx"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "status": "M",
+          "path": "gui/src/apis/project.ts",
+          "affectedPages": [
+            "content/docs/en/xbuilder/project-model.mdx",
+            "content/docs/zh-CN/xbuilder/project-model.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/editing.test.ts",
+          "affectedPages": [
+            "content/docs/en/xbuilder/project-model.mdx",
+            "content/docs/zh-CN/xbuilder/project-model.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/editor-state.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/history.test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/editor/sprite/pivot-collision-editor/collider.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/components/ui/icons/UIIcon.vue",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/components/ui/icons/collider-auto.svg",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/components/ui/icons/collider-capsule.svg",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/components/ui/icons/collider-circle.svg",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/components/ui/icons/collider-rect.svg",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/AGENTS.md",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/common/file.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/common/test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/common/xbp.ts",
+          "affectedPages": [
+            "content/docs/en/xbuilder/project-model.mdx",
+            "content/docs/zh-CN/xbuilder/project-model.mdx"
+          ]
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/course-project.test.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/guided-course/project.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/playground-course/asset-name.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/playground-course/image.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/playground-course/project.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "gui/src/models/playground-course/video.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/project.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "gui/src/models/spx/project.ts",
+          "affectedPages": [
+            "content/docs/en/xbuilder/project-model.mdx",
+            "content/docs/zh-CN/xbuilder/project-model.mdx"
+          ]
+        }
+      ],
+      "affectedPages": [
+        "content/docs/en/xbuilder/project-model.mdx",
+        "content/docs/zh-CN/xbuilder/project-model.mdx"
+      ],
+      "unmappedChanges": [
+        "gui/src/components/editor/editor-state.ts",
+        "gui/src/components/editor/history.test.ts",
+        "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.test.ts",
+        "gui/src/components/editor/sprite/pivot-collision-editor/PivotCollisionEditor.vue",
+        "gui/src/components/editor/sprite/pivot-collision-editor/collider.test.ts",
+        "gui/src/components/editor/sprite/pivot-collision-editor/collider.ts",
+        "gui/src/components/ui/icons/UIIcon.vue",
+        "gui/src/components/ui/icons/collider-auto.svg",
+        "gui/src/components/ui/icons/collider-capsule.svg",
+        "gui/src/components/ui/icons/collider-circle.svg",
+        "gui/src/components/ui/icons/collider-rect.svg",
+        "gui/src/models/AGENTS.md",
+        "gui/src/models/common/file.ts",
+        "gui/src/models/common/test.ts",
+        "gui/src/models/course-project.test.ts",
+        "gui/src/models/guided-course/project.ts",
+        "gui/src/models/playground-course/asset-name.ts",
+        "gui/src/models/playground-course/image.ts",
+        "gui/src/models/playground-course/project.ts",
+        "gui/src/models/playground-course/video.ts",
+        "gui/src/models/project.ts"
+      ],
+      "patchBytes": 79920,
+      "patchHash": "ce9a07160a41c5b9241c3f863eb1da5ce4ae37117c790e41fd46f7feecece3f4",
+      "truncated": false,
+      "patchPath": "upstream-sync/nightly/evidence/goplus/builder/ff00add1d599c738db1fff06c2f143b9bffb5dd1/diff.patch",
+      "candidateId": "abddbd65fdd0f8e7"
+    },
+    {
+      "repository": "goplus/reflectx",
+      "organization": "goplus",
+      "defaultBranch": "main",
+      "fromSha": "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4",
+      "toSha": "431f42452aaad61ae1b0558d4116582b325d5e48",
+      "sourceCommit": "431f42452aaad61ae1b0558d4116582b325d5e48",
+      "previousCommit": "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4",
+      "stableRelease": null,
+      "releaseNotes": "",
+      "commits": [
+        {
+          "sha": "b57c8cd53d715eed9e21c8512ce1a3381587860d",
+          "parents": [
+            "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4"
+          ],
+          "date": "2026-12-02T19:24:42+08:00",
+          "subject": "fix: keep wasm icall entries outside the GC heap address range",
+          "body": ""
+        },
+        {
+          "sha": "83233ae46a73b6ced26ecc53e7564119c3c440f5",
+          "parents": [
+            "b57c8cd53d715eed9e21c8512ce1a3381587860d"
+          ],
+          "date": "2026-12-02T19:45:04+08:00",
+          "subject": "docs: clarify icall entry usage and preserve generated output",
+          "body": ""
+        },
+        {
+          "sha": "431f42452aaad61ae1b0558d4116582b325d5e48",
+          "parents": [
+            "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4",
+            "83233ae46a73b6ced26ecc53e7564119c3c440f5"
+          ],
+          "date": "2026-12-02T20:34:00+08:00",
+          "subject": "Merge pull request #133 from visualfc/fix/wasm-icall-gc",
+          "body": "fix: prevent wasm icall entries from being scanned as heap pointers"
+        }
+      ],
+      "changes": [
+        {
+          "status": "M",
+          "path": "cmd/icall_gen/_data/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/doc.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall1024/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall10240/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall2048/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall20480/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall4096/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall512/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall8192/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "icall/pc_other.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "icall/pc_wasm.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/icall512/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "methodof_icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "methodof_icall_wasm_test.go",
+          "affectedPages": []
+        }
+      ],
+      "files": [
+        {
+          "status": "M",
+          "path": "cmd/icall_gen/_data/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/doc.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall1024/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall10240/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall2048/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall20480/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall4096/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall512/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "icall/icall8192/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "icall/pc_other.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "icall/pc_wasm.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/icall512/icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "methodof_icall.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "methodof_icall_wasm_test.go",
+          "affectedPages": []
+        }
+      ],
+      "affectedPages": [],
+      "unmappedChanges": [
+        "cmd/icall_gen/_data/icall.go",
+        "icall/doc.go",
+        "icall/icall1024/icall.go",
+        "icall/icall10240/icall.go",
+        "icall/icall2048/icall.go",
+        "icall/icall20480/icall.go",
+        "icall/icall4096/icall.go",
+        "icall/icall512/icall.go",
+        "icall/icall8192/icall.go",
+        "icall/pc_other.go",
+        "icall/pc_wasm.go",
+        "internal/icall512/icall.go",
+        "methodof_icall.go",
+        "methodof_icall_wasm_test.go"
+      ],
+      "patchBytes": 9069,
+      "patchHash": "77ee9b139081cc69f37f4a90555a4d735b76da9fe8304321f135bd191aec424e",
+      "truncated": false,
+      "patchPath": "upstream-sync/nightly/evidence/goplus/reflectx/431f42452aaad61ae1b0558d4116582b325d5e48/diff.patch",
+      "candidateId": "bcf794ecfafd977a"
+    },
+    {
+      "repository": "goplus/spx",
+      "organization": "goplus",
+      "defaultBranch": "dev",
+      "fromSha": "ea4535d3d88b1f0e5f87050aeded30101c72a408",
+      "toSha": "647fc46812bb5d221af251cdc4750796862d9d46",
+      "sourceCommit": "647fc46812bb5d221af251cdc4750796862d9d46",
+      "previousCommit": "ea4535d3d88b1f0e5f87050aeded30101c72a408",
+      "stableRelease": {
+        "tag": "v4.0.3",
+        "sha": "7eccf754ac4378c248ea57e768b717e63bf02fab",
+        "publishedAt": "2026-11-27T04:38:25Z",
+        "url": "https://github.com/goplus/spx/releases/tag/v4.0.3"
+      },
+      "releaseNotes": "## What's Changed\r\n\r\n### Breaking Changes & Migration\r\n\r\n* Confined project resource references to `assets/`. Paths in source and packed indexes are relative to the corresponding source configuration directory. Absolute paths, engine URIs such as `res://`, and paths outside the asset root are rejected. Move previously shared external assets into `assets/` and update their references. Go hosts should migrate from `ispx.ConfigureLegacyFilesystemRoots` to `ispx.ConfigureFilesystemRoots`. [#2252](https://github.com/goplus/spx/pull/2252) by @joeykchen\r\n\r\n### Scratch Compatibility\r\n\r\n* Added backdrop selection by name or number and consolidated costume and backdrop resolution in `pkg/scratchcompat`. The compatibility helpers check exact names first, handle one-based integer selectors with wraparound, and recognize next, previous, and random backdrop selectors. Existing v4 custom resolvers are still supported. [#2248](https://github.com/goplus/spx/pull/2248) by @go-wyvern; [#2263](https://github.com/goplus/spx/pull/2263) by @joeykchen\r\n\r\n### Assets & Runtime Reliability\r\n\r\n* Defined POSIX naming rules for sprite, sound, and font-family directories. Web previews and exports also accept literal asset filenames such as `res:image.png`; this does not imply support on every filesystem or archive format. [#2249](https://github.com/goplus/spx/pull/2249), [#2252](https://github.com/goplus/spx/pull/2252) by @joeykchen\r\n* Fixed paginated directory reads in the native interpreter: modifying a returned page no longer corrupts unread entries, and very large page sizes no longer overflow after a partial read. [#2254](https://github.com/goplus/spx/pull/2254) by @joeykchen\r\n* Validated engine archives before replacing installed binaries and shared atomic file replacement across the launcher and build tools. Unified launcher and source-bridge build configuration while preserving explicitly empty environments. [#2255](https://github.com/goplus/spx/pull/2255), [#2262](https://github.com/goplus/spx/pull/2262), [#2265](https://github.com/goplus/spx/pull/2265) by @joeykchen\r\n\r\n### Build & Export\r\n\r\n* Separated engine and resource-pack fingerprints so resource-only changes can rebuild the pack without rebuilding unchanged engines. Shared runtime reuse checks and desktop toolchain setup. [#2243](https://github.com/goplus/spx/pull/2243), [#2253](https://github.com/goplus/spx/pull/2253) by @joeykchen\r\n* Removed unnecessary build steps: engine-only targets skip SPX CLI installation, metadata-only jobs skip XGo setup, Web template export skips the host Go build, and runtime pack export needs only the Godot editor. Android and iOS exports now share the resource-import step. [#2244](https://github.com/goplus/spx/pull/2244), [#2245](https://github.com/goplus/spx/pull/2245), [#2246](https://github.com/goplus/spx/pull/2246), [#2250](https://github.com/goplus/spx/pull/2250), [#2251](https://github.com/goplus/spx/pull/2251) by @joeykchen\r\n\r\n### CI & Release Validation\r\n\r\n* Added SPXBench regression tests to release dry runs and pull requests targeting `dev`. CI uploads Web candidates directly, verifies the installed ZIP's SHA-256 and source commit, retries transient suite-start failures, and reports the result on the PR commit. [#2226](https://github.com/goplus/spx/pull/2226) by @songweijun1203; [#2257](https://github.com/goplus/spx/pull/2257), [#2258](https://github.com/goplus/spx/pull/2258), [#2261](https://github.com/goplus/spx/pull/2261), [#2264](https://github.com/goplus/spx/pull/2264) by @joeykchen\r\n* Bumped SPX and its runtime to 4.0.3. [#2256](https://github.com/goplus/spx/pull/2256) by @joeykchen\r\n\r\n### Documentation\r\n\r\n* Added an installable SPX project authoring guide with XGo and SPX v4 scripting API references. [#2224](https://github.com/goplus/spx/pull/2224), [#2259](https://github.com/goplus/spx/pull/2259) by @joeykchen\r\n\r\n**Full Changelog**: https://github.com/goplus/spx/compare/v4.0.2...v4.0.3",
+      "commits": [
+        {
+          "sha": "647fc46812bb5d221af251cdc4750796862d9d46",
+          "parents": [
+            "ea4535d3d88b1f0e5f87050aeded30101c72a408"
+          ],
+          "date": "2026-12-02T16:11:58+08:00",
+          "subject": "fix(clone): preserve parent execution before clone handlers (#2283)",
+          "body": "Require a running script to create a clone. Register its handlers without yielding the parent, and keep the native proxy hidden until every handler yields, finishes, or is canceled.\n\nRefs: goplus/sb2xbp#952"
+        }
+      ],
+      "changes": [
+        {
+          "status": "M",
+          "path": "game_load_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/engine/coroutine/batch.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "pkg/ispx/internal/pkg/github.com/goplus/spx/v4/export.types",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime_events.go",
+          "affectedPages": [
+            "content/docs/en/(xgo)/applications/stem-education.mdx",
+            "content/docs/zh-CN/(xgo)/applications/stem-education.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "runtime_events_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sound_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sprite.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sprite_clone.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sprite_clone_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sprite_events.go",
+          "affectedPages": [
+            "content/docs/en/spx/guides/assets-and-collisions.mdx",
+            "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "sprite_impl.go",
+          "affectedPages": [
+            "content/docs/en/spx/tutorials/clones-and-animation.mdx",
+            "content/docs/zh-CN/spx/tutorials/clones-and-animation.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "sprite_query.go",
+          "affectedPages": [
+            "content/docs/en/spx/contributing.mdx",
+            "content/docs/en/spx/guides/assets-and-collisions.mdx",
+            "content/docs/en/spx/tutorials/index.mdx",
+            "content/docs/en/spx/tutorials/score-game.mdx",
+            "content/docs/zh-CN/spx/contributing.mdx",
+            "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx",
+            "content/docs/zh-CN/spx/tutorials/index.mdx",
+            "content/docs/zh-CN/spx/tutorials/score-game.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "sprite_query_test.go",
+          "affectedPages": [
+            "content/docs/en/spx/contributing.mdx",
+            "content/docs/en/spx/guides/assets-and-collisions.mdx",
+            "content/docs/zh-CN/spx/contributing.mdx",
+            "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "sprite_sync.go",
+          "affectedPages": []
+        }
+      ],
+      "files": [
+        {
+          "status": "M",
+          "path": "game_load_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/engine/coroutine/batch.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "pkg/ispx/internal/pkg/github.com/goplus/spx/v4/export.types",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime_events.go",
+          "affectedPages": [
+            "content/docs/en/(xgo)/applications/stem-education.mdx",
+            "content/docs/zh-CN/(xgo)/applications/stem-education.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "runtime_events_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sound_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sprite.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sprite_clone.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sprite_clone_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "sprite_events.go",
+          "affectedPages": [
+            "content/docs/en/spx/guides/assets-and-collisions.mdx",
+            "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "sprite_impl.go",
+          "affectedPages": [
+            "content/docs/en/spx/tutorials/clones-and-animation.mdx",
+            "content/docs/zh-CN/spx/tutorials/clones-and-animation.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "sprite_query.go",
+          "affectedPages": [
+            "content/docs/en/spx/contributing.mdx",
+            "content/docs/en/spx/guides/assets-and-collisions.mdx",
+            "content/docs/en/spx/tutorials/index.mdx",
+            "content/docs/en/spx/tutorials/score-game.mdx",
+            "content/docs/zh-CN/spx/contributing.mdx",
+            "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx",
+            "content/docs/zh-CN/spx/tutorials/index.mdx",
+            "content/docs/zh-CN/spx/tutorials/score-game.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "sprite_query_test.go",
+          "affectedPages": [
+            "content/docs/en/spx/contributing.mdx",
+            "content/docs/en/spx/guides/assets-and-collisions.mdx",
+            "content/docs/zh-CN/spx/contributing.mdx",
+            "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "sprite_sync.go",
+          "affectedPages": []
+        }
+      ],
+      "affectedPages": [
+        "content/docs/en/(xgo)/applications/stem-education.mdx",
+        "content/docs/en/spx/contributing.mdx",
+        "content/docs/en/spx/guides/assets-and-collisions.mdx",
+        "content/docs/en/spx/tutorials/clones-and-animation.mdx",
+        "content/docs/en/spx/tutorials/index.mdx",
+        "content/docs/en/spx/tutorials/score-game.mdx",
+        "content/docs/zh-CN/(xgo)/applications/stem-education.mdx",
+        "content/docs/zh-CN/spx/contributing.mdx",
+        "content/docs/zh-CN/spx/guides/assets-and-collisions.mdx",
+        "content/docs/zh-CN/spx/tutorials/clones-and-animation.mdx",
+        "content/docs/zh-CN/spx/tutorials/index.mdx",
+        "content/docs/zh-CN/spx/tutorials/score-game.mdx"
+      ],
+      "unmappedChanges": [
+        "game_load_test.go",
+        "internal/engine/coroutine/batch.go",
+        "pkg/ispx/internal/pkg/github.com/goplus/spx/v4/export.types",
+        "runtime_events_test.go",
+        "runtime_test.go",
+        "sound_test.go",
+        "sprite.go",
+        "sprite_clone.go",
+        "sprite_clone_test.go",
+        "sprite_sync.go"
+      ],
+      "patchBytes": 224666,
+      "patchHash": "6a5b957cbca49d0abcb2e396aaa899fe8c114692ede39154ae34f56c3e02c3bc",
+      "truncated": false,
+      "patchPath": "upstream-sync/nightly/evidence/goplus/spx/647fc46812bb5d221af251cdc4750796862d9d46/diff.patch",
+      "candidateId": "8afd63d8df69a698"
+    },
+    {
+      "repository": "goplus/xgolsw",
+      "organization": "goplus",
+      "defaultBranch": "main",
+      "fromSha": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
+      "toSha": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+      "sourceCommit": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+      "previousCommit": "dda5e7c8b9a23c49820ded11e7efd61a22d54954",
+      "stableRelease": {
+        "tag": "v0.24.0",
+        "sha": "707e5e09d0617fd7f8ae51173880c780536f9c42",
+        "publishedAt": "2026-11-27T03:23:36Z",
+        "url": "https://github.com/goplus/xgolsw/releases/tag/v0.24.0"
+      },
+      "releaseNotes": "## What's Changed\r\n* fix: preserve lambda bindings and avoid variadic formatting panics by @aofei in https://github.com/goplus/xgolsw/pull/429\r\n* fix: check overload arity before removing lambda parameters by @aofei in https://github.com/goplus/xgolsw/pull/430\r\n* docs: include coverage requirements in agent instructions by @aofei in https://github.com/goplus/xgolsw/pull/431\r\n* fix: refresh provider files before publishing diagnostics by @aofei in https://github.com/goplus/xgolsw/pull/432\r\n* fix: integrate upstream XGo fixes for LSP stability by @aofei in https://github.com/goplus/xgolsw/pull/433\r\n* fix: resolve overload signatures on bare identifiers by @aofei in https://github.com/goplus/xgolsw/pull/437\r\n* fix: handle decorator callback aliases in editor requests by @aofei in https://github.com/goplus/xgolsw/pull/436\r\n* test: wait for request completion in server close tests by @aofei in https://github.com/goplus/xgolsw/pull/439\r\n* feat: add code action to merge class var declarations by @aofei in https://github.com/goplus/xgolsw/pull/434\r\n* feat: honor `xgols:notRecommended` in symbol recommendations by @nighca in https://github.com/goplus/xgolsw/pull/438\r\n* fix: apply XGo tooling conventions across editor features by @aofei in https://github.com/goplus/xgolsw/pull/441\r\n* perf: reduce editor request latency and allocations by @aofei in https://github.com/goplus/xgolsw/pull/442\r\n* perf: reduce WASM response serialization overhead by @aofei in https://github.com/goplus/xgolsw/pull/443\r\n* perf: reuse imported method lookup results across source edits by @aofei in https://github.com/goplus/xgolsw/pull/444\r\n* perf: append completion method candidates directly by @aofei in https://github.com/goplus/xgolsw/pull/445\r\n* perf: parse XGo overload suffixes directly by @aofei in https://github.com/goplus/xgolsw/pull/446\r\n* perf: shrink internal completion items by @aofei in https://github.com/goplus/xgolsw/pull/447\r\n\r\n\r\n**Full Changelog**: https://github.com/goplus/xgolsw/compare/v0.23.0...v0.24.0",
+      "commits": [
+        {
+          "sha": "934d9175301cbe2d9f110320157e71e031bb45c1",
+          "parents": [
+            "dda5e7c8b9a23c49820ded11e7efd61a22d54954"
+          ],
+          "date": "2026-12-02T18:10:20+08:00",
+          "subject": "docs: describe LSP handlers and protocol types (#451)",
+          "body": "Add purpose statements to Go declarations that used a specification\nlink as their main documentation. Put the original links in separate\nparagraphs and attach references in type groups to individual types.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
+        },
+        {
+          "sha": "f04b057ce6e5c4768cf477afe5398e132b92d3cb",
+          "parents": [
+            "934d9175301cbe2d9f110320157e71e031bb45c1"
+          ],
+          "date": "2026-12-02T18:29:41+08:00",
+          "subject": "perf: resolve completion documentation on demand (#450)",
+          "body": "Defer symbol documentation for clients that opt into resolving\n`documentation`. Keep the source text for recent completion results so\n`completionItem/resolve` can render the selected item's documentation\nusing the context from its original completion.\n\nIn a Chromium WASM run with 29 `fmt` candidates, opting in reduces the\ninitial JSON result by about 67% for Markdown and 59% for plaintext.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
+        },
+        {
+          "sha": "41e6bbbcf183f074ae21b305803f22d8a6b53334",
+          "parents": [
+            "f04b057ce6e5c4768cf477afe5398e132b92d3cb"
+          ],
+          "date": "2026-12-02T22:47:51+08:00",
+          "subject": "fix: decode workspace edits and expand unit test coverage (#452)",
+          "body": "Replace the previous document operation on a successful decode and\npreserve it when decoding fails. Distinguish plain, annotated, and\nsnippet edits, and verify the JSON round trip for versioned code\nactions.\n\nExpand unit tests for incomplete XGo source, AST traversal, package\ndata generation, protocol codecs, and WebAssembly message handling.\n\nSigned-off-by: Aofei Sheng <aofei@aofeisheng.com>"
+        }
+      ],
+      "changes": [
+        {
+          "status": "M",
+          "path": "README.md",
+          "affectedPages": [
+            "content/docs/en/(xgo)/ecosystem/index.mdx",
+            "content/docs/zh-CN/(xgo)/ecosystem/index.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "cmd/pkgdatagen/generate_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "cmd/pkgdatagen/generate_unix_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "index.d.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/analysis_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/ast/astutil/util_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/analysis/ast/inspector/traversal_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/passes/inspect/inspect_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/protocol/analysis_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/code_action_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/command.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_enum_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_property.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/server/completion_resolve.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/server/completion_resolve_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_type_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/definition.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/diagnostic.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/document.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/format.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/format_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/highlight.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/hover.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/hover_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/implementation.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/initialize.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/inlay_hint.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/input_slot_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/message_error_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/property_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/reference.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/rename.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/semantic_token.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/server.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/server_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/signature.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/signature_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/spx_completion_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/symbol_definition.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/unit_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/value_context_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "main_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "protocol/protocol.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "protocol/protocol_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/project_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/call_signature_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/enclosing_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/struct_test.go",
+          "affectedPages": []
+        }
+      ],
+      "files": [
+        {
+          "status": "M",
+          "path": "README.md",
+          "affectedPages": [
+            "content/docs/en/(xgo)/ecosystem/index.mdx",
+            "content/docs/zh-CN/(xgo)/ecosystem/index.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "cmd/pkgdatagen/generate_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "cmd/pkgdatagen/generate_unix_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "index.d.ts",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/analysis_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/ast/astutil/util_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/analysis/ast/inspector/traversal_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/passes/inspect/inspect_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/analysis/protocol/analysis_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/code_action_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/command.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_enum_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_property.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/server/completion_resolve.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "internal/server/completion_resolve_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/completion_type_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/definition.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/diagnostic.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/document.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/format.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/format_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/highlight.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/hover.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/hover_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/implementation.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/initialize.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/inlay_hint.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/input_slot_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/message_error_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/property_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/reference.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/rename.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/semantic_token.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/server.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/server_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/signature.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/signature_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/spx_completion_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/symbol_definition.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/unit_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "internal/server/value_context_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "main_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "protocol/protocol.go",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "protocol/protocol_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/project_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/call_signature_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/enclosing_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "xgo/xgoutil/struct_test.go",
+          "affectedPages": []
+        }
+      ],
+      "affectedPages": [
+        "content/docs/en/(xgo)/ecosystem/index.mdx",
+        "content/docs/zh-CN/(xgo)/ecosystem/index.mdx"
+      ],
+      "unmappedChanges": [
+        "cmd/pkgdatagen/generate_test.go",
+        "cmd/pkgdatagen/generate_unix_test.go",
+        "index.d.ts",
+        "internal/analysis/analysis_test.go",
+        "internal/analysis/ast/astutil/util_test.go",
+        "internal/analysis/ast/inspector/traversal_test.go",
+        "internal/analysis/passes/inspect/inspect_test.go",
+        "internal/analysis/protocol/analysis_test.go",
+        "internal/server/code_action_test.go",
+        "internal/server/command.go",
+        "internal/server/completion.go",
+        "internal/server/completion_enum_test.go",
+        "internal/server/completion_property.go",
+        "internal/server/completion_resolve.go",
+        "internal/server/completion_resolve_test.go",
+        "internal/server/completion_type_test.go",
+        "internal/server/definition.go",
+        "internal/server/diagnostic.go",
+        "internal/server/document.go",
+        "internal/server/format.go",
+        "internal/server/format_test.go",
+        "internal/server/highlight.go",
+        "internal/server/hover.go",
+        "internal/server/hover_test.go",
+        "internal/server/implementation.go",
+        "internal/server/initialize.go",
+        "internal/server/inlay_hint.go",
+        "internal/server/input_slot_test.go",
+        "internal/server/message_error_test.go",
+        "internal/server/property_test.go",
+        "internal/server/reference.go",
+        "internal/server/rename.go",
+        "internal/server/semantic_token.go",
+        "internal/server/server.go",
+        "internal/server/server_test.go",
+        "internal/server/signature.go",
+        "internal/server/signature_test.go",
+        "internal/server/spx_completion_test.go",
+        "internal/server/symbol_definition.go",
+        "internal/server/unit_test.go",
+        "internal/server/value_context_test.go",
+        "main_test.go",
+        "protocol/protocol.go",
+        "protocol/protocol_test.go",
+        "xgo/project_test.go",
+        "xgo/xgoutil/call_signature_test.go",
+        "xgo/xgoutil/enclosing_test.go",
+        "xgo/xgoutil/struct_test.go"
+      ],
+      "patchBytes": 184214,
+      "patchHash": "58b15ab886b3c9a164817c11575c65d68860f556f6c84a7795f445717e1212de",
+      "truncated": false,
+      "patchPath": "upstream-sync/nightly/evidence/goplus/xgolsw/41e6bbbcf183f074ae21b305803f22d8a6b53334/diff.patch",
+      "candidateId": "6f07b7ab37e09fc9"
+    },
+    {
+      "repository": "xgo-dev/llgo",
+      "organization": "xgo-dev",
+      "defaultBranch": "main",
+      "fromSha": "1b62cd5918ff680b0076b6cd6fb8d959f50b8911",
+      "toSha": "711a1ca2d7b4ed58b486b15877d1fe10dfcd901d",
+      "sourceCommit": "711a1ca2d7b4ed58b486b15877d1fe10dfcd901d",
+      "previousCommit": "1b62cd5918ff680b0076b6cd6fb8d959f50b8911",
+      "stableRelease": {
+        "tag": "v1.0.10",
+        "sha": "52d17197e475f1c1f99d8472091defdfc63526ea",
+        "publishedAt": "2026-11-17T13:47:19Z",
+        "url": "https://github.com/xgo-dev/llgo/releases/tag/v1.0.10"
+      },
+      "releaseNotes": "## What's Changed\r\n* test: fix daily std discovery and Wasm stress expectations by @cpunion in https://github.com/xgo-dev/llgo/pull/2946\r\n* abi: lower large array copies like cmd/compile CanSSA by @visualfc in https://github.com/xgo-dev/llgo/pull/2692\r\n* test: verify Go and C type layouts against emitted LLVM IR by @cpunion in https://github.com/xgo-dev/llgo/pull/2945\r\n* Reduce release packages and bundle ESP runtimes by @cpunion in https://github.com/xgo-dev/llgo/pull/2942\r\n* Use openSUSE CDN in installer shell CI by @cpunion in https://github.com/xgo-dev/llgo/pull/2950\r\n* build(deps): bump github.com/goplus/lib from 0.6.3 to 0.7.0 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2934\r\n* abi: preserve debug locations for synthetic allocations by @visualfc in https://github.com/xgo-dev/llgo/pull/2956\r\n* cl: preserve diagnostics for invalid method receivers by @cpunion in https://github.com/xgo-dev/llgo/pull/2417\r\n* runtime: keep C library host threads adopted by @cpunion in https://github.com/xgo-dev/llgo/pull/2962\r\n* cl: keep nonescaping named result storage on the stack by @cpunion in https://github.com/xgo-dev/llgo/pull/2963\r\n* chore: mv llpyg => github.com/goplus/llpyg; remove deprecated things by @xushiwei in https://github.com/xgo-dev/llgo/pull/2859\r\n* README: update llpyg by @xushiwei in https://github.com/xgo-dev/llgo/pull/2976\r\n* test(goroot): preserve original diagnostic matches by @cpunion in https://github.com/xgo-dev/llgo/pull/2964\r\n* runtime: preserve GOMAXPROCS settings and startup overrides by @cpunion in https://github.com/xgo-dev/llgo/pull/2967\r\n* runtime: avoid locking empty nonblocking channel receives by @cpunion in https://github.com/xgo-dev/llgo/pull/2969\r\n* runtime: avoid clearing native GC allocations twice by @cpunion in https://github.com/xgo-dev/llgo/pull/2968\r\n* cl: keep borrowed append argument arrays on the stack by @cpunion in https://github.com/xgo-dev/llgo/pull/2970\r\n* docs: update migrated cJSON links by @cpunion in https://github.com/xgo-dev/llgo/pull/2984\r\n* cl: avoid heap storage for immediate cgo checking closures by @cpunion in https://github.com/xgo-dev/llgo/pull/2971\r\n* fix(runtime): reliably wake cancelled network operations by @cpunion in https://github.com/xgo-dev/llgo/pull/2979\r\n* fix(runtime): avoid eager symbolization during native startup by @cpunion in https://github.com/xgo-dev/llgo/pull/2980\r\n* feat(crypto): lower multi-platform AES and CTR directly with LLVM by @cpunion in https://github.com/xgo-dev/llgo/pull/2988\r\n* runtime: allocate string buffers without scanning by @go-wyvern in https://github.com/xgo-dev/llgo/pull/2989\r\n* ssa/cl: optimize static interfaces and constant interface constructors by @visualfc in https://github.com/xgo-dev/llgo/pull/2704\r\n* build(deps): bump github.com/goplus/gogen from 1.24.8 to 1.26.5 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2961\r\n* build(deps): bump prefix-dev/setup-pixi from 0.11.0 to 0.11.3 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2987\r\n* build(deps): bump jdx/mise-action from 5.1.1 to 5.2.6 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2994\r\n* build(deps): bump go.yaml.in/yaml/v3 from 3.0.5 to 3.0.6 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2960\r\n* compiler: eliminate local SIMD allocations with allocator contracts and Attributor by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/2985\r\n* internal/cabi: preserve explicit function alignment by @cpunion in https://github.com/xgo-dev/llgo/pull/2991\r\n* runtime: avoid method-table copies during interface assertions by @cpunion in https://github.com/xgo-dev/llgo/pull/2995\r\n* build(deps): bump github.com/goplus/lib from 0.7.0 to 0.7.1 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/2986\r\n* build(deps): bump github.com/goplus/gogen from 1.26.5 to 1.26.6 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/3004\r\n* cl: enable automatic cross-package inlining without LTO by @cpunion in https://github.com/xgo-dev/llgo/pull/3003\r\n* runtime internal: AllocNoScanU => AllocAtomicU by @xushiwei in https://github.com/xgo-dev/llgo/pull/2999\r\n* cl: support LLVM intrinsic targets in llgo:link and go:linkname by @cpunion in https://github.com/xgo-dev/llgo/pull/3000\r\n* compiler: run heap-to-stack before C ABI lowering by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3010\r\n* runtime: use a growable hash table for itab lookups by @go-wyvern in https://github.com/xgo-dev/llgo/pull/3005\r\n* compiler: add SIMD256 calls and complete portable bridge operations by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/2972\r\n* fix(runtime): preserve safe SIGPROF disposition after profiling by @cpunion in https://github.com/xgo-dev/llgo/pull/3002\r\n* fix(cabi): preserve nested aggregate offsets in SysV registers by @cpunion in https://github.com/xgo-dev/llgo/pull/3001\r\n* feat: support structs.HostLayout for native struct layout by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/2978\r\n* cl: lower large constant map literals to a loop by @visualfc in https://github.com/xgo-dev/llgo/pull/2706\r\n* runtime: vectorize string equality with LLVM inline copies by @cpunion in https://github.com/xgo-dev/llgo/pull/3015\r\n* heap2stack: bound recursive analysis of large functions by @cpunion in https://github.com/xgo-dev/llgo/pull/3017\r\n* compiler: unify Go escape analysis and reduce transient allocations by @cpunion in https://github.com/xgo-dev/llgo/pull/2997\r\n* runtime: align memory-profile atomic counters on 32-bit targets by @cpunion in https://github.com/xgo-dev/llgo/pull/3018\r\n* build: upgrade LLVM Go bindings to v0.10.3 by @cpunion in https://github.com/xgo-dev/llgo/pull/3028\r\n* runtime: use pointer-free allocation for typed objects and slices by @go-wyvern in https://github.com/xgo-dev/llgo/pull/3007\r\n* reflect: honor HostLayout field alignment in StructOf by @cpunion in https://github.com/xgo-dev/llgo/pull/3024\r\n* compiler: specialize escape effects, copy immutable captures and elide transient copies by @cpunion in https://github.com/xgo-dev/llgo/pull/3021\r\n* compiler: scan typed stack fields on explicit GC root targets by @cpunion in https://github.com/xgo-dev/llgo/pull/3022\r\n* compiler: cache frontend exports and complete escape facts by SCC by @cpunion in https://github.com/xgo-dev/llgo/pull/3023\r\n* runtime: reuse ordinary blocking channel waiters by @cpunion in https://github.com/xgo-dev/llgo/pull/3037\r\n* fix(cgo): support generated declarations under strict C11 by @cpunion in https://github.com/xgo-dev/llgo/pull/3036\r\n* compiler: stack allocate map key and range temporaries by @cpunion in https://github.com/xgo-dev/llgo/pull/3039\r\n* fix(ssa): honor 32-bit Go alignment for basic values and arrays by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3025\r\n* runtime: optimize slice and string map paths by @go-wyvern in https://github.com/xgo-dev/llgo/pull/3032\r\n* build: fix function value lookup without prebuilt PCLN by @cpunion in https://github.com/xgo-dev/llgo/pull/3044\r\n* feat: add GoJS wasm_exec.js host by @visualfc in https://github.com/xgo-dev/llgo/pull/3030\r\n* fix(cabi): classify unaligned SysV aggregates as memory by @cpunion in https://github.com/xgo-dev/llgo/pull/2941\r\n* simd: enable portable 256-bit variants on amd64 by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3049\r\n* runtime: shard native allocation profile counters by @cpunion in https://github.com/xgo-dev/llgo/pull/3057\r\n* test,docs: address remaining pool and ABI review notes by @cpunion in https://github.com/xgo-dev/llgo/pull/3054\r\n* compiler: avoid redundant storage for append of a fresh zero slice by @cpunion in https://github.com/xgo-dev/llgo/pull/3042\r\n* runtime: fix native allocation event reporting by @cpunion in https://github.com/xgo-dev/llgo/pull/3043\r\n* plan9asm: fix ARM64 native JIT entry and resume by @cpunion in https://github.com/xgo-dev/llgo/pull/3046\r\n* abi: preserve function properties across aggregate lowering by @cpunion in https://github.com/xgo-dev/llgo/pull/3061\r\n* build: update LLVM bindings to v0.10.4 by @cpunion in https://github.com/xgo-dev/llgo/pull/3067\r\n* cl/blocks: preserve nested loop defer ordering by @cpunion in https://github.com/xgo-dev/llgo/pull/3060\r\n* crosscompile: validate archive paths and nested ZIP entries by @cpunion in https://github.com/xgo-dev/llgo/pull/3053\r\n* fix(wasm): align native aggregate sizes with Memory32 storage by @cpunion in https://github.com/xgo-dev/llgo/pull/3048\r\n* compiler: keep invocation-owned defer captures on the stack by @cpunion in https://github.com/xgo-dev/llgo/pull/3062\r\n* runtime: keep natural slice allocation on a direct fast path by @cpunion in https://github.com/xgo-dev/llgo/pull/3063\r\n* test: guard static pointer conversions in full-LTO release builds by @cpunion in https://github.com/xgo-dev/llgo/pull/3064\r\n* test: fix Wasm stdlib stack budgets and source accounting by @cpunion in https://github.com/xgo-dev/llgo/pull/3065\r\n* fix: address Windows main-stack and GOROOT compatibility failures by @cpunion in https://github.com/xgo-dev/llgo/pull/3066\r\n* simd: implement native horizontal pairwise addition by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3069\r\n* cl: restore tail calls through scalar method forwarding wrappers by @cpunion in https://github.com/xgo-dev/llgo/pull/3071\r\n* runtime: avoid repeated Windows 386 explicit GC thread handoffs by @cpunion in https://github.com/xgo-dev/llgo/pull/3072\r\n* reflect: omit zero-sized arguments from native FFI slots by @cpunion in https://github.com/xgo-dev/llgo/pull/3075\r\n* compiler: adapt Go callbacks to native Memory32 prototypes by @cpunion in https://github.com/xgo-dev/llgo/pull/3076\r\n* ci: move environment builds to daily checks and comment benchmarks on PRs by @cpunion in https://github.com/xgo-dev/llgo/pull/2920\r\n* reflect: keep wasm32 one-pointer structs on the libffi sret path by @visualfc in https://github.com/xgo-dev/llgo/pull/3068\r\n* ssa: capture dynamic native callees in defer records by @cpunion in https://github.com/xgo-dev/llgo/pull/3080\r\n* runtime: preserve named function identity in type assertions by @cpunion in https://github.com/xgo-dev/llgo/pull/3081\r\n* test: run comparison fixtures in existing CI and enforce exit status by @cpunion in https://github.com/xgo-dev/llgo/pull/3086\r\n* crosscompile: acquire cached ESP QEMU when running emulators by @cpunion in https://github.com/xgo-dev/llgo/pull/3087\r\n* reflect: keep HostLayout tail padding in libffi struct types by @visualfc in https://github.com/xgo-dev/llgo/pull/3083\r\n* test(cl): distinguish run-only and IR-only fixtures by @cpunion in https://github.com/xgo-dev/llgo/pull/3088\r\n* release: unify Windows archives and WinGet package identity by @cpunion in https://github.com/xgo-dev/llgo/pull/3091\r\n* runtime: support native finalizers and Windows callbacks by @cpunion in https://github.com/xgo-dev/llgo/pull/3089\r\n* build: honor external linker options on native Unix by @cpunion in https://github.com/xgo-dev/llgo/pull/3093\r\n* ssa: fix native function comma-ok assertions on Memory32 by @cpunion in https://github.com/xgo-dev/llgo/pull/3095\r\n* runtime: return instruction PCs from CallersFrames by @cpunion in https://github.com/xgo-dev/llgo/pull/3103\r\n* compiler: analyze private methods before caching package code by @cpunion in https://github.com/xgo-dev/llgo/pull/3102\r\n* fix: enforce host deadlines for native tests by @cpunion in https://github.com/xgo-dev/llgo/pull/3096\r\n* debug: support WASI sessions and scoped parked browser locals by @cpunion in https://github.com/xgo-dev/llgo/pull/3104\r\n* runtime: support AllThreadsSyscall for controlled Linux executables by @cpunion in https://github.com/xgo-dev/llgo/pull/3105\r\n* debug: preserve Darwin LTO source and caller locations by @cpunion in https://github.com/xgo-dev/llgo/pull/3107\r\n* compiler: copy immutable bindings through nested closures by @cpunion in https://github.com/xgo-dev/llgo/pull/3100\r\n* compiler: enable local Wasm size optimizations in ordinary builds by @cpunion in https://github.com/xgo-dev/llgo/pull/3108\r\n* cl: enable cross-package method inlining by @joeykchen in https://github.com/xgo-dev/llgo/pull/3109\r\n* ci: support distribution Python on Ubuntu 26.04 by @cpunion in https://github.com/xgo-dev/llgo/pull/3110\r\n* runtime: reclaim idle Cond states and stabilize compatibility tests by @cpunion in https://github.com/xgo-dev/llgo/pull/3111\r\n* wasm: externalize runtime PCLN metadata and load it on demand by @cpunion in https://github.com/xgo-dev/llgo/pull/3112\r\n* goescape: avoid string copies in bytes.Equal by @cpunion in https://github.com/xgo-dev/llgo/pull/3118\r\n* runtime: reduce Darwin channel handoff kernel overhead by @cpunion in https://github.com/xgo-dev/llgo/pull/3119\r\n* build: preserve traceback mappings in package archives by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3082\r\n* fix: keep LTO-only flags out of PCLN carrier compilation by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3124\r\n* simd: implement horizontal pairwise subtraction by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3114\r\n* simd: implement native integer interleave and concatenation by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3115\r\n* runtime: apply GOGC to native BDWGC heap and scan budgets by @cpunion in https://github.com/xgo-dev/llgo/pull/3120\r\n* test: avoid retaining weak referents before collection by @cpunion in https://github.com/xgo-dev/llgo/pull/3125\r\n* compiler: avoid heap allocations for local defer captures and unsafe views by @cpunion in https://github.com/xgo-dev/llgo/pull/3126\r\n* runtime: avoid false global roots in Wasm GC by @cpunion in https://github.com/xgo-dev/llgo/pull/3128\r\n* simd: support wide rounding and cross-width conversions by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3117\r\n* test: fix Windows reference baselines and restore GOROOT coverage by @cpunion in https://github.com/xgo-dev/llgo/pull/3127\r\n* compiler: stabilize native Full-LTO switch dispatch by @cpunion in https://github.com/xgo-dev/llgo/pull/3123\r\n* Simplify LLGo installation and contributor setup by @cpunion in https://github.com/xgo-dev/llgo/pull/2279\r\n* build(deps): bump github.com/goplus/gogen from 1.26.6 to 1.26.7 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/3122\r\n* build(deps): bump golang.org/x/mod from 0.41.0 to 0.43.0 by @dependabot[bot] in https://github.com/xgo-dev/llgo/pull/3077\r\n* simd: implement amd64 pair selection and half shuffles by @zhouguangyuan0718 in https://github.com/xgo-dev/llgo/pull/3129\r\n\r\n## New Contributors\r\n* @go-wyvern made their first contribution in https://github.com/xgo-dev/llgo/pull/2989\r\n* @joeykchen made their first contribution in https://github.com/xgo-dev/llgo/pull/3109\r\n\r\n**Full Changelog**: https://github.com/xgo-dev/llgo/compare/v1.0.9...v1.0.10",
+      "commits": [
+        {
+          "sha": "767f6633ca6b8baa2a53ba12befeb8579c0140c1",
+          "parents": [
+            "1b62cd5918ff680b0076b6cd6fb8d959f50b8911"
+          ],
+          "date": "2026-11-29T17:32:22+08:00",
+          "subject": "simd: support native vectors as map values",
+          "body": ""
+        },
+        {
+          "sha": "3259f6085ef4ba4b6d51436b0cb5a3c8d0e6a158",
+          "parents": [
+            "767f6633ca6b8baa2a53ba12befeb8579c0140c1"
+          ],
+          "date": "2026-11-29T17:34:45+08:00",
+          "subject": "runtime: preserve mutable indirect keys when cloning maps",
+          "body": ""
+        },
+        {
+          "sha": "1de1558fc6e5d2a443e5bfe7af82242f9e0db122",
+          "parents": [
+            "3259f6085ef4ba4b6d51436b0cb5a3c8d0e6a158"
+          ],
+          "date": "2026-11-30T06:43:11+08:00",
+          "subject": "runtime: align the reflect map layout check with indirect element storage",
+          "body": ""
+        },
+        {
+          "sha": "01850c74d49d337480ca13f17ed949ebb49aae01",
+          "parents": [
+            "1de1558fc6e5d2a443e5bfe7af82242f9e0db122"
+          ],
+          "date": "2026-11-30T12:00:58+08:00",
+          "subject": "reflect: report incomparable SIMD map keys before layout checks",
+          "body": ""
+        },
+        {
+          "sha": "d7018d3ea9af208822f42c3771547369d137ffd1",
+          "parents": [
+            "01850c74d49d337480ca13f17ed949ebb49aae01"
+          ],
+          "date": "2026-12-01T15:02:31+08:00",
+          "subject": "reflect: preserve MapOf panic order for a nil element type",
+          "body": ""
+        },
+        {
+          "sha": "711a1ca2d7b4ed58b486b15877d1fe10dfcd901d",
+          "parents": [
+            "1b62cd5918ff680b0076b6cd6fb8d959f50b8911",
+            "d7018d3ea9af208822f42c3771547369d137ffd1"
+          ],
+          "date": "2026-12-02T15:08:35+08:00",
+          "subject": "Merge pull request #3267 from xgo-dev/codex/simd-map-values-20261129",
+          "body": "simd: support SIMD vectors as map values"
+        }
+      ],
+      "changes": [
+        {
+          "status": "M",
+          "path": "internal/build/simd_layout_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime/abi/map.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime/internal/lib/reflect/type.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime/internal/runtime/map.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/abi/map.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/datastruct.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/decl.go",
+          "affectedPages": [
+            "content/docs/en/llgo/reference-and-internals/reference/linknames.mdx",
+            "content/docs/zh-CN/llgo/reference-and-internals/reference/linknames.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "ssa/di.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/simd_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/vector_layout_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/vector_map.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "test/simd/README.md",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "test/simd/map_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "test/simd/native_layout_llgo_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "test/simd/wide_amd64_test.go",
+          "affectedPages": []
+        }
+      ],
+      "files": [
+        {
+          "status": "M",
+          "path": "internal/build/simd_layout_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime/abi/map.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime/internal/lib/reflect/type.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "runtime/internal/runtime/map.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/abi/map.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/datastruct.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/decl.go",
+          "affectedPages": [
+            "content/docs/en/llgo/reference-and-internals/reference/linknames.mdx",
+            "content/docs/zh-CN/llgo/reference-and-internals/reference/linknames.mdx"
+          ]
+        },
+        {
+          "status": "M",
+          "path": "ssa/di.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/simd_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/vector_layout_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "ssa/vector_map.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "test/simd/README.md",
+          "affectedPages": []
+        },
+        {
+          "status": "A",
+          "path": "test/simd/map_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "test/simd/native_layout_llgo_test.go",
+          "affectedPages": []
+        },
+        {
+          "status": "M",
+          "path": "test/simd/wide_amd64_test.go",
+          "affectedPages": []
+        }
+      ],
+      "affectedPages": [
+        "content/docs/en/llgo/reference-and-internals/reference/linknames.mdx",
+        "content/docs/zh-CN/llgo/reference-and-internals/reference/linknames.mdx"
+      ],
+      "unmappedChanges": [
+        "internal/build/simd_layout_test.go",
+        "runtime/abi/map.go",
+        "runtime/internal/lib/reflect/type.go",
+        "runtime/internal/runtime/map.go",
+        "ssa/abi/map.go",
+        "ssa/datastruct.go",
+        "ssa/di.go",
+        "ssa/simd_test.go",
+        "ssa/vector_layout_test.go",
+        "ssa/vector_map.go",
+        "test/simd/README.md",
+        "test/simd/map_test.go",
+        "test/simd/native_layout_llgo_test.go",
+        "test/simd/wide_amd64_test.go"
+      ],
+      "patchBytes": 31103,
+      "patchHash": "41a75d3d50b360a70474434686744e534340921f9521930dab78019e0801dcf6",
+      "truncated": false,
+      "patchPath": "upstream-sync/nightly/evidence/xgo-dev/llgo/711a1ca2d7b4ed58b486b15877d1fe10dfcd901d/diff.patch",
+      "candidateId": "3501be2c71fe3ccf"
+    }
+  ]
+}
