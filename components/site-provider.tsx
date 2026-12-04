@@ -37,7 +37,7 @@ export function SiteProvider({ locale, translatedPaths, children }: {
       useRouter={useRouter}
       usePathname={usePublicPathname}
     >
-      <RootProvider i18n={{
+      <RootProvider theme={{ defaultTheme: pathname === "/" || pathname === "/zh-CN" ? "light" : "system" }} i18n={{
         ...provider,
         locales: [
           { locale: 'en', name: 'English' },
