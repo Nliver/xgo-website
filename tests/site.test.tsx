@@ -322,15 +322,23 @@ describe('site navigation and metadata', () => {
     }
   });
 
+  const externalLinks = new Set(['https://play.xgo.dev/', 'https://github.com/goplus/xgo', 'https://discord.gg/mYjWCJDcAr']);
+
   it('renders the actual home page with a visible program and working documentation links', async () => {
     const html = renderToStaticMarkup(await HomePage(pageProps('en')));
-    expect(html).toContain('Programming with');
-    expect(html).toContain('Hello world');
-    const links = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    expect(html).toContain('Code for engineering with XGo');
+    expect(html).toContain('Compare with Go');
+    expect(html).toContain('Expected output');
+    expect(html).toContain('strings.ToUpper(name)');
+    const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map((match) => match[1]);
     expect(links).toContain('/docs/getting-started/installation');
     expect(links).toContain('/docs');
     const pages = new Set(source.getPages('en').map((page) => page.url));
-    for (const link of links) expect(pages.has(link), `${link} must resolve to a real document`).toBe(true);
+    for (const link of links) {
+      if (link.startsWith("#")) expect(html).toContain('id="' + link.slice(1) + '"');
+      else if (link.startsWith("https://")) expect(externalLinks.has(link)).toBe(true);
+      else expect(pages.has(link), link).toBe(true);
+    }
     const homeMetadata = await generateHomeMetadata(pageProps('en'));
     expect(homeMetadata.alternates?.canonical).toBe('/');
     expect(homeMetadata.alternates?.languages).toMatchObject({ en: '/', 'zh-CN': '/zh-CN' });
@@ -345,8 +353,12 @@ describe('site navigation and metadata', () => {
     expectFumadocsLayoutOptions('zh-CN');
     expect(html).toContain('aria-label="展开或收起菜单"');
     const pages = new Set(source.getPages('zh-CN').map((page) => page.url));
-    const links = renderToStaticMarkup(page).matchAll(/href="([^"]+)"/g);
-    for (const [, link] of links) expect(pages.has(link), `${link} must resolve to a Chinese document`).toBe(true);
+    const links = renderToStaticMarkup(page).matchAll(/<a\b[^>]*\bhref="([^"]+)"/g);
+    for (const [, link] of links) {
+      if (link.startsWith("#")) expect(html).toContain('id="' + link.slice(1) + '"');
+      else if (link.startsWith("https://")) expect(externalLinks.has(link)).toBe(true);
+      else expect(pages.has(link), link).toBe(true);
+    }
     const chineseHomeMetadata = await generateHomeMetadata(pageProps('zh-CN'));
     expect(chineseHomeMetadata.alternates?.canonical).toBe('/zh-CN');
     expect(chineseHomeMetadata.alternates?.languages).toMatchObject({ en: '/', 'zh-CN': '/zh-CN' });
