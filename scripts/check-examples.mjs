@@ -32,11 +32,18 @@ function validExampleFilename(filename) {
 }
 
 function reportManualExamples(files) {
-  for (const file of files) {
-    const { text, body, tree } = readPage(file);
+  for (const file of new Set(files)) {
+    let page;
+    try {
+      page = readPage(file);
+    } catch (error) {
+      console.error(`${file}: ${error.message}`);
+      process.exitCode = 1;
+      continue;
+    }
+    const { text, body, tree } = page;
     const headerLines = text.slice(0, text.length - body.length).split('\n').length - 1;
-    const examples = [];
-    collectRunnableExamples(tree, file, examples);
+    const { examples } = classifyExamples(tree, file);
     const executed = new Set(examples.flatMap(({ sources }) => sources.map(({ line }) => line)));
     const unregistered = collectNodes(tree, (block) => block.type === 'code' &&
       ['go', 'xgo'].includes(block.lang) && !executed.has(block.position.start.line));
@@ -48,7 +55,8 @@ function reportManualExamples(files) {
 }
 
 // Inspect siblings so an output block in a different list item cannot claim a source.
-function checkOutputGroups(tree, page) {
+function invalidOutputGroups(tree, page) {
+  const errors = new Map();
   for (const parent of collectNodes(tree, (node) => node.children?.some((child) => child.type === 'code' && child.lang === 'text'))) {
     let group = [];
     for (const block of parent.children) {
@@ -62,47 +70,54 @@ function checkOutputGroups(tree, page) {
           if (exampleFilename(source)) continue;
           const command = verificationCommand(source);
           if (usesRunner || !command?.trim()) {
-            throw new Error(`${page}: ${source.lang} code on body line ${source.position.start.line} has expected output. Name each source with title, or document the separate verification command with verify="..." for the whole group.`);
+            errors.set(block, `${page}: ${source.lang} code on body line ${source.position.start.line} has expected output. Name each source with title, or document the separate verification command with verify="..." for the whole group.`);
+            break;
           }
         }
       }
       group = [];
     }
   }
+  return errors;
 }
 
-function collectRunnableExamples(tree, page, examples) {
+function classifyExamples(tree, page) {
+  const outputErrors = invalidOutputGroups(tree, page);
+  const errors = [...outputErrors.values()];
+  const examples = [];
+
   function processSection(children) {
     let sources = [];
-    let duplicateFilenames = new Set();
-    let sawOutput = false;
+    let invalidPath = false;
+    const duplicateFilenames = new Set();
 
     for (const block of children) {
       const filename = exampleFilename(block);
       if (filename && !isManualExample(block)) {
-        if (!validExampleFilename(filename)) throw new Error(`${page}: example filename must be a safe relative Go or XGo path`);
+        if (!validExampleFilename(filename)) {
+          errors.push(`${page}: example filename must be a safe relative Go or XGo path`);
+          invalidPath = true;
+        }
         if (sources.some((source) => source.title === filename)) duplicateFilenames.add(filename);
         sources.push({ title: filename, value: block.value, line: block.position.start.line });
       }
       if (block.type !== 'code' || block.lang !== 'text' || !sources.length) continue;
-      if (!sources.some((source) => source.title.endsWith('.xgo'))) {
-        sources = [];
-        duplicateFilenames = new Set();
-        sawOutput = true;
-        continue;
+      if (sources.some((source) => source.title.endsWith('.xgo'))) {
+        const mixed = sources.some((source) => source.title.endsWith('.go'));
+        if (duplicateFilenames.size) {
+          errors.push(`${page}: duplicate example filename ${[...duplicateFilenames].join(', ')}`);
+        } else if (!mixed && sources.length !== 1) {
+          errors.push(`${page}: each standalone program needs its own text output block`);
+        } else if (!invalidPath && !outputErrors.has(block)) {
+          examples.push({ sources, mixed, expected: block.value.trimEnd() });
+        }
       }
-      if (duplicateFilenames.size) {
-        throw new Error(`${page}: duplicate example filename ${[...duplicateFilenames].join(', ')}`);
-      }
-      const mixed = sources.some((source) => source.title.endsWith('.go'));
-      if (!mixed && sources.length !== 1) throw new Error(`${page}: each standalone program needs its own text output block`);
-      examples.push({ sources, mixed, expected: block.value.trimEnd() });
       sources = [];
-      duplicateFilenames = new Set();
-      sawOutput = true;
+      invalidPath = false;
+      duplicateFilenames.clear();
     }
 
-    if (sources.some((source) => source.title.endsWith('.xgo'))) throw new Error(`${page}: example is missing a text output block`);
+    if (sources.some((source) => source.title.endsWith('.xgo'))) errors.push(`${page}: example is missing a text output block`);
   }
 
   function visit(node) {
@@ -121,6 +136,7 @@ function collectRunnableExamples(tree, page, examples) {
   }
 
   visit(tree);
+  return { examples, errors };
 }
 
 export function discoverExamples(root) {
@@ -129,9 +145,8 @@ export function discoverExamples(root) {
   for (const file of documentationFiles(docsRoot)) {
     const page = path.relative(docsRoot, file).replaceAll(path.sep, '/');
     const { tree } = readPage(file);
-    checkOutputGroups(tree, page);
-    const examples = [];
-    collectRunnableExamples(tree, page, examples);
+    const { examples, errors } = classifyExamples(tree, page);
+    if (errors.length) throw new Error(errors[0]);
     if (examples.length) pages.push({ page, examples });
   }
   if (!pages.length) throw new Error('No runnable documentation examples were found.');

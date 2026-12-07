@@ -27,12 +27,6 @@ jobs:
           node-version: '26.x'
           cache: npm
       - run: npm ci
-      - name: Read documentation example revisions
-        id: sources
-        run: echo "revisions=$(node scripts/check-examples.mjs --revisions)" >> "$GITHUB_OUTPUT"
-      - run: npm run lint
-      - run: npm run types:check
-      - run: npm run check:docs
       - name: List Go and XGo excerpts for technical review
         if: github.event_name == 'pull_request'
         env:
@@ -42,6 +36,14 @@ jobs:
           echo 'Check the affected excerpts on these changed pages against the pinned implementation or a separate reproduction.' >> "$GITHUB_STEP_SUMMARY"
           git diff --name-only -z --diff-filter=ACMR "$BASE_SHA" HEAD -- ':(glob)content/docs/**/*.md' ':(glob)content/docs/**/*.mdx' |
             xargs -0 -r node scripts/check-examples.mjs --review-files >> "$GITHUB_STEP_SUMMARY"
+      - name: Read documentation example revisions
+        id: sources
+        run: |
+          revisions=$(node scripts/check-examples.mjs --revisions)
+          echo "revisions=$revisions" >> "$GITHUB_OUTPUT"
+      - run: npm run lint
+      - run: npm run types:check
+      - run: npm run check:docs
       - run: npm run build
 
   coverage:
