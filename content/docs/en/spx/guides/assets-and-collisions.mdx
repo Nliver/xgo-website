@@ -18,6 +18,12 @@ The `x` and `y` on the sprite itself place Calf at `(-59, 2)` in the world. The 
 
 A costume can also use a static WebP image. The upstream `test/CI/assets/sprites/Calf/index.json` uses two separate WebP files as frames of one animation. Encode each image as WebP and set the frame range and speed in the sprite configuration. [Create a hit animation](/docs/spx/tutorials/clones-and-animation)
 
+## Share an image between sprites
+
+On the SPX development revision `8d5aa543`, store a shared image in `assets/shared/image.png`. In `assets/sprites/Hero/index.json`, set the costume's `path` to `"../../shared/image.png"`. If you use `assets/index_pack.json`, use the same path in the `sprites.Hero` costume entry. The packed entry resolves references from the same directory as the individual sprite index. Keep the target inside `assets/`.
+
+To reuse an image previously stored outside the asset root through `extasset`, move it into `assets/` and update the costume path. Use forward slashes in project indexes.
+
 ## Read input and choose a contact check
 
 | In a sprite script | When to use it |
