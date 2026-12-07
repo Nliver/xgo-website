@@ -301,12 +301,64 @@ describe('ecosystem changelog', () => {
     vi.setSystemTime(new Date('2026-12-01T00:02:00Z'));
     const fresh = await renderChangelog('zh-CN', [], llgo);
     expect(fresh).toContain(release(llgo, 1).html_url);
-    expect(fresh).not.toContain('暂时无法同步');
+    expect(fresh).not.toContain('尚未获取完整的发布记录');
     available = false;
     vi.setSystemTime(new Date('2026-12-01T02:00:00Z'));
     const cached = await renderChangelog('en', [], llgo);
     expect(cached).toContain(release(llgo, 1).html_url);
     expect(cached).toContain('Showing cached release history.');
     expect(requests.mock.calls).toEqual([[llgo, 1], [llgo, 1], [llgo, 1]]);
+  });
+
+  it('bounds the wait across pages, shares partial history, then publishes the completed refresh', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const first = Promise.withResolvers<Response>();
+    const second = Promise.withResolvers<Response>();
+    const fetch = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    vi.stubGlobal('fetch', fetch);
+    const repository = releases.ecosystemRepositories[0];
+    const readers = Promise.all([releases.getProjectReleases(repository), releases.getProjectReleases(repository)]);
+    const received = vi.fn();
+    void readers.then(received);
+
+    await vi.advanceTimersByTimeAsync(1_500);
+    first.resolve(Response.json([release(xgo, 2)], { headers: { link: '<page-2>; rel="next"' } }));
+    await vi.advanceTimersByTimeAsync(500);
+    expect(received).toHaveBeenCalledOnce();
+    for (const history of await readers) {
+      expect(history.failed).toBe(true);
+      expect(history.entries.map(({ id }) => id)).toEqual(['v1.0.2', 'v0.9.0']);
+    }
+
+    second.resolve(Response.json([release(xgo, 1)]));
+    await vi.advanceTimersByTimeAsync(0);
+    const complete = await releases.getProjectReleases(repository);
+    expect(complete.failed).toBe(false);
+    expect(complete.entries.map(({ id }) => id)).toEqual(['v1.0.2', 'v1.0.1']);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('distinguishes a timed-out project without a snapshot from a successful empty retry', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const slow = Promise.withResolvers<Response>();
+    const fetch = vi.fn().mockReturnValueOnce(slow.promise).mockResolvedValueOnce(Response.json([]));
+    vi.stubGlobal('fetch', fetch);
+    const repository = releases.ecosystemRepositories[1];
+    const received = vi.fn();
+    void releases.getProjectReleases(repository).then(received);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(received).toHaveBeenCalledWith(expect.objectContaining({ entries: [], failed: true }));
+    expect(await renderChangelog('zh-CN', [], llgo)).toContain('此页暂无缓存');
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    const retry = releases.getProjectReleases(repository);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect((await retry).failed).toBe(false);
+    slow.resolve(Response.json([release(llgo, 1)]));
+    await vi.advanceTimersByTimeAsync(0);
+    expect((await releases.getProjectReleases(repository)).entries).toEqual([]);
+    expect(await renderChangelog('zh-CN', [], llgo)).toContain('暂无正式发布。');
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });

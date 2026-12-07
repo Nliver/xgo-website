@@ -41,8 +41,10 @@ project to read its stable GitHub Releases and expand a version for the notes.
 The directory pins five projects and ranks the rest by stable releases since January 1 UTC in the bundled snapshot. Ties favor the most recent release.
 Agents can discover the directory from /llms.txt and read full notes at /changelog.md or request the HTML URL with an Accept: text/markdown header. Both forms support the project query and numbered pages.
 The server shares each project's results across languages and pages. The first
-visit to that project after one hour refreshes its history. Failed requests are
-eligible for retry after one minute.
+visit to that project after one hour refreshes its history. Readers wait up to
+two seconds for the refresh, then see cached releases and any pages already
+fetched. Concurrent readers share the same refresh. After a failed refresh,
+the next visit can retry once a minute has passed.
 The server can use a `GITHUB_TOKEN` for authenticated requests. If GitHub is
 unavailable on startup, readers can still browse the bundled release history.
 Run `node scripts/update-release-snapshot.mjs` to refresh that history from GitHub.

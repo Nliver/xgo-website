@@ -43,8 +43,8 @@ export async function EcosystemChangelogPage({ chinese, page, repository }: {
         <ProjectDirectory projects={projects} chinese={chinese} />
         <div className="min-w-0">
           {failed && <p className="mb-4 text-sm text-fd-muted-foreground">{chinese
-            ? 'GitHub 暂时无法同步，当前显示已缓存的发布记录。'
-            : 'GitHub is unavailable. Showing cached release history.'}</p>}
+            ? '尚未获取完整的发布记录，当前显示可用的缓存。'
+            : 'The latest refresh is incomplete. Showing cached release history.'}</p>}
           {releases.length ? <ChangelogTimeline key={current + page} entries={releases} project={current} chinese={chinese} /> :
             <p className="border-t py-5 text-sm">{failed
               ? (chinese ? '此页暂无缓存，请查看上方的 GitHub 发布页。' : 'No cached releases on this page. See the GitHub releases above.')

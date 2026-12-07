@@ -224,6 +224,7 @@ type SnapshotEntry = Omit<ChangelogEntry, 'date'> & { date: string };
 const seed: Record<string, SnapshotEntry[]> = snapshot;
 const refreshInterval = 60 * 60_000;
 const retryInterval = 60_000;
+const refreshWait = 2_000;
 
 const featuredRepositories = ecosystemRepositories.slice(0, featuredProjectCount);
 const additionalRepositories = ecosystemRepositories.slice(featuredProjectCount).map((repository) => ({
@@ -257,25 +258,53 @@ interface History {
   entries: ChangelogEntry[];
   failed: boolean;
   retryAt: number;
-  pending?: Promise<void>;
+  refresh?: RefreshState;
+}
+
+interface RefreshState {
+  wait: Promise<void>;
+  resolve: () => void;
+  timedOut: boolean;
 }
 
 const histories = new Map<string, History>();
 
-async function refresh(repository: EcosystemRepository, history: History) {
+function newestFirst(a: ChangelogEntry, b: ChangelogEntry) {
+  return b.date.getTime() - a.date.getTime();
+}
+
+async function refresh(repository: EcosystemRepository, history: History, state: RefreshState) {
+  const timer = setTimeout(() => {
+    if (history.refresh !== state) return;
+    history.failed = true;
+    state.timedOut = true;
+    history.retryAt = Date.now() + retryInterval;
+    state.resolve();
+  }, refreshWait);
   const fresh: ChangelogEntry[] = [];
+  const merged = new Map(history.entries.map((entry) => [entry.id, entry]));
   try {
-    for await (const page of getStableReleasePages(repository)) fresh.push(...page);
-    history.entries = fresh;
+    for await (const page of getStableReleasePages(repository)) {
+      fresh.push(...page);
+      if (history.refresh !== state) return;
+      for (const entry of page) merged.set(entry.id, entry);
+      history.entries = [...merged.values()].sort(newestFirst);
+    }
+    if (history.refresh !== state) return;
+    history.entries = fresh.sort(newestFirst);
     history.failed = false;
   } catch {
-    const merged = new Map(history.entries.map((entry) => [entry.id, entry]));
-    for (const entry of fresh) merged.set(entry.id, entry);
-    history.entries = [...merged.values()];
+    if (history.refresh !== state) return;
     history.failed = true;
+    history.retryAt = Date.now() + retryInterval;
+  } finally {
+    clearTimeout(timer);
+    if (history.refresh === state) {
+      history.retryAt = Date.now() + (history.failed ? retryInterval : refreshInterval);
+      history.refresh = undefined;
+    }
+    state.resolve();
   }
-  history.entries.sort((a, b) => b.date.getTime() - a.date.getTime());
-  history.retryAt = Date.now() + (history.failed ? retryInterval : refreshInterval);
 }
 
 export async function getProjectReleases(repository: EcosystemRepository) {
@@ -283,13 +312,22 @@ export async function getProjectReleases(repository: EcosystemRepository) {
   let history = histories.get(key);
   if (!history) {
     const entries = (seed[key] ?? []).map((entry) => ({ ...entry, date: new Date(entry.date) }));
-    history = { entries, failed: false, retryAt: 0 };
+    history = { entries: entries.sort(newestFirst), failed: false, retryAt: 0 };
     histories.set(key, history);
   }
   if (Date.now() >= history.retryAt) {
-    history.pending ??= refresh(repository, history);
-    await history.pending;
-    history.pending = undefined;
+    let state = history.refresh;
+    if (!state || (state.timedOut && Date.now() >= history.retryAt)) {
+      const ready = Promise.withResolvers<void>();
+      state = {
+        wait: ready.promise,
+        resolve: ready.resolve,
+        timedOut: false,
+      };
+      history.refresh = state;
+      void refresh(repository, history, state);
+    }
+    await state.wait;
   }
-  return history;
+  return { entries: history.entries, failed: history.failed };
 }
