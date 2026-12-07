@@ -153,3 +153,81 @@ memo disabled: 6765
 两个上下文返回同一个斐波那契数。插件先分析递归调用，再决定是否启用缓存。它支持纯标量递归，以及部分使用累加器的递归函数和带接收者的方法。存在外部副作用或不受支持的可变状态时，以及解释器会话启用了跟踪或自定义调用拦截时，代码会走普通解释路径。对适用的浮点运算，插件使用精确的位模式作为缓存依据，保留带符号的零及原有运算顺序。
 
 安装命令行工具及运行首个嵌入式 XGo 脚本的步骤见 [iXGo 解释器](/zh-CN/docs/ixgo)。
+
+## 从字节码重新加载解释执行的程序
+
+iXGo v1.2.10 可以序列化字节码，供其他 Go 宿主进程加载。使用 Go 1.27，在空目录中初始化新模块。
+
+```sh
+go mod init example.com/ixgo-bytecode
+go get github.com/goplus/ixgo@v1.2.10
+```
+
+将宿主程序保存为 `main.go`。
+
+```go title="main.go" verify="go mod tidy && go run -tags=instruction ."
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"log"
+
+	"github.com/goplus/ixgo"
+)
+
+const script = `package main
+
+var base = 40
+
+func init() {
+	base++
+}
+
+func Answer(n int) int {
+	return base + n
+}
+`
+
+func main() {
+	const mode = ixgo.EnableBytecodeDispatch
+	program, err := ixgo.NewContext(mode).LoadInterp("answer.go", script)
+	if err != nil {
+		log.Fatal(err)
+	}
+	bytecode, err := program.ExportBytecode()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var data bytes.Buffer
+	if _, err := bytecode.WriteTo(&data); err != nil {
+		log.Fatal(err)
+	}
+	restored, err := ixgo.NewContext(mode).LoadBytecode(&data, true)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := restored.RunInit(); err != nil {
+		log.Fatal(err)
+	}
+	answer, err := restored.RunFunc("Answer", 1)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(answer)
+}
+```
+
+```sh
+go mod tidy
+go run -tags=instruction .
+```
+
+```text
+42
+```
+
+构建标签 `instruction` 启用字节码 API。`LoadBytecode` 读取序列化的程序，将它绑定到新的解释器上下文。第二个参数启用字节码校验。脚本用到 Go 包时，宿主应在加载字节码前注册这些包。调用依赖包初始化的函数前，先调用 `RunInit`。本例的初始化将 `base` 加到 41，调用 `Answer` 再加 1。
+
+在宿主间传递字节码时，使用同一个 iXGo 版本及兼容的 Go 工具链。保留源代码，方便升级宿主后重新生成字节码。

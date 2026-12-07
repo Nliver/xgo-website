@@ -153,3 +153,81 @@ memo disabled: 6765
 Both contexts return the same Fibonacci value. The plugin analyzes recursive calls before installing a cache. It supports pure scalar recursion and selected accumulator and receiver methods. Functions with external side effects or unsupported mutable state, and interpreter sessions using tracing or custom call interception, take the ordinary interpreter path. For floating-point cases the plugin uses exact bit patterns, preserving signed zeros and the original order of operations.
 
 For CLI setup and the first embedded XGo script, see [iXGo interpreter](/docs/ixgo).
+
+## Reload an interpreted program from bytecode
+
+iXGo v1.2.10 can serialize bytecode for use by another Go host process. Use Go 1.27 and initialize a new module in an empty directory.
+
+```sh
+go mod init example.com/ixgo-bytecode
+go get github.com/goplus/ixgo@v1.2.10
+```
+
+Save the host as `main.go`.
+
+```go title="main.go" verify="go mod tidy && go run -tags=instruction ."
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"log"
+
+	"github.com/goplus/ixgo"
+)
+
+const script = `package main
+
+var base = 40
+
+func init() {
+	base++
+}
+
+func Answer(n int) int {
+	return base + n
+}
+`
+
+func main() {
+	const mode = ixgo.EnableBytecodeDispatch
+	program, err := ixgo.NewContext(mode).LoadInterp("answer.go", script)
+	if err != nil {
+		log.Fatal(err)
+	}
+	bytecode, err := program.ExportBytecode()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var data bytes.Buffer
+	if _, err := bytecode.WriteTo(&data); err != nil {
+		log.Fatal(err)
+	}
+	restored, err := ixgo.NewContext(mode).LoadBytecode(&data, true)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := restored.RunInit(); err != nil {
+		log.Fatal(err)
+	}
+	answer, err := restored.RunFunc("Answer", 1)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(answer)
+}
+```
+
+```sh
+go mod tidy
+go run -tags=instruction .
+```
+
+```text
+42
+```
+
+The `instruction` build tag makes the bytecode APIs available. `LoadBytecode` reads the serialized program and binds it to a fresh interpreter context. Its second argument enables bytecode validation. The host must register the Go packages used by the script before loading their bytecode. Call `RunInit` before invoking functions that rely on package initialization. In this example, initialization increments `base` to 41 and the call to `Answer` adds 1.
+
+Use the same iXGo revision and compatible Go toolchain when moving the bytecode between hosts. Keep the original source so you can regenerate bytecode after upgrading the host.
