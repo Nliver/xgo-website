@@ -333,6 +333,45 @@ test('lists the physical lines of unregistered snippets for review without runni
   assert.ok(!fs.existsSync(log));
 }));
 
+test('reviews malformed groups and later excerpts while excluding runnable groups', () => withExamplesFixture(({ root, invoke, log }) => {
+  const page = 'content/docs/reference/overview.mdx';
+  const next = 'content/docs/tutorials/new-topic.mdx';
+  const fence = (info) => ['~~~' + info, 'Hello', '~~~'];
+  fs.writeFileSync(path.join(root, page), [
+    '---', 'title: Review', '---',
+    ...fence('xgo title="dangling.xgo"'),
+    '## Next',
+    ...fence('go title="helper.go"'), ...fence('xgo title="valid.xgo"'), ...fence('text'),
+    ...fence('xgo title="duplicate.xgo"'), ...fence('xgo title="duplicate.xgo"'), ...fence('text'),
+    ...fence('xgo title="../unsafe.xgo"'), ...fence('text'),
+    ...fence('go'), ...fence('xgo title="incomplete.xgo"'), ...fence('text'),
+    ...fence('go title="only.go"'), ...fence('text'),
+    ...fence('xgo title="skip.xgo" noRun'), ...fence('text'),
+    ...fence('xgo title="one.xgo"'), ...fence('xgo title="two.xgo"'), ...fence('text'),
+    ...fence('xgo title="valid.xgo"'), ...fence('text'),
+  ].join('\n'));
+  fs.appendFileSync(path.join(root, next), fence('go verify="go run ."').join('\n'));
+  const result = invoke(['--review-files', page, next]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), [
+    `- \`${page}\` · lines 4, 17, 20, 26, 32, 35, 41, 47, 53, 56`,
+    `- \`${next}\` · lines 12`,
+  ].join('\n'));
+  assert.ok(!fs.existsSync(log));
+}));
+
+test('reports unreadable pages and still lists excerpts in later files', () => withExamplesFixture(({ root, invoke }) => {
+  const broken = 'content/docs/reference/overview.mdx';
+  const next = 'content/docs/tutorials/new-topic.mdx';
+  fs.writeFileSync(path.join(root, broken), 'Missing frontmatter.');
+  fs.appendFileSync(path.join(root, next), '~~~go\npackage main\n~~~\n');
+  const result = invoke(['--review-files', broken, next]);
+  assert.notEqual(result.status, 0);
+  assert.ok(result.stderr.includes(broken));
+  assert.match(result.stderr, /missing YAML frontmatter/);
+  assert.equal(result.stdout.trim(), `- \`${next}\` · lines 12`);
+}));
+
 test('discovers translated runnable examples using their own source record', () => withExamplesFixture(({ root, docs, manifest, saveManifest, invoke }) => {
   fs.copyFileSync(path.join(docs, 'getting-started/hello-world.mdx'), path.join(docs, 'getting-started/hello-world.zh-CN.mdx'));
   manifest.pages['content/docs/getting-started/hello-world.zh-CN.mdx'] = {
