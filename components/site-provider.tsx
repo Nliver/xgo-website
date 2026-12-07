@@ -7,7 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { blogRoute, docsRoute, i18n, translations } from '@/lib/shared';
+import { blogRoute, changelogRoute, docsRoute, i18n, translations } from '@/lib/shared';
 
 // Static English pages are rendered under /en, but their public URLs omit the locale.
 function usePublicPathname() {
@@ -29,6 +29,8 @@ export function SiteProvider({ locale, translatedPaths, children }: {
   ) && !translatedPaths.includes(pathname);
 
   const provider = i18nProvider(translations, locale);
+  const path = locale === i18n.defaultLanguage ? pathname : pathname.slice(locale.length + 1);
+  const isChangelog = path === changelogRoute || path.startsWith(`${changelogRoute}/`);
   return (
     <FrameworkProvider
       Link={Link as Framework['Link']}
@@ -45,6 +47,9 @@ export function SiteProvider({ locale, translatedPaths, children }: {
         ],
         onLocaleChange: missingChinese ? (language) => {
           if (language === 'zh-CN') router.push(`${pathname}?translation=zh-CN`);
+        } : isChangelog ? (language) => {
+          const prefix = language === i18n.defaultLanguage ? '' : `/${language}`;
+          router.push(prefix + path + location.search + location.hash);
         } : undefined,
       }}>
         {children}

@@ -16,6 +16,13 @@ const config = {
   async rewrites() {
     return [
       { source: '/AGENTS.md', destination: '/llms.mdx/docs/ai.md' },
+      ...['', '/en', '/zh-CN'].flatMap((prefix) => {
+        const target = '/api/release-markdown/' + (prefix.slice(1) || 'en');
+        return [
+          { source: prefix + '/changelog.md', destination: target + '/1' },
+          { source: prefix + '/changelog/:page.md', destination: target + '/:page' },
+        ];
+      }),
       ...pageRoutes.flatMap(([base, target]) => [
         { source: `${base}/:path*/llms-full.txt`, destination: `/llms.mdx${target}/:path*/llms-full.txt` },
         ...['md', 'txt'].flatMap((extension) => [

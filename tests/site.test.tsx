@@ -27,6 +27,7 @@ import { GET as getChineseImage, generateStaticParams as chineseImageParams } fr
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 import proxy, { config as proxyConfig } from '@/proxy';
+import { ecosystemRepositories, repositoryKey } from '@/lib/ecosystem-changelog';
 import { getBlogPosts, getDocsPageTree, source } from '@/lib/source';
 import { getPageEditUrl, getPageSources, siteRepositoryUrl, upstreamUrl } from '@/lib/upstream';
 import { appName, getPageImageUrl, siteOrigin } from '@/lib/shared';
@@ -105,7 +106,11 @@ describe('site navigation and metadata', () => {
     ['/docs/tutorials/functions', ['zh-CN', '简体中文'], ['/docs/tutorials/functions'], '/zh-CN/docs/tutorials/functions'],
     ['/zh-CN/docs/tutorials/functions', ['en', 'English'], ['/docs/tutorials/functions'], '/docs/tutorials/functions'],
     ['/docs/tutorials/functions', ['zh-CN', '简体中文（此页暂无译文）'], [], '/docs/tutorials/functions?translation=zh-CN'],
-  ] as const)('navigates from %s with the language control in the Next.js router', (pathname, [target, name], translatedPaths, destination) => {
+    ['/en/changelog/2?project=xgo-dev/llgo', ['zh-CN', '简体中文'], [], '/zh-CN/changelog/2?project=xgo-dev/llgo'],
+    ['/zh-CN/changelog?project=goplus/llpyg', ['en', 'English'], [], '/changelog?project=goplus/llpyg'],
+  ] as const)('navigates from %s with the language control in the Next.js router', (address, [target, name], translatedPaths, destination) => {
+    const url = new URL(address, siteOrigin);
+    const { pathname } = url;
     const push = vi.fn();
     let direction: ReturnType<typeof useI18n> = {};
 
@@ -122,7 +127,12 @@ describe('site navigation and metadata', () => {
     );
     expect(direction.locales).toContainEqual({ locale: target, name });
     expect(direction.onChange).toBeDefined();
-    direction.onChange!(target);
+    vi.stubGlobal('location', url);
+    try {
+      direction.onChange!(target);
+    } finally {
+      vi.unstubAllGlobals();
+    }
     expect(push).toHaveBeenCalledExactlyOnceWith(destination);
   });
 
@@ -390,6 +400,21 @@ describe('site navigation and metadata', () => {
 });
 
 describe('actual documentation content and provenance', () => {
+  it.each(['en', 'zh-CN'] as const)('resolves every release project documentation target in %s', (locale) => {
+    for (const repository of ecosystemRepositories) {
+      const { description, docsPath, docsSection } = repository;
+      expect(description[locale].trim(), repositoryKey(repository)).not.toBe('');
+      if (!docsPath) continue;
+
+      const url = (locale === 'en' ? '' : '/zh-CN') + docsPath;
+      const page = source.getPageByUrl(url, locale);
+      expect(page?.locale, url).toBe(locale);
+      if (docsSection) {
+        expect(page?.data.toc.map(({ url }) => decodeURIComponent(url)), url).toContain('#' + docsSection[locale]);
+      }
+    }
+  });
+
   it('compiles each localized MDX page and exposes the language route params', async () => {
     expect(source.getPages().length).toBe(Object.keys(manifest.pages).length);
     const englishSlugs = source.getPages('en').map((page) => page.slugs.join('/')).sort();

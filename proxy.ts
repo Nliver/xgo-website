@@ -16,6 +16,12 @@ const handleI18n = createI18nMiddleware(i18n);
 export default function proxy(request: NextRequest, event?: NextFetchEvent) {
   const { pathname } = request.nextUrl;
   if (isMarkdownPreferred(request) && !/\.(md|txt)$/.test(pathname)) {
+    const release = pathname.match(/^\/(?:(en|zh-CN)\/)?changelog(?:\/([1-9]\d*))?\/?$/);
+    if (release) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/api/release-markdown/' + (release[1] ?? 'en') + '/' + (release[2] ?? '1');
+      return NextResponse.rewrite(url, { headers: { Vary: 'Accept' } });
+    }
     for (const { rewrite } of markdownRoutes) {
       const result = rewrite(pathname);
       if (result) return NextResponse.rewrite(new URL(result, request.nextUrl), { headers: { Vary: 'Accept' } });

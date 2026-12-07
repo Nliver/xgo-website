@@ -19,6 +19,7 @@
     "test:coverage": "node tests/coverage/run.mjs"
   },
   "dependencies": {
+    "@fumadocs/changelog": "^0.1.0",
     "cn": "^0.5.2",
     "fumadocs-core": "16.19.7",
     "fumadocs-mdx": "15.6.4",
