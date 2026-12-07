@@ -264,6 +264,42 @@ describe('ecosystem changelog', () => {
     expect(html).toContain('data-accordion-value="v1.0.10"');
   });
 
+  it('exports source links against each release tag and keeps Markdown examples literal', async () => {
+    const tuple = 'demo/tupletype/tuple.xgo';
+    const kwargs = 'demo/kwargs/run.xgo';
+    const example = ['`[inline](demo.xgo)`', '', '~~~text', '[fenced](demo.xgo)', '~~~'].join('\n');
+    const external = '[upstream](https://example.org/Guide?x=1&y=2 "Read me")';
+    const badge = '![badge](https://example.org/badge.svg)';
+    const body = [
+      '* TupleTypes and TupleLits: [demo/tupletype](' + tuple + ')',
+      '* Keyword Arguments and Tuples: [demo/kwargs][sample]',
+      '* [section](#details) and ' + external,
+      '* [' + badge + '](guide\\)s.md)',
+      '', example, '', '[sample]: ' + kwargs,
+    ].join('\n');
+    const tag = 'v1.6.1';
+    const releaseUrl = releasesUrl(xgo) + '/tag/' + tag;
+    serveReleases(() => Response.json([
+      { ...release(xgo, 2), tag_name: tag, html_url: releaseUrl, body },
+      { ...release(xgo, 1), body: '[older][sample]\n\n[sample]: older.md' },
+    ]));
+    const html = await renderChangelog('en');
+    const response = await getReleaseMarkdown(new Request('http://localhost/changelog.md'), {
+      params: Promise.resolve({ lang: 'en', page: '1' }),
+    });
+    const markdown = await response.text();
+    const blob = 'https://github.com/goplus/xgo/blob/v1.6.1/';
+    for (const href of [blob + tuple, blob + kwargs, releaseUrl + '#details', blob + 'guide)s.md']) {
+      expect(html).toContain('href="' + href + '"');
+    }
+    expect(markdown).toContain('* TupleTypes and TupleLits: [demo/tupletype](' + blob + tuple + ')');
+    expect(markdown).toContain('[demo/kwargs](' + blob + kwargs + ')');
+    expect(markdown).toContain('[older](https://github.com/goplus/xgo/blob/v1.0.1/older.md)');
+    expect(markdown).toContain('[section](' + releaseUrl + '#details) and ' + external);
+    expect(markdown).toContain('[' + badge + '](' + blob + 'guide\\)s.md)');
+    expect(markdown).toContain(example);
+  });
+
   it('uses the bundled release history and distinguishes a missing snapshot from an empty project', async () => {
     serveReleases(denied);
     const cached = await renderChangelog('en');

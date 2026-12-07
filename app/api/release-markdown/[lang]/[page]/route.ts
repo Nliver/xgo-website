@@ -1,5 +1,6 @@
 import { getReleasePage, projectDocumentation, releasePageUrl, resolveReleasePage } from '@/lib/changelog-page';
 import { rankedRepositories, repositoryKey } from '@/lib/ecosystem-changelog';
+import { releaseNoteMarkdown } from '@/lib/release-note-links';
 
 export async function GET(request: Request, { params }: RouteContext<'/api/release-markdown/[lang]/[page]'>) {
   const { lang, page } = await params;
@@ -19,7 +20,7 @@ export async function GET(request: Request, { params }: RouteContext<'/api/relea
   ];
   if (docs) sections.push(`[${docs.label}](${docs.href})`);
   sections.push(`[GitHub Releases](https://github.com/${key}/releases)`);
-  if (failed) sections.push(chinese ? 'GitHub 暂时无法同步，以下为缓存记录。' : 'GitHub is unavailable. Showing cached releases.');
+  if (failed) sections.push(chinese ? '尚未获取完整的发布记录，以下为可用的缓存。' : 'The latest refresh is incomplete. Showing cached releases.');
   if (!releases.length) {
     sections.push(failed
       ? (chinese ? '此页暂无缓存。' : 'No cached releases on this page.')
@@ -29,7 +30,7 @@ export async function GET(request: Request, { params }: RouteContext<'/api/relea
     sections.push(`## ${entry.id}`, entry.date.toISOString());
     if (entry.url) sections.push(`[GitHub Release](${entry.url})`);
     if (entry.title !== entry.id) sections.push(entry.title);
-    if (entry.content) sections.push(entry.content);
+    if (entry.content) sections.push(releaseNoteMarkdown(entry.content, key, entry));
   }
   if (number > 1) sections.push(`[${chinese ? '较新版本' : 'Newer releases'}](${href(key, number - 1)})`);
   if (hasOlder) sections.push(`[${chinese ? '较早版本' : 'Older releases'}](${href(key, number + 1)})`);

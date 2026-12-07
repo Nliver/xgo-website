@@ -6,6 +6,7 @@ import { remarkGfm } from 'fumadocs-core/mdx-plugins/remark-gfm';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { type ComponentProps, Suspense } from 'react';
+import { releaseNoteHref } from '@/lib/release-note-links';
 
 const { MarkdownServer } = createMarkdownRenderer({
   remarkPlugins: [remarkGfm],
@@ -25,14 +26,12 @@ function linkLabel(url: URL, project: string, chinese: boolean) {
 }
 
 export function ReleaseNotes({ entry, project, chinese }: { entry: ChangelogEntry; project: string; chinese: boolean }) {
-  const blob = `https://github.com/${project}/blob/${encodeURIComponent(entry.id)}/`;
   function NoteLink({ href, children, ...props }: ComponentProps<typeof Link>) {
     if (!href) return <Link {...props}>{children}</Link>;
-    const absolute = /^[a-z][a-z\d+.-]*:/i.test(href);
-    const url = URL.parse(href, href.startsWith('#') ? entry.url : blob);
     const bare = typeof children === 'string' && (children === href || `http://${children}` === href);
-    return <Link {...props} href={absolute ? href : url?.href ?? href}>
-      {absolute && bare && url && /^https?:$/.test(url.protocol) ? linkLabel(url, project, chinese) : children}
+    const url = bare ? URL.parse(href) : null;
+    return <Link {...props} href={releaseNoteHref(href, project, entry)}>
+      {url && /^https?:$/.test(url.protocol) ? linkLabel(url, project, chinese) : children}
     </Link>;
   }
   return (
