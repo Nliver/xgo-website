@@ -16,7 +16,8 @@ description: 按原生库、生成器和构建工具选择 LLGo 依赖。
 - `setup-llgo` 可在 GitHub Actions 中选择 LLGo 版本、Go 版本和 LLVM 主版本。
 - `cppkg` 收录 C/C++ 库的构建配方，例如 zlib 的 Conan 配方。
 - `llpkgstore` 包含维护绑定包的生成工具。
-- `llgoexamples` 展示其他语言如何提供 C 接口，例如为 Rust CSV 库提供 C 头文件。
+- [从 LLGo 调用 Rust 库](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/rust) 构建固定版本的 CSV 包装库，并展示返回字符串的所有权边界。
+- [转换 Plan 9 汇编](/zh-CN/docs/llgo/bindings-and-examples/ecosystem/plan9asm) 使用当前活跃的 `xgo-dev/plan9asm` 模块将 Go 汇编转换为 LLVM IR。
 
 ## 在 GitHub Actions 中运行包测试
 
