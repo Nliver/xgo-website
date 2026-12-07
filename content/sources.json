@@ -7113,7 +7113,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-07",
       "externalSources": [
         {
           "repository": "goplus/spx",
@@ -7145,7 +7145,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-07",
       "externalSources": [
         {
           "repository": "goplus/builder",
@@ -7155,7 +7155,7 @@
         {
           "repository": "goplus/builder",
           "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
-          "path": "gui/src/components/project/ProjectRunner.vue"
+          "path": "gui/src/components/project/runner/ProjectRunner.vue"
         }
       ],
       "additionalSourcePaths": [
@@ -15524,7 +15524,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-07",
       "externalSources": [
         {
           "repository": "goplus/spx",
@@ -15559,7 +15559,7 @@
       "sourceStatus": "editorial",
       "reviewStatus": "technical-review",
       "applicableVersion": "source-snapshot",
-      "sourceCheckedAt": "2026-12-03",
+      "sourceCheckedAt": "2026-12-07",
       "externalSources": [
         {
           "repository": "goplus/builder",
@@ -15569,7 +15569,7 @@
         {
           "repository": "goplus/builder",
           "commit": "d95a46c26870e526c51cc44b00e9463da9b259a3",
-          "path": "gui/src/components/project/ProjectRunner.vue"
+          "path": "gui/src/components/project/runner/ProjectRunner.vue"
         }
       ],
       "locale": "zh-CN",

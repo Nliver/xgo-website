@@ -12,7 +12,7 @@ description: 运行 CodeKiko 第五至第八章，学习距离、随机数、切
 | [30-1. 计算距离](https://x.qiniu.com/project/curator/Coding-Course-30-1) | 查看项目如何将 `distanceTo(Tree)` 保存到 `n`，再执行 `step n`。按教材的收获路线，将目标改为 `Radish`，并让 Kiko 先面向它。 |
 | [30-4. 距离练习](https://x.qiniu.com/editor/curator/Coding-Course-30-4/sprites/Kiko/code) | 在移动代码里使用到目标的距离。目标偏离当前朝向时，先转向目标。 |
 | [30-2. 随机移动](https://x.qiniu.com/project/curator/Coding-Course-30-2) | 保留 `rand(10, 20)` 决定第一小段的距离。面向 `Radish`，再用新计算的 `distanceTo(Radish)` 决定第二段。多次预览并比较第一段。 |
-| [30-5. 随机数练习](https://x.qiniu.com/editor/curator/Coding-Course-30-5/sprites/Kiko/code) | 运行包含 `step rand(1, 10)` 的循环，终止条件为 `distanceTo(Tree) < 10`。比较多次运行每一步走的距离。 |
+| [30-5. 随机数练习](https://x.qiniu.com/editor/curator/Coding-Course-30-5/sprites/Kiko/code) | 把循环的终止条件改为 `distanceTo(Farmland) < 10`，保留 `step rand(1, 10)`。多运行几次，观察 Kiko 每次走的随机步长。它会在距农田中心不足 10 个单位时停下。 |
 
 `distanceTo` 给出直线距离。`step` 沿当前朝向移动。`rand` 的两个边界参数为整数时，结果包含两个端点，以 `float64` 返回，可直接传给 `step`。
 
