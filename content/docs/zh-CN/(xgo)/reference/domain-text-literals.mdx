@@ -1,49 +1,17 @@
 ---
 title: 领域文本字面量
-description: XGo 上游参考文档中的领域文本字面量。
+description: 解析内嵌数据和正则表达式，向领域适配器传入参数并处理错误。
 ---
 
-XGo 的领域文本字面量可以把专用语言直接嵌入源码，并支持语法高亮与类型检查。通用程序可以直接表达领域概念，更便于阅读和维护。
-
-## 概览
-
-使用领域文本字面量，可以直接书写 JSON、XML、正则表达式或自定义领域专用语言（DSL），并保留编译检查和编辑器支持。
-
-**基本语法**
-
-```xgo
-result := domainTag`content`
-```
-**带参数的写法**
-
-```xgo
-result := domainTag`> param1, param2
-content
-`
-```
-后缀 `!` 会在解析失败时引发 panic，适用于预期始终有效的字面量。
-
-## 设计灵感
-
-这一写法借鉴了 **Markdown 代码围栏**。Markdown 用三个反引号和语言标识符标记特定语言的代码块，例如在围栏开头标注 json。XGo 用标签后接反引号的形式嵌入领域文本。熟悉 Markdown 的读者可以沿用已有经验，同时在程序中清楚区分不同语言的语义。
-
-## 主要特性
-
-- **类型安全**：可在编译时发现类型错误。
-- **语法高亮**：编辑器可以识别并高亮嵌入语言。
-- **可读性**：领域代码与使用它的位置相邻。
-- **可维护性**：比逐段拼接字符串更容易修改和重构。
-- **工具支持**：格式化工具和集成开发环境可以理解文本的领域语义。
+领域文本字面量把内嵌的文本传给负责解析或处理它的包。标识符紧挨起始反引号。反引号内是原始文本，正则表达式中的反斜杠可以原样传给适配器，无需额外转义。
 
 ## 内置格式
 
-XGo 原生支持多种领域文本格式。
+以下独立示例都可以使用 `xgo run` 加文件名运行。
 
-### 文本处理语言（tpl）
+### 文本处理语言（TPL）
 
-TPL 是基于文法的文本处理语言。与正则表达式相比，规则容易阅读和组合，适合定义解析器和文本处理器。
-
-第一个 `!` 在文法编译失败时触发 panic，第二个在输入解析失败时触发 panic。`tpl.dump` 打印解析得到的结构。
+TPL 用文法规则描述文本。XGo 在解析源码时检查文法语法，并生成对 `tpl.NewEx` 的调用，传入源码位置和改写结果的回调函数（如果有）。第一个 `!` 取出构造函数的成功结果，第二个取出输入解析的成功结果。`tpl.dump` 打印解析结构。[TPL 参考](/zh-CN/docs/reference/tpl)
 
 ```xgo title="parse-expression.xgo"
 import "xgo/tpl"
@@ -73,59 +41,76 @@ tpl.dump result
   ]
 ]
 ```
-更多用法见 TPL 文档。
 
 ### JSON
 
-从空模块开始并修改查询条件，见[筛选需要检查的传感器读数](/zh-CN/docs/examples/data-and-text#筛选需要检查的传感器读数)。
+`json` 适配器在运行时解码一个 JSON 值。本例的结果是对象，`config.port` 读取其中的 `port` 字段。
 
-在代码中直接解析和验证 JSON 结构。
-
-```xgo
+```xgo title="read-json.xgo"
 config := json`{
-	"server": "localhost",
-	"port": 8080,
-	"features": ["auth", "logging"]
+    "server": "localhost",
+    "port": 8080,
+    "features": ["auth", "logging"]
 }`!
-
 echo config.port
 ```
+
+```text
+8080
+```
+
+要练习筛选并读取多个字段，参见[筛选需要检查的传感器读数](/zh-CN/docs/examples/data-and-text#筛选需要检查的传感器读数)。
+
 ### XML
 
-直接处理 XML 文档。
+`xml` 适配器返回 `*xml.Node`。用 DQL 后代选择器查找 `port` 并读取其文本。[DQL 参考](/zh-CN/docs/reference/dql)
 
-```xgo
+```xgo title="read-xml.xgo"
 doc := xml`
 <configuration>
-	<database>
-		<host>localhost</host>
-		<port>5432</port>
-	</database>
+    <database>
+        <host>localhost</host>
+        <port>5432</port>
+    </database>
 </configuration>
 `!
+echo doc.Name.Local
+echo doc.**.port._text
 ```
+
+```text
+configuration
+5432
+```
+
 ### CSV
 
-在代码中定义表格数据。
+`csv` 适配器通过 Go 的 `encoding/csv` 读取所有记录，表头是第一条记录。将 `records` 显式声明为 `[][]string`，即可按下标访问行和列。
 
-```xgo
-data := csv`
+```xgo title="read-csv.xgo"
+var records [][]string = csv`
 name,age,city
 Alice,30,NYC
 Bob,25,SF
 `!
+echo records[1][0], records[1][2]
 ```
+
+```text
+Alice NYC
+```
+
 ### HTML
 
-在没有同名导入时，`html` 字面量会调用 XGo 内置的 HTML 适配器，返回 `*html.Node` 和解析错误。
+没有名为 `html` 的导入时，`html` 字面量使用 XGo 的 HTML 适配器，返回 `*html.Node` 和一个错误值。
 
 ```xgo title="parse-html.xgo"
 page := html`
 <html>
-	<body>
-		<h1>Welcome</h1>
-		<p>Domain-specific literals in action</p>
-	</body>
+    <body>
+        <h1>Welcome</h1>
+        <p>Domain-specific literals in action</p>
+    </body>
 </html>
 `!
 printf "%T\n", page
@@ -134,122 +119,146 @@ printf "%T\n", page
 ```text
 *html.Node
 ```
+
+### YAML
+
+`yaml` 适配器解码一个 YAML 值。它的构造函数还可以接收 `github.com/goccy/go-yaml` 的可选解码选项。
+
+```xgo title="read-yaml.xgo"
+settings := yaml`
+name: XGo
+port: 8080
+`!
+echo settings.name
+```
+
+```text
+XGo
+```
+
 ### 正则表达式
 
-使用领域文本可以更清楚地书写正则表达式。XGo 支持标准正则表达式和 POSIX 正则表达式。
+`regexp` 使用 Go 的 `regexp.Compile`。`regexposix` 使用 `regexp.CompilePOSIX`，它接受 POSIX 扩展正则表达式，并在最早匹配的位置选择最长结果。最后一行中，两个匹配都从 `ab` 的首字符开始。`regexp` 取最先匹配的分支 `a`，`regexposix` 取 `ab`。
 
-```xgo
+```xgo title="match-regex.xgo"
 pattern := regexp`^[a-z]+\[[0-9]+\]$`!
-
 if pattern.matchString("item[42]") {
-	echo "Match found"
+    echo "Match found"
 }
-
-// POSIX variant
 posixPattern := regexposix`[[:alpha:]]+`!
-```
-## 实现细节
+echo posixPattern.findString("XGo 42")
 
-编译器会将领域文本字面量转换成对相应包的 `New()` 函数的调用。例如：
-
-```xgo
-json`{"key": "value"}`
-// Compiles to:
-json.New(`{"key": "value"}`)
+first := regexp`a|ab`!
+longest := regexposix`a|ab`!
+echo first.findString("ab"), longest.findString("ab")
 ```
-这种设计便于复用现有 Go 包。`domainTag` 表示一个包，该包必须提供包级函数 `func New(string)`，返回类型不限。
+
+```text
+Match found
+XGo
+a ab
+```
+
+### 源码和路径
+
+`golang` 和 `xgo` 将源码文本解析成文件对象，可用来查询抽象语法树，也就是解析器对源码的树形表示。`fs` 接收目录路径，直接返回 DQL 节点集合。[查询源码和路径](/zh-CN/docs/reference/dql#查询示例)
+
+```xgo title="parse-source.xgo"
+goFile := golang`package sample
+var Count = 1
+`!
+xgoFile := xgo`package sample
+var Count = 2
+`!
+root := fs`.`
+printf "%T %T %T\n", goFile, xgoFile, root
+```
+
+```text
+*golang.File *xgo.File fs.NodeSet
+```
+
+## 选择适配器和传入参数
+
+XGo 先查找与反引号前标识符同名的导入，导入别名也参与匹配。如果没有匹配的导入，则尝试对应的内置适配器。例如，在没有同名导入时，`json` 标签会调用 `github.com/goplus/xgo/encoding/json.New`。如果导入名为 `json`，则所选包需要提供自己的 `New`。
+
+对于普通适配器，`New` 的第一个参数是原始文本。要提供其他参数，在起始行写 `>` 和一个空格，接着写逗号分隔的 XGo 表达式。下一行开始写正文。XGo 先传入正文，再按顺序传入这些表达式。`tpl` 标签在反引号内使用专门的文法语法。
 
 ## 创建自定义格式
 
-要接入自己的领域语言，可以实现一个提供包级 `New(string)` 函数的包。
+要添加适配器，创建一个提供导出函数 `New` 的 Go 包。本例去掉 SQL 语句首尾的空白并加上标签，以便展示。在空目录中初始化模块并建立包目录。
 
-```go
-// Package sql provides SQL query literals
-package sql
+```sh
+xgo mod init example.com/domain-text
+mkdir sqltext
+```
 
-type Query struct {
-	text string
-}
+将下面的文件保存为 `sqltext/query.go`。
 
-func New(query string) (*Query, error) {
-	// Validate and parse SQL
-	if err := validateSQL(query); err != nil {
-		return nil, err
-	}
-	return &Query{text: query}, nil
+```go title="sqltext/query.go" verify="xgo run ."
+package sqltext
+
+import (
+    "errors"
+    "strings"
+)
+
+func New(raw string, group string, name string) (string, error) {
+    query := strings.TrimSpace(raw)
+    if query == "" {
+        return "", errors.New("empty query")
+    }
+    return group + "/" + name + "\n" + query, nil
 }
 ```
-**使用方式**
 
-```xgo
-import "myproject/sql"
+将 `main.xgo` 保存在 `go.mod` 所在目录。编译器会生成对 `query.New` 的调用，依次传入 SQL 文本、`group` 的值和 `"active"`。表达式为适配器提供参数。正文中的 `${name}` 等字符会作为原始文本传入。
 
-query := sql`
-SELECT id, name, email 
-FROM users 
+```xgo title="main.xgo" verify="xgo run ."
+import query "example.com/domain-text/sqltext"
+
+group := "reports"
+statement, err := query`> group, "active"
+SELECT id, name, email
+FROM users
 WHERE active = true
-`!
+`
+if err != nil {
+    panic(err)
+}
+echo statement
 ```
-## 工具如何理解领域文本
 
-除了简化写法，领域文本字面量还让 XGo 工具可以识别嵌入文本的语义。这种信息可以用于以下任务。
+从模块目录运行。
 
-- **格式化工具**（例如 `xgo fmt`）可以同时格式化 XGo 代码和受支持的领域文本。
-- **IDE 插件**可以为识别出的领域文本提供语法高亮和其他编辑功能。
-- **静态分析工具**可以在构建时检查领域文本。
-- **文档生成器**可以提取嵌入的领域内容并生成说明。
+```sh
+xgo run .
+```
 
-## 使用建议
-
-1. **预期始终有效的静态字面量可加 `!` 后缀**，让解析失败及时暴露。
-2. **对可能验证失败的动态内容显式处理错误。**
-3. **每段字面量聚焦一个领域任务**，便于维护。
-4. **为嵌入语言配置编辑器**，启用相应的语法高亮。
-5. **为自定义格式编写说明**，让其他开发者了解其用法。
+```text
+reports/active
+SELECT id, name, email
+FROM users
+WHERE active = true
+```
 
 ## 错误处理
 
-省略 `!` 后缀时，可以接收并处理领域字面量返回的错误。
+结果的个数和类型由适配器的函数签名决定。如果最后一个返回值是 `error`，可显式接收错误，也可用 `!` 在错误非空时触发 panic。`json` 和 `csv` 适配器在程序运行时解析文本并返回错误。
 
-```xgo
-query, err := sql`SELECT * FROM ${table}`
-if err != nil {
-	return fmt.Errorf("invalid query: %w", err)
-}
+```xgo title="invalid-json.xgo"
+_, err := json`{"invalid": }`
+echo err != nil
 ```
-加上 `!` 后缀时，无效字面量将引发 panic。
 
-```xgo
-// This panics if the JSON is malformed
-data := json`{"invalid": }`!
+```text
+true
 ```
----
 
-## 历史背景
+要观察 panic，将以下代码保存为单独文件并执行 `xgo run panic-json.xgo`。命令会以非零状态退出，诊断以 `panic: invalid character '}' looking for beginning of value` 开头。
 
-2024 年初，社区有人提议为 XGo 增加 JSX 语法支持。JSX 在前端尤其是 React 应用中已经得到广泛使用，但把该语法直接加入 XGo 的收益当时尚不明确，提案因此暂时搁置。
+```xgo title="panic-json.xgo" verify="xgo run panic-json.xgo"
+_ = json`{"invalid": }`!
+```
 
-后来，XGo Mini Spec 项目需要支持文本处理语言 TPL 的语法。这个具体需求促使项目重新考虑如何在 XGo 中统一表达领域记法。
-
-### 领域文本字面量的设计理念
-
-语言设计讨论中常有人认为，**领域专用语言（DSL）**难以与通用语言竞争。然而许多领域语言一直活跃在各自的应用场景中。
-
-- **界面描述**：HTML、JSX。
-- **配置与数据表示**：JSON、YAML、CSV。
-- **文本语法表示**：类似 EBNF 的文法（包括 TPL 语法）、正则表达式。
-- **文档格式**：Markdown、DOCX、HTML。
-
-这些领域语言通常不具备图灵完备性，也缺少通用语言的完整功能，例如输入输出、函数定义和完整的流程控制结构。
-
-它们和通用语言通常相互补充。大多数主流语言通过官方支持或社区库与这些领域语言交互。
-
-“领域文本字面量”这一名称强调了这种互补关系：这些专用文本格式可以直接嵌入通用程序中。
-
-### 语法的演变
-
-项目讨论过多种写法，最终从 Markdown 的代码围栏获得灵感。最初考虑完全沿用 Markdown 语法，但这样会妨碍把 XGo 代码作为领域文本嵌入 Markdown 文档，影响两者的互操作性。现有设计保留了熟悉的书写方式，同时兼顾两种格式的兼容性。
-
----
-
-需要处理多种专用格式的项目可以直接利用这一机制。它让领域语言在 XGo 代码中有明确的位置，并有助于编写清晰、安全、易于维护的程序。
+如果要从当前函数返回错误，参见[处理错误](/zh-CN/docs/tutorials/error-handling)。
