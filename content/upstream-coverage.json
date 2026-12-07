@@ -5363,7 +5363,7 @@
         "xgo-dev/py",
         "xgo-dev/pyg"
       ],
-      "rule": "Active XGo/LLGo ecosystem repositories and the active LLAR Hub index were inventoried at pinned revisions. Contributor instructions, generated/vendor/test fixtures, archived repositories, and clearly deprecated mirrors were excluded."
+      "rule": "Each repository's revision identifies the inventory. When case results use another revision, caseRevision identifies it. The inventory covers active XGo/LLGo ecosystem repositories and the active LLAR Hub index. Contributor instructions, generated/vendor/test fixtures, archived repositories, and clearly deprecated mirrors were excluded."
     },
     "runtimeVerification": {
       "xgo": {
@@ -5535,6 +5535,8 @@
       {
         "repository": "goplus/lib",
         "revision": "dd86c2e4cdc1799926e4b53434605ea0d824d4fd",
+        "caseRevision": "f4ac4413096c01319501ad305fc5aa7b3a6c621d",
+        "caseRevisionLabel": "v0.7.2",
         "documentFiles": 5,
         "projectFiles": 25,
         "mappedCases": 30,
