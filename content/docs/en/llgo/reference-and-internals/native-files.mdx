@@ -3,7 +3,7 @@ title: Attach native source files with LLGoFiles
 description: Keep C and C++ wrappers in ordinary files and compile them as part of an LLGo package.
 ---
 
-Use `LLGoFiles` when a package needs native source files that should remain visible to C or C++ tooling. The declaration is a package-level string constant. LLGo compiles the listed files and links their object code into the package.
+Use `LLGoFiles` when a package needs native source files that should remain visible to C or C++ tooling. Declare it as a package-level string constant. LLGo compiles the listed files to object code for linking. The examples below follow LLGo `v1.0.10`.
 
 ## Add a C wrapper
 
@@ -33,7 +33,7 @@ func Add(a, b int32) int32 {
 }
 ```
 
-In `_wrap/add.c`:
+Save the implementation in `embind/_wrap/add.c`.
 
 ```c title="embind/_wrap/add.c" verify="manual"
 #include <stdint.h>
@@ -43,33 +43,41 @@ int32_t add32(int32_t a, int32_t b) {
 }
 ```
 
-Import `embind` from a Go or XGo program and build it with `llgo build`. LLGo selects the native compiler from the file extension, then links the result with the package.
+Import `embind` from a Go program and build it with `llgo build`. For a complete module you can build and run, see [Link a local C function](/docs/llgo/tutorials/native-library).
 
 ## List several files
 
-Separate native source paths with semicolons. Every path is relative to the Go package directory.
+Separate native source paths with semicolons. LLGo resolves each path from the Go package directory and skips empty entries.
 
 ```go title="embind/embind.go" verify="manual"
 const LLGoFiles = "_wrap/emval.cpp;_wrap/emval_helpers.cpp"
 ```
 
-Use an optional compiler-flags segment when all listed files share flags. The segment can contain literal flags or a whitelisted `$(pkg-config ...)` or `$(llvm-config ...)` substitution.
+## Supply compiler flags
 
-```go title="embind/embind.go" verify="manual"
-const LLGoFiles = "-I./_wrap/include:_wrap/emval.cpp;_wrap/emval_helpers.cpp"
+In LLGo `v1.0.10`, a value that starts with `$` can specify flags before the first colon. LLGo applies those flags to every file in the list. The parser treats a literal value such as `-I./_wrap/include:_wrap/emval.cpp` as a source path, which typically causes a file-not-found diagnostic.
+
+For one compiler argument, expand an environment variable. This fragment assumes that `embind/` is a package directly under the module root and that both C++ files need headers from `embind/_wrap/include/`.
+
+```go title="embind/embind.go" verify="LLGO_NATIVE_CFLAG=-I./embind/_wrap/include llgo build -o hello ."
+const LLGoFiles = "$LLGO_NATIVE_CFLAG: _wrap/emval.cpp;_wrap/emval_helpers.cpp"
 ```
 
-The value before the first colon is the flags segment. Keep paths and flags appropriate for the host platform.
+From the module root, build the program that imports `embind`.
 
-## Ask the system for flags
-
-The flags segment can query `pkg-config` or `llvm-config` at build time.
-
-```go title="embind/embind.go" verify="manual"
-const LLGoFiles = "$(pkg-config --cflags libffi):_wrap/libffi.c"
+```sh
+LLGO_NATIVE_CFLAG=-I./embind/_wrap/include llgo build -o hello .
 ```
 
-LLGo accepts these two build-metadata commands for substitution. It does not interpret the expression as arbitrary shell code.
+The compiler resolves a relative `-I` path from the build's working directory. An absolute include path also works. With environment variables alone, the expanded flag segment is passed as one argument.
+
+To supply a list of compiler flags, query build metadata with `$(pkg-config --cflags libffi)` or `$(llvm-config --cflags)`. LLGo allows only `pkg-config` and `llvm-config` in command substitutions. For a C++ wrapper that uses libffi, see [Add a native dependency](/docs/llgo/tutorials/native-library#add-a-native-dependency).
+
+## Source language and rebuilds
+
+LLGo selects the C++ compiler for `.cc`, `.cpp`, and `.cxx`. It passes `.c` files in C mode and `.m` files in Objective-C mode. The default native compiler infers the language for extensions such as `.mm` (Objective-C++).
+
+LLGo records the compiler arguments and a digest of each preprocessed `LLGoFiles` input in the package fingerprint. A source or included-header change that changes the preprocessed input can therefore invalidate the package cache, including an edit that preserves file size and modification time. The fingerprint implementation and its cache regression test are linked in the source record for this page.
 
 ## Select files by platform
 
