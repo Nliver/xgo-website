@@ -71,7 +71,50 @@ The executable prints `Hello, ADA`.
 
 ## Regenerate Go code when a file changes
 
-Run `xgo watch .` in the project directory. With the watcher running, change the text `Hello, ` in `greeting.xgo` to `Hi, ` and save. Look for the `GenGo` log and the changed greeting in `xgo_autogen.go`. Press Ctrl+C to stop watching, then run `xgo run . Ada` to see `Hi, ADA`. Use `xgo watch -gentest .` when you also want to generate Go test code.
+In the first terminal, start the watcher from the module directory. It waits for changes and regenerates Go source.
+
+```sh
+xgo watch .
+```
+
+In a second terminal or your editor, change `Hello, ` to `Hi, ` in `greeting.xgo` and save. Look for the `GenGo` log in the first terminal and the new string in `xgo_autogen.go`. Run `go run . Ada` from the module directory to see `Hi, ADA` using the generated file. Press Ctrl+C in the first terminal to stop watching.
+
+### Generate an external test package
+
+Create `greeting_test.xgo` in the same directory. The `main_test` package exercises the command through its generated Go source.
+
+```xgo title="greeting_test.xgo" verify="go test -run '^TestGreetingCommand$' ."
+package main_test
+
+import (
+    "os/exec"
+    "testing"
+)
+
+func TestGreetingCommand(t *testing.T) {
+    output, err := exec.Command("go", "run", ".", "Ada").CombinedOutput()
+    if err != nil {
+        t.Fatalf("run greeting: %v\n%s", err, output)
+    }
+    if got, want := string(output), "Hi, ADA\n"; got != want {
+        t.Fatalf("greeting: got %q, want %q", got, want)
+    }
+}
+```
+
+Start the watcher again with `-gentest`.
+
+```sh
+xgo watch -gentest .
+```
+
+Add a comment to `greeting_test.xgo` and save it. After the `GenGo` log appears, check that `xgo_autogen2_test.go` contains `TestGreetingCommand`. In the second terminal, run the test.
+
+```sh
+go test -run '^TestGreetingCommand$' .
+```
+
+The result starts with `ok` and includes `example.com/greeting`. Press Ctrl+C to stop the watcher. Use `-gentest` for external test packages such as `main_test`. Tests in `package main` are generated in `xgo_autogen_test.go` by either watch command.
 
 ## Run a single-file Unix script
 

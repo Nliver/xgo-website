@@ -153,3 +153,51 @@ Hello, Ada
 ```
 
 The application builds from `names.go` and `xgo_autogen.go` in the library. The generated interpolation in this example imports `github.com/qiniu/x/stringutil`, so the library's module files still matter. After editing `greet.xgo` or `greet_test.xgo`, run `xgo go .` again in `greeting` before testing with Go. See [Go documentation for XGo projects](/docs/interoperability/go-resources) for module management and library APIs.
+
+## Embed a text file
+
+To ship a command with its own help text, embed the file in a package variable. Start in a new, empty directory with XGo revision `c70869bd`.
+
+```sh
+xgo mod init example.com/embedded-help
+mkdir run
+printf '%s\n' 'Usage: readings FILE' > usage.txt
+```
+
+Save `help.xgo` beside `usage.txt`. The blank import enables the directive in this file. `fmt.print` writes the embedded string, including its final newline.
+
+```xgo title="help.xgo" verify="xgo run . && xgo go . && llgo build -o run/help . && (cd run && ./help)"
+import (
+    _ "embed"
+    "fmt"
+)
+
+//go:embed usage.txt
+var usage string
+
+fmt.print usage
+```
+
+Run the package from the module root.
+
+```sh
+xgo run .
+```
+
+```text
+Usage: readings FILE
+```
+
+To build the same source with LLGo `v1.0.10`, use its native toolchain and the linker settings for your installation. `xgo go .` preserves the directive on the variable in `xgo_autogen.go`. LLGo reads the asset when it compiles that package. [Set up native linking](/docs/llgo/build-test-debug/toolchain/embed-files#build-and-run-from-a-different-directory)
+
+```sh
+xgo go .
+llgo build -o run/help .
+(cd run && ./help)
+```
+
+```text
+Usage: readings FILE
+```
+
+`run/` contains only the executable. For a package with multiple assets, see [Embed files in an LLGo executable](/docs/llgo/build-test-debug/toolchain/embed-files).

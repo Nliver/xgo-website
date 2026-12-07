@@ -107,7 +107,7 @@ To convert existing declaration trees, use the `ASTFile` functions in `ast/fromg
 
 Replace `main.go` in the same module with the following program. It reads two editor buffers as one package. `memfs.TwoFiles` provides the directory and its two files to `parser.ParseFSDir`. With `parser.ImportsOnly` the parsers stop after the import declarations.
 
-```go title="main.go"
+```go title="main.go" verify="go mod tidy && go run ."
 package main
 
 import (

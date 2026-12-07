@@ -107,7 +107,7 @@ main main
 
 在同一个模块里，用下面的程序替换 `main.go`。假设编辑器里打开了同一包的两个文件，`memfs.TwoFiles` 把两个缓冲区交给 `parser.ParseFSDir`。使用 `parser.ImportsOnly` 后，解析器读到导入声明结束就会停止。
 
-```go title="main.go"
+```go title="main.go" verify="go mod tidy && go run ."
 package main
 
 import (

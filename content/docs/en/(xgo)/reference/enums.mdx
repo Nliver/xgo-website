@@ -1,239 +1,139 @@
 ---
-title: "Enum type"
-description: "XGo enum type reference from the upstream repository."
+title: Enum type
+description: Declare a named type with constants, choose its underlying type, and share compatible constant names in XGo.
 ---
 
-In Go, defining an enumeration requires two separate declarations: first a
-named type with an explicit underlying type, and then a `const` block whose
-values are typed as that named type:
+Use `type Name const` to declare a named type and its constants together. Each member is an ordinary constant in the declaration's scope, so refer to `Red` directly in the package that declares it and as `palette.Red` from a package importing `palette`.
 
-```go
-type Color int
+## Declare an enum
 
-const (
-    ColorRed   Color = iota
-    ColorGreen
-    ColorBlue
-)
-```
-This pattern is verbose for a very common need, and it forces the developer
-to make an early, often arbitrary, decision about the underlying type
-(`int`, `int8`, `string`, `bool`, etc.) before any values have even been
-written down. In practice the underlying type is usually *derived* from the
-values themselves — if all values are integers, the underlying type is some
-integer type; if all values are strings, it's `string`; and so on.
-
-XGo aims to reduce this boilerplate while remaining fully compatible with
-Go's type system, AST, and toolchain at the semantic level.
-
-## Proposal
-
-Introduce a new declaration form:
-
-```xgo
-type XXX const (
-    XXXEnum1 = expr1
-    XXXEnum2 = expr2
-    ...
-)
-```
-This declares `XXX` as a new named type whose underlying type is **inferred**
-from the constant expressions inside the block, and simultaneously declares
-`XXXEnum1`, `XXXEnum2`, ... as named constants of type `XXX`.
-
-This is semantically equivalent to writing, in Go:
-
-```go
-type XXX <inferred underlying type>
-
-const (
-    XXXEnum1 XXX = expr1
-    XXXEnum2 XXX = expr2
-    ...
-)
-```
-but without requiring the author to spell out `<inferred underlying type>`
-or repeat `XXX` on every line.
-
-## Syntax
-
-```xgo
-type Identifier const (
-    Name1 [= Expr1]
-    Name2 [= Expr2]
-    ...
-)
-```
-- `Identifier` becomes a new named type.
-- Each `Name` becomes a constant of type `Identifier`.
-- `Expr` follows the same rules as ordinary `const` declarations, including
-  `iota` support and the "repeat previous expression" shorthand:
-
-```xgo
-type Weekday const (
-    Sunday = iota
-    Monday
-    Tuesday
-    Wednesday
-    Thursday
-    Friday
-    Saturday
-)
-```
-This expands to underlying type `int` (the default type of `iota`) and is
-equivalent to:
-
-```go
-type Weekday int
-
-const (
-    Sunday Weekday = iota
-    Monday
-    Tuesday
-    Wednesday
-    Thursday
-    Friday
-    Saturday
-)
-```
-## Underlying Type Inference
-
-The underlying type of `XXX` is determined by applying Go's normal constant
-type-inference rules to the expressions in the block, then taking the
-*default type* of the resulting untyped constant:
-
-| Constant expressions                  | Inferred underlying type |
-|----------------------------------------|---------------------------|
-| Untyped integer constants (`0`, `iota`) | `int`                      |
-| Untyped string constants (`"a"`)        | `string`                   |
-| Untyped boolean constants (`true`)      | `bool`                     |
-| Untyped float constants (`1.5`)         | `float64`                  |
-| Untyped rune constants (`'a'`)          | `rune` (`int32`)           |
-
-### Rules
-
-1. **All expressions must have the same default type.** Mixing, e.g., string
-   and integer constants in the same block is a compile-time error:
-
-   ```xgo
-   type Bad const (
-       A = 1
-       B = "x" // error: inconsistent constant types in enum declaration
-   )
-   ```
-
-2. **`iota` defaults to `int`**, matching Go's existing behavior.
-
-3. **Explicit type conversions are allowed** for cases where a different
-   underlying type is desired, e.g.:
-
-   ```xgo
-   type SmallEnum const (
-       A = int8(1)
-       B = int8(2)
-   )
-   // underlying type: int8
-   ```
-
-   In this case all expressions must convert to (or default to) the same
-   type, following normal Go conversion/typing rules.
-
-4. **The first expression establishes the type** if there is any ambiguity;
-   subsequent expressions are checked for consistency against it. This
-   mirrors how `iota`-based blocks already behave when only the first entry
-   carries an explicit type in Go.
-
-## Examples
-
-### Integer enum (most common case)
-
-```xgo
+```xgo title="colors.xgo"
 type Color const (
-    Red   = iota
+    Red = iota
     Green
     Blue
 )
+
+var accent Color = Blue
+printf "%T %d\n", accent, accent
 ```
-Equivalent Go:
+
+```text
+main.Color 2
+```
+
+The first constant declaration supplies an expression. In a parenthesized block, omitting a later expression reuses the preceding expression with the current value of `iota`. Leave a type annotation off each member. The enum declaration supplies the member type.
+
+The type and constants above correspond to these Go declarations.
 
 ```go
 type Color int
 
 const (
-    Red   Color = iota
+    Red Color = iota
     Green
     Blue
 )
 ```
-### String enum
 
-```xgo
+For a single constant declaration, omit the parentheses. You can also declare an enum inside a function, where its type and constants are local.
+
+```xgo title="ready.xgo"
+func showReady() {
+    type ReadyState const Ready = true
+    printf "%T %v\n", Ready, Ready
+}
+
+showReady()
+```
+
+```text
+main.ReadyState true
+```
+
+## How XGo chooses the underlying type
+
+The first expression in the first constant declaration determines the underlying type. For an untyped constant, XGo takes its Go default type. For a typed constant expression, start it with a conversion such as `int8(1)` to select the numeric type you want.
+
+| First expression | Underlying type |
+| --- | --- |
+| `1` or `iota` | `int` |
+| `"debug"` | `string` |
+| `true` | `bool` |
+| `1.5` | `float64` |
+| `'a'` | `rune` (`int32`) |
+| `int8(1)` | `int8` |
+
+Later untyped constants must be representable by the inferred type. XGo converts typed constant expressions to the enum type. In this example `2.0` fits in `int8` and `int16(3)` converts to `SmallNumber`. The omitted expression on the last line reuses `int16(3)`.
+
+```xgo title="small-numbers.xgo"
+type SmallNumber const (
+    First, Second = int8(1), 2.0
+    Third = int16(3)
+    Fourth
+)
+
+printf "%T %d %d %d %d\n", First, First, Second, Third, Fourth
+```
+
+```text
+main.SmallNumber 1 2 3 3
+```
+
+Replacing `2.0` in this example with `2.5` or `128` causes a compile-time error. Similarly, an untyped string cannot supply a member of an enum inferred from `iota`.
+
+## Strings, booleans, and bit flags
+
+```xgo title="options.xgo"
 type LogLevel const (
     Debug = "debug"
-    Info  = "info"
-    Warn  = "warn"
+    Info = "info"
+    Warn = "warn"
     Error = "error"
 )
-```
-Equivalent Go:
 
-```go
-type LogLevel string
-
-const (
-    Debug LogLevel = "debug"
-    Info  LogLevel = "info"
-    Warn  LogLevel = "warn"
-    Error LogLevel = "error"
-)
-```
-### Boolean-backed enum
-
-```xgo
 type Toggle const (
     Off = false
-    On  = true
+    On = true
 )
-```
-Equivalent Go:
 
-```go
-type Toggle bool
-
-const (
-    Off Toggle = false
-    On  Toggle = true
-)
-```
-### Bit-flag enum with explicit expressions
-
-```xgo
 type Permission const (
-    Read    = 1 << iota
+    Read = 1 << iota
     Write
     Execute
 )
+
+printf "%s %t %d\n", Warn, On, Read | Write
 ```
-Equivalent Go:
 
-```go
-type Permission int
+```text
+warn true 3
+```
 
-const (
-    Read    Permission = 1 << iota
-    Write
-    Execute
+An enum uses Go's named type and constant semantics. For example, `Color(10)` is a valid conversion to the `Color` declared above because `10` fits in its underlying type. Use an explicit check when an input must match one of your declared constants. Read more in the [Go specification on conversions](https://go.dev/ref/spec#Conversions).
+
+## Share a package-level constant name
+
+Different package-level enums can declare a constant with the same name and the same integer or string value. XGo exposes their shared name as an untyped constant, which you can assign to either enum type. The other constants keep their enum types.
+
+```xgo title="shared-none.xgo"
+type Direction const (
+    None = uint8(iota)
+    North
 )
-```
-## Compatibility
 
-- This is purely additive syntax sugar at the source level. After XGo's
-  compiler expands `type XXX const (...)` into the equivalent Go
-  `type` + `const` declarations, the resulting Go AST is indistinguishable
-  from hand-written Go code.
-- All downstream tooling (type-checking, `go vet`, reflection, JSON
-  marshaling, `String()`/`Stringer` codegen via `go generate`, etc.) works
-  unchanged, since the generated type and constants are ordinary Go
-  declarations.
-- Existing Go code using the traditional two-block form remains fully valid
-  and is unaffected.
+type Priority const (
+    None = iota
+    Low
+)
+
+var direction Direction = None
+var priority Priority = None
+printf "%T %d, %T %d, %T %d\n", direction, direction, priority, priority, None, None
+```
+
+```text
+main.Direction 0, main.Priority 0, int 0
+```
+
+Changing only `Priority`'s `None` to `1` causes a compile-time error because the same name has different values. Use distinct names for constants with different values and for constants of other kinds. The scope rules for ordinary declarations apply within functions.

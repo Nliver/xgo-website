@@ -13,18 +13,22 @@ XGo provides multiple ways to represent strings, from simple literals to complex
 
 In XGo, you can create strings using double quotes:
 
-```xgo
+```xgo title="literal.xgo"
 name := "Bob"
 message := "Hello, World!"
 empty := ""
 echo name, message, len(empty)
 ```
 
+```text
+Bob Hello, World! 0
+```
+
 ### Raw String Literals
 
 XGo also supports raw string literals using backticks (`` ` ``). Raw strings treat backslashes and other special characters literally, making them ideal for regular expressions, file paths, and multi-line text:
 
-```xgo
+```xgo title="raw.xgo"
 // Raw strings ignore escape sequences
 path := `C:\Users\Bob\Documents`  // Backslashes are literal
 regex := `\d+\.\d+`               // No need to escape backslashes
@@ -50,6 +54,20 @@ echo json
 echo query
 ```
 
+```text
+C:\Users\Bob\Documents \d+\.\d+
+Line 1
+Line 2
+Line 3
+{
+    "name": "Alice",
+    "age": 30
+}
+SELECT * FROM users
+          WHERE age > 18
+          ORDER BY name
+```
+
 **Key differences between double-quoted and raw strings:**
 
 | Feature | Double-quoted `"..."` | Raw (backtick) `` `...` `` |
@@ -60,7 +78,7 @@ echo query
 | Interpolation | Supported `${...}` | Not supported |
 | Use case | General strings, interpolation | Paths, regex, multi-line text |
 
-```xgo
+```xgo title="escaped.xgo"
 // Comparison example
 escaped := "Line 1\nLine 2"    // Two lines when printed
 raw := `Line 1\nLine 2`        // Literal \n characters
@@ -75,11 +93,17 @@ echo raw
 // Line 1\nLine 2
 ```
 
+```text
+Line 1
+Line 2
+Line 1\nLine 2
+```
+
 ### Escape Sequences
 
 XGo supports various escape sequences for special characters:
 
-```xgo
+```xgo title="escapes.xgo"
 // Common escape sequences
 newline := "Line 1\nLine 2"     // Newline
 tab := "Column1\tColumn2"       // Tab
@@ -96,6 +120,12 @@ heart := "\u2665"               // ♥
 
 echo newline
 echo tab, quote, backslash, octalChar, star, heart
+```
+
+```text
+Line 1
+Line 2
+Column1	Column2 She said "Hello" Path: C:\files aa ★ ♥
 ```
 
 #### Common Escape Sequences
@@ -120,10 +150,15 @@ s[0] = `H` // Error: not allowed
 
 To modify a string, you must create a new one:
 
-```xgo
+```xgo title="reassign.xgo"
 s := "hello"
 s = "Hello"  // OK: assigning a new string
 s = s + " world"  // OK: creating a new concatenated string
+echo s
+```
+
+```text
+Hello world
 ```
 
 ## String Operations
@@ -134,11 +169,17 @@ s = s + " world"  // OK: creating a new concatenated string
 
 Indexing a string returns a `byte` value (not a `rune` or another `string`):
 
-```xgo
+```xgo title="index.xgo"
 name := "Bob"
 echo name[0]   // 66 (ASCII value of 'B')
 echo name[1]   // 111 (ASCII value of 'o')
 echo name[2]   // 98 (ASCII value of 'b')
+```
+
+```text
+66
+111
+98
 ```
 
 **Warning**: Indexing into multi-byte characters (like Chinese characters or emojis) will return individual bytes, which may not represent a complete character.
@@ -147,7 +188,7 @@ echo name[2]   // 98 (ASCII value of 'b')
 
 You can extract substrings using slice notation:
 
-```xgo
+```xgo title="slice.xgo"
 name := "Bob"
 echo name[1:3]  // ob (from index 1 to 3, exclusive)
 echo name[:2]   // Bo (from start to index 2)
@@ -157,6 +198,15 @@ s := "Hello, World!"
 echo s[0:5]     // Hello
 echo s[:5]      // Hello (start defaults to 0)
 echo s[7:]      // World! (end defaults to string length)
+```
+
+```text
+ob
+Bo
+b
+Hello
+Hello
+World!
 ```
 
 Slicing syntax:
@@ -170,7 +220,7 @@ Slicing syntax:
 
 The `.int` auto property parses an integer and returns a value and an error. Appending `!` extracts the value and panics if the conversion fails. See [Handle errors](/docs/tutorials/error-handling).
 
-```xgo
+```xgo title="parse-int.xgo"
 s := "12"
 n, err := s.int
 if err == nil {
@@ -181,11 +231,16 @@ if err == nil {
 echo s.int!
 ```
 
+```text
+Valid number: 12
+12
+```
+
 #### Converting Other Types to Strings
 
 To convert other types to strings, use the `.string` property:
 
-```xgo
+```xgo title="format.xgo"
 age := 10
 ageStr := age.string
 echo "age = " + ageStr  // age = 10
@@ -195,13 +250,18 @@ piStr := pi.string
 echo "π = " + piStr  // π = 3.14159
 ```
 
+```text
+age = 10
+π = 3.14159
+```
+
 ## String Operators
 
 ### Concatenation
 
 Use the `+` operator to concatenate strings:
 
-```xgo
+```xgo title="concat.xgo"
 name := "Bob"
 bobby := name + "by"
 echo bobby // Bobby
@@ -215,6 +275,12 @@ greeting := "Hello" + " " + "World" + "!"
 echo greeting  // Hello World!
 ```
 
+```text
+Bobby
+Hello world
+Hello World!
+```
+
 ### Type Consistency
 
 XGo operators require values of the same type on both sides. You cannot concatenate an integer directly to a string:
@@ -226,16 +292,20 @@ echo "age = " + age // Error: not allowed
 
 You must convert `age` to a string first:
 
-```xgo
+```xgo title="convert.xgo"
 age := 10
 echo "age = " + age.string  // age = 10
+```
+
+```text
+age = 10
 ```
 
 ## String Interpolation
 
 XGo supports string interpolation using `${expression}` syntax, which provides a cleaner alternative to concatenation:
 
-```xgo
+```xgo title="interpolate.xgo"
 age := 10
 echo "age = ${age}"  // age = 10
 
@@ -244,11 +314,16 @@ greeting := "Hello, ${name}!"
 echo greeting  // Hello, Alice!
 ```
 
+```text
+age = 10
+Hello, Alice!
+```
+
 ### Complex Interpolation
 
 Interpolation can evaluate arithmetic and call functions or methods. Use an explicit conversion for values that XGo cannot convert to a string automatically, such as `string(r)` for a rune.
 
-```xgo
+```xgo title="expressions.xgo"
 // Arithmetic expressions
 x := 5
 y := 3
@@ -266,13 +341,24 @@ url := "https://${host}/items?page=${page+1}&limit=${limit}"
 echo url  // https://example.com/items?page=1&limit=20
 ```
 
+```text
+5 + 3 = 8
+Hello, BOB!
+https://example.com/items?page=1&limit=20
+```
+
 ### Escaping the Dollar Sign
 
 To include a literal `$` in a string, use `$$`:
 
-```xgo
+```xgo title="dollar.xgo"
 echo "Price: $$50"  // Price: $50
 echo "Total: $$${100 + 50}"  // Total: $150
+```
+
+```text
+Price: $50
+Total: $150
 ```
 
 ## String Methods
@@ -283,7 +369,7 @@ XGo provides built-in methods for strings and slices of strings. String operatio
 
 You can get the length of a string using the `len` method:
 
-```xgo
+```xgo title="length.xgo"
 name := "Bob"
 echo name.len  // 3
 
@@ -291,11 +377,16 @@ chinese := "你好"
 echo chinese.len  // 6 (bytes, not characters - each Chinese character is 3 bytes in UTF-8)
 ```
 
+```text
+3
+6
+```
+
 **Important**: `len` returns the number of bytes, not the number of characters. For strings containing non-ASCII characters (like Chinese, emojis), the byte length will be larger than the character count.
 
 ### Case Conversion
 
-```xgo
+```xgo title="case.xgo"
 // Convert to uppercase
 echo "Hello".toUpper  // HELLO
 echo "hello world".toUpper  // HELLO WORLD
@@ -309,9 +400,18 @@ echo "hello world".capitalize  // Hello world
 echo "the quick brown fox".capitalize  // The quick brown fox
 ```
 
+```text
+HELLO
+HELLO WORLD
+hello
+hello world
+Hello world
+The quick brown fox
+```
+
 ### String Repetition
 
-```xgo
+```xgo title="repeat.xgo"
 // Repeat a string n times
 echo "XGo".repeat(3)  // XGoXGoXGo
 echo "Ha".repeat(5)  // HaHaHaHaHa
@@ -324,9 +424,18 @@ echo "Title"
 echo separator
 ```
 
+```text
+XGoXGoXGo
+HaHaHaHaHa
+----------
+========================================
+Title
+========================================
+```
+
 ### String Replacement
 
-```xgo
+```xgo title="replace.xgo"
 // Replace all occurrences
 echo "Hello".replaceAll("l", "L")  // HeLLo
 echo "banana".replaceAll("a", "o")  // bonono
@@ -337,11 +446,17 @@ censored := text.replaceAll("fox", "***")
 echo censored  // The quick brown ***
 ```
 
+```text
+HeLLo
+bonono
+The quick brown ***
+```
+
 ### Joining Strings
 
 Join a list of strings into a single string with a separator:
 
-```xgo
+```xgo title="join.xgo"
 // Join with comma
 fruits := ["apple", "banana", "cherry"]
 echo fruits.join(",")  // apple,banana,cherry
@@ -364,11 +479,20 @@ echo text
 // Line 3
 ```
 
+```text
+apple,banana,cherry
+Hello World
+Hello
+Line 1
+Line 2
+Line 3
+```
+
 ### Splitting Strings
 
 Split a string into a list of substrings using a separator:
 
-```xgo
+```xgo title="split.xgo"
 // Split by delimiter
 subjects := "Math-English-Science-History"
 subjectList := subjects.split("-")
@@ -390,6 +514,15 @@ for field in fields {
 }
 ```
 
+```text
+[Math English Science History]
+[The quick brown fox]
+[Alice 30 Engineer]
+Field: Alice
+Field: 30
+Field: Engineer
+```
+
 ## Characters and Bytes
 
 XGo can traverse a string by rune or by byte.
@@ -402,7 +535,7 @@ In UTF-8 text, ASCII code points take one byte. Other code points take two to fo
 
 Use `for ... in` to iterate over runes. Convert each rune with `string(c)` to print its text. Passing a rune directly to `echo` prints its numeric value.
 
-```xgo
+```xgo title="runes.xgo"
 // English text (1 byte per character)
 s := "Hello"
 for c in s {
@@ -428,11 +561,24 @@ for c in mixed {
 // o
 ```
 
+```text
+H
+e
+l
+l
+o
+你
+好
+X
+G
+o
+```
+
 ### Iterating by Byte
 
 Use traditional index-based loop to iterate over bytes:
 
-```xgo
+```xgo title="bytes.xgo"
 s := "Hello"
 for i := 0; i < len(s); i++ {
     echo s[i]  // Prints byte values: 72, 101, 108, 108, 111
@@ -451,11 +597,28 @@ for i := 0; i < len(mixed); i++ {
 // For 'o': 111
 ```
 
+```text
+72
+101
+108
+108
+111
+228
+189
+160
+229
+165
+189
+88
+71
+111
+```
+
 ### Working with Non-ASCII Characters
 
 Use a range loop when counting Unicode code points. A byte index into a multibyte code point reads one byte of its UTF-8 encoding.
 
-```xgo
+```xgo title="count.xgo"
 // Example: Chinese characters
 s := "你好"
 
@@ -473,9 +636,17 @@ for r in s {
 }
 ```
 
+```text
+6
+228
+2
+你
+好
+```
+
 ### Practical Example: Character vs Byte Processing
 
-```xgo
+```xgo title="offsets.xgo"
 // Process mixed text (need character iteration)
 mixed := "Hello你好"
 echo "Byte length:", mixed.len  // 11 (5 ASCII + 6 for Chinese)
@@ -500,11 +671,23 @@ for i, r in mixed {
 // Byte 8: 好
 ```
 
+```text
+Byte length: 11
+Rune count: 7
+Byte 0: H
+Byte 1: e
+Byte 2: l
+Byte 3: l
+Byte 4: o
+Byte 5: 你
+Byte 8: 好
+```
+
 ## Common Patterns
 
 ### String Validation
 
-```xgo
+```xgo title="validate.xgo"
 // Check if string is a valid integer
 input := "12345"
 if num, err := input.int; err == nil {
@@ -524,9 +707,14 @@ if username.len < 3 {
 }
 ```
 
+```text
+Valid number: 12345
+Username OK
+```
+
 ### String Formatting
 
-```xgo
+```xgo title="profile.xgo"
 // Build formatted strings
 name := "Alice"
 age := 30
@@ -543,9 +731,19 @@ content := "${header}\n${title}\n${header}\nName: ${name}\nAge: ${age}\nCity: ${
 echo content
 ```
 
+```text
+Name: Alice, Age: 30, City: New York
+========================================
+User Profile
+========================================
+Name: Alice
+Age: 30
+City: New York
+```
+
 ### String Parsing
 
-```xgo
+```xgo title="config.xgo"
 // Split a simple comma-delimited string
 line := "Alice,30,Engineer,New York"
 fields := line.split(",")
@@ -566,12 +764,17 @@ for pair in pairs {
     value := parts[1]
     settings[key] = value
 }
-echo settings  // map[host:localhost port:8080 debug:true]
+echo settings  // map[debug:true host:localhost port:8080]
+```
+
+```text
+Name: Alice, Age: 30, Job: Engineer, City: New York
+map[debug:true host:localhost port:8080]
 ```
 
 ### String Templates
 
-```xgo
+```xgo title="email.xgo"
 // Email template
 func generateEmail(name, action, link string) string {
     return "Hello ${name},\n\nPlease click the link below to ${action}:\n${link}\n\nBest regards,\nThe Team"
@@ -581,9 +784,19 @@ email := generateEmail("Alice", "verify your email", "https://example.com/verify
 echo email
 ```
 
+```text
+Hello Alice,
+
+Please click the link below to verify your email:
+https://example.com/verify
+
+Best regards,
+The Team
+```
+
 ### Text Processing
 
-```xgo
+```xgo title="words.xgo"
 // Word count
 text := "The quick brown fox jumps over the lazy dog"
 words := text.split(" ")
@@ -603,11 +816,17 @@ cleaned := [s for s in messyText.split(" ") if s != ""].join(" ")
 echo cleaned  // Too many spaces
 ```
 
+```text
+Word count: 9
+The Quick Brown Fox Jumps Over The Lazy Dog
+Too many spaces
+```
+
 ### Building Complex Strings
 
 Use `net/url` to encode query parameters. This handles spaces and reserved characters in keys and values.
 
-```xgo
+```xgo title="query.xgo"
 import "net/url"
 
 base := "https://api.example.com/search"
@@ -617,9 +836,13 @@ params.Set("page", "1")
 echo base + "?" + params.Encode()  // https://api.example.com/search?page=1&q=XGo+language
 ```
 
+```text
+https://api.example.com/search?page=1&q=XGo+language
+```
+
 Build a multiline report by joining its lines before interpolating the result.
 
-```xgo
+```xgo title="report.xgo"
 
 // Building a report
 func buildReport(title string, items []string) string {
@@ -639,16 +862,29 @@ report := buildReport("Task List", ["Review code", "Write tests", "Update docs"]
 echo report
 ```
 
+```text
+==================================================
+Task List
+==================================================
+1. Review code
+2. Write tests
+3. Update docs
+```
+
 ## Assemble many fragments
 
 Use a slice of strings when you want to build the elements of a long string incrementally and insert a separator once at the end.
 
-```xgo
+```xgo title="assemble.xgo"
 parts := make([]string, 0, 3)
 for i := 0; i < 3; i++ {
     parts <- "item${i}"
 }
 echo parts.join(",")  // item0,item1,item2
+```
+
+```text
+item0,item1,item2
 ```
 
 The `make` call reserves space for three elements. For more on capacity and append operations, see the [slice reference](/docs/reference/slices).

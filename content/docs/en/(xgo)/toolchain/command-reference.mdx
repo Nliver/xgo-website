@@ -31,7 +31,7 @@ Put build flags before the package or source file arguments. With the default Go
 | `xgo fmt -smart hello.xgo` | Apply smart XGo syntax transformations to a source file in place. |
 | `xgo go .` | Generate Go source for the current package, normally in `xgo_autogen.go`. |
 | `xgo go -t .` | Check XGo source without writing generated Go files. |
-| `xgo watch .` | Regenerate Go output when source changes. Add `-gentest` to also generate test code. |
+| `xgo watch .` | Regenerate Go source on changes, including tests in the package under test. Add `-gentest` to generate external test packages. |
 | `xgo clean -t .` | Preview which generated files would be removed. |
 
 Use a package directory or an import path with `xgo go -t`. At this revision, an explicit source file argument such as `xgo go -t hello.xgo` still writes generated Go. During package generation, `-s` generates output separately for each `.xgo` or `.gop` file, and `-tags` supplies additional build tags. The `-ignore-notated-error` flag applies only with `-t` and skips errors marked as expected.

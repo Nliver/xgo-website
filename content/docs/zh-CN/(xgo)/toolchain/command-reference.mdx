@@ -31,7 +31,7 @@ description: 查找运行、构建、测试、格式化和检查 XGo 项目的�
 | `xgo fmt -smart hello.xgo` | 就地应用 XGo 语法转换。 |
 | `xgo go .` | 为当前包生成 Go 源码，通常写入 `xgo_autogen.go`。 |
 | `xgo go -t .` | 检查 XGo 源码，跳过生成文件的写入。 |
-| `xgo watch .` | 源码变更时重新生成 Go 代码。添加 `-gentest` 可同时生成测试代码。 |
+| `xgo watch .` | 源码变更时重新生成 Go 源码，包含同包测试。添加 `-gentest` 可生成外部测试包。 |
 | `xgo clean -t .` | 预览命令将清理的文件。 |
 
 `xgo go -t` 应接收包目录或导入路径。在当前源码版本中，传入具体文件的 `xgo go -t hello.xgo` 仍会写出 Go 源码。按包生成时，`-s` 为各个 `.xgo` 或 `.gop` 文件单独生成 Go 文件，`-tags` 指定额外构建标签。`-ignore-notated-error` 仅在 `-t` 模式生效，用于跳过标记为预期错误的结果。
