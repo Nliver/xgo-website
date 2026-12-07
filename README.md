@@ -36,6 +36,17 @@ npm run dev
 Open the [documentation](http://localhost:3000/docs). Edit an MDX file in
 [content/docs](content/docs) to see your changes in the browser.
 
+The global changelog at `/changelog` opens the XGo release history. Select a
+project to read its stable GitHub Releases and expand a version for the notes.
+The directory pins five projects and ranks the rest by stable releases since January 1 UTC in the bundled snapshot. Ties favor the most recent release.
+Agents can discover the directory from /llms.txt and read full notes at /changelog.md or request the HTML URL with an Accept: text/markdown header. Both forms support the project query and numbered pages.
+The server shares each project's results across languages and pages. The first
+visit to that project after one hour refreshes its history. Failed requests are
+eligible for retry after one minute.
+The server can use a `GITHUB_TOKEN` for authenticated requests. If GitHub is
+unavailable on startup, readers can still browse the bundled release history.
+Run `node scripts/update-release-snapshot.mjs` to refresh that history from GitHub.
+
 To preview a production build, stop the development server with Ctrl+C and run
 the following commands from the same directory.
 

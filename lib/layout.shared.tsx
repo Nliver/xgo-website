@@ -1,6 +1,6 @@
 import { XGoLogo } from '@/components/xgo-logo';
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
-import { blogRoute } from './shared';
+import { blogRoute, changelogRoute } from './shared';
 import { siteRepositoryUrl } from './upstream';
 
 export function baseOptions(locale: 'en' | 'zh-CN' = 'en'): BaseLayoutProps {
@@ -19,6 +19,7 @@ export function baseOptions(locale: 'en' | 'zh-CN' = 'en'): BaseLayoutProps {
     links: [
       { text: chinese ? '文档' : 'Docs', url: chinese ? '/zh-CN/docs' : '/docs', active: 'nested-url' },
       { text: chinese ? '博客' : 'Blog', url: chinese ? `/zh-CN${blogRoute}` : blogRoute, active: 'nested-url' },
+      { text: chinese ? '版本日志' : 'Changelog', url: chinese ? `/zh-CN${changelogRoute}` : changelogRoute, active: 'nested-url' },
       { text: chinese ? '在线试用' : 'Playground', url: 'https://play.xgo.dev/', external: true },
       { text: 'REPL', url: 'https://repl.xgo.dev/', external: true },
       {
