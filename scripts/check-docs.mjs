@@ -10,6 +10,7 @@ import { getSlugs } from 'fumadocs-core/source';
 
 const processor = unified().use(remarkParse).use(remarkMdx);
 const languages = new Set(['go', 'xgo', 'bash', 'sh', 'powershell', 'bat', 'text', 'console', 'files', 'json', 'yaml', 'toml', 'ini', 'diff', 'md', 'mdx', 'html', 'js', 'javascript', 'ts', 'typescript', 'tsx', 'python', 'c', 'cpp']);
+const changelogPathPattern = /^\/(?:en\/|zh-CN\/)?changelog(?:\/[1-9]\d*)?$/;
 
 export function collectNodes(node, predicate) {
   const nodes = predicate(node) ? [node] : [];
@@ -196,6 +197,22 @@ export function checkDocs(root) {
     if (!files.some((file) => path.relative(root, file).replaceAll(path.sep, '/') === relative)) report(relative, 'source metadata points to a missing page');
   }
 
+  const coverageFile = path.join(root, 'content/upstream-coverage.json');
+  if (fs.existsSync(coverageFile)) {
+    const { caseAudit } = JSON.parse(fs.readFileSync(coverageFile, 'utf8'));
+    for (const entry of caseAudit?.cases ?? []) {
+      for (const locale of ['en', 'zh-CN']) {
+        const href = entry.urls?.[locale] ?? '';
+        const [pathname, anchor] = href.split('#');
+        const target = pages.get(pathname);
+        const prefix = locale === 'en' ? '/docs' : '/zh-CN/docs';
+        if (!target || (pathname !== prefix && !pathname.startsWith(prefix + '/')) || (anchor && !target.anchors.has(decodeURIComponent(anchor)))) {
+          report('content/upstream-coverage.json', `${entry.repository}/${entry.path}: invalid ${locale} example link ${href}`);
+        }
+      }
+    }
+  }
+
   for (const [url, page] of pages) {
     const links = collectNodes(page.tree, (node) => node.type === 'link' || node.type === 'image').map((node) => node.url);
     const definitions = new Map(collectNodes(page.tree, (node) => node.type === 'definition').map((node) => [node.identifier, node.url]));
@@ -224,7 +241,7 @@ export function checkDocs(root) {
         const target = pages.get(targetPath);
         if (!target) report(page.relative, `internal link points to missing page ${href}`);
         else if (destination.hash && !target.anchors.has(decodeURIComponent(destination.hash.slice(1)))) report(page.relative, `internal link points to missing heading ${href}`);
-      } else if (targetPath !== '/') {
+      } else if (targetPath !== '/' && !changelogPathPattern.test(targetPath)) {
         const asset = path.join(root, 'public', targetPath);
         if (!fs.existsSync(asset)) report(page.relative, `internal link or asset is missing ${href}`);
       }

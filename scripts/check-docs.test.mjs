@@ -36,6 +36,21 @@ test('rejects missing Markdown and quoted JSX link targets and fragments', () =>
   for (const target of ['/docs/absent', '/docs/missing', '/docs/next#absent']) assert.ok(errors.includes(target));
 }));
 
+test('checks example audit links against each edition and its headings', () => withFixture((root, docs, header) => {
+  fs.writeFileSync(path.join(docs, 'next.zh-CN.mdx'), header + '## 详情\n');
+  const file = path.join(root, 'content/upstream-coverage.json');
+  const entry = { repository: 'example/demo', path: 'main.go', urls: { en: '/docs/next#details', 'zh-CN': '/zh-CN/docs/next#详情' } };
+  const errors = () => {
+    fs.writeFileSync(file, JSON.stringify({ caseAudit: { cases: [entry] } }));
+    return checkDocs(root).errors.filter((error) => error.startsWith('content/upstream-coverage.json'));
+  };
+  assert.deepEqual(errors(), []);
+  for (const invalid of ['/zh-CN/docs/next#details', '/docs/next#details', '/zh-CN/docs/missing']) {
+    entry.urls['zh-CN'] = invalid;
+    assert.equal(errors().length, 1);
+  }
+}));
+
 test('checks standalone blog URLs and rejects links to the former docs paths', () => withFixture((root, docs, header) => {
   const file = path.join(root, 'content/sources.json');
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -60,6 +75,19 @@ test('checks standalone blog URLs and rejects links to the former docs paths', (
   const errors = checkDocs(root).errors.join('\n');
   assert.match(errors, /internal link points to missing page \/docs\/blog\/post/);
   assert.match(errors, /internal link points to missing heading \/blog\/post#missing/);
+}));
+
+test('accepts localized changelog URLs and rejects malformed page paths', () => withFixture((root, docs) => {
+  const index = path.join(docs, 'index.mdx');
+  const valid = ['/changelog', '/en/changelog', '/zh-CN/changelog', '/changelog/1', '/changelog/2', '/zh-CN/changelog/2'];
+  fs.appendFileSync(index, valid.map((href) => `\n[Changelog](${href})`).join(''));
+  assert.deepEqual(checkDocs(root).errors, []);
+
+  const invalid = ['/docs/changelog', '/changelog/0', '/zh-CN/changelog/invalid', '/changelog/2/extra'];
+  fs.appendFileSync(index, invalid.map((href) => `\n[Missing changelog](${href})`).join(''));
+  const errors = checkDocs(root).errors;
+  assert.equal(errors.length, invalid.length);
+  for (const href of invalid) assert.ok(errors.some((error) => error.endsWith(` ${href}`)));
 }));
 
 test('rejects language-free and unclosed fences', () => withFixture((root, docs) => {
@@ -298,9 +326,10 @@ test('lists the physical lines of unregistered snippets for review without runni
   const body = fs.readFileSync(file, 'utf8') + '\n';
   const line = body.split('\n').length;
   fs.writeFileSync(file, body + '```xgo\necho 1\n```\n');
+  fs.appendFileSync(file, ['~~~go title="main.go" verify="llgo run ."', 'package main', '~~~', '~~~go title="fragment.go"', 'package example', '~~~'].join('\n'));
   const result = invoke(['--review-files', page, path.join(docs, 'tutorials/new-topic.mdx')]);
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), `- \`${page}\` · lines ${line}`);
+  assert.equal(result.stdout.trim(), `- \`${page}\` · lines ${line}, ${line + 3}, ${line + 6}`);
   assert.ok(!fs.existsSync(log));
 }));
 
