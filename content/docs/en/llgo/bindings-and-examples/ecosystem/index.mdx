@@ -16,7 +16,8 @@ Start with the interface your library exposes. You may be able to import an exis
 - `setup-llgo` selects the LLGo release, Go version, and LLVM major version for a GitHub Actions runner.
 - `cppkg` collects C/C++ packaging recipes, including a Conan recipe for zlib.
 - `llpkgstore` contains tooling for generating binding packages.
-- `llgoexamples` illustrates how other languages expose C interfaces, including a Rust CSV library with a C header.
+- [Call a Rust library from LLGo](/docs/llgo/bindings-and-examples/ecosystem/rust) builds the pinned CSV wrapper and shows the ownership boundary for returned strings.
+- [Translate Plan 9 assembly](/docs/llgo/bindings-and-examples/ecosystem/plan9asm) converts Go assembly to LLVM IR with the active `xgo-dev/plan9asm` module.
 
 ## Run package tests in GitHub Actions
 

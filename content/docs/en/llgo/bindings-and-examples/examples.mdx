@@ -356,6 +356,8 @@ db.close
 
 Install raylib for your target and use a graphical desktop. Run `pkg-config --libs raylib` to check the linker flags. Save the full game as `tetris.xgo`, then use the XGo generation and LLGo run commands above.
 
+On macOS, if the executable reports a missing raylib dynamic library, check the library directory with `pkg-config --variable=libdir raylib`. For a local installation, add that directory to `DYLD_LIBRARY_PATH` when starting the executable. A separate `Too many root sets` message comes from the Boehm garbage collector. Its `enable_large_config` CMake option increases the static root limit. Validate the graphical run by checking that the board appears and a key press moves a piece.
+
 The game runs on a 10-column, 20-row board in a 300 by 600 pixel window. Left and Right move the piece. Space, Up, and Down rotate it. The main loop accumulates frame time and drops the active piece every 0.2 seconds. Filling a row adds 100 points. When a new piece collides at its starting position, the window shows the final score.
 
 ```xgo title="tetris.xgo" verify="xgo go . && llgo run ."

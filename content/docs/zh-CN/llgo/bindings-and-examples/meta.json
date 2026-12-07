@@ -3,6 +3,7 @@
   "collapsible": true,
   "pages": [
     "ecosystem",
-    "examples"
+    "examples",
+    "upstream-demos"
   ]
 }

@@ -356,6 +356,8 @@ db.close
 
 为目标平台安装 raylib，在图形桌面运行。用 `pkg-config --libs raylib` 检查链接参数，将完整的游戏保存为 `tetris.xgo`，再执行页首的 XGo 生成命令和 LLGo 运行命令。
 
+在 macOS 上，如果启动时报错找不到 raylib 动态库，用 `pkg-config --variable=libdir raylib` 查看库目录。若使用本地安装的 raylib，启动程序时把该目录加入 `DYLD_LIBRARY_PATH`。另一条错误 `Too many root sets` 来自 Boehm 垃圾回收库。构建该库时，CMake 选项 `enable_large_config` 可以提高静态根区间的数量上限。验证图形运行时，应看到棋盘，并能用方向键移动方块。
+
 窗口大小为 300 × 600 像素，棋盘有 10 列、20 行。左右方向键移动当前方块，空格键、上方向键和下方向键可旋转方块。主循环累加帧间隔，每隔 0.2 秒让方块下落一次。填满一行可得 100 分。新方块在起始位置发生碰撞时，窗口显示最终分数。
 
 ```xgo title="tetris.xgo" verify="xgo go . && llgo run ."
