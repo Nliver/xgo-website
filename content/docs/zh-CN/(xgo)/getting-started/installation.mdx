@@ -127,6 +127,12 @@ xgo version
 
 要配置语法高亮和代码导航，请参阅[在 Visual Studio Code 中编辑 XGo](/zh-CN/docs/toolchain/vscode)。
 
+## 升级 Go+ 项目
+
+Go+ 是 XGo 的旧名。本文采用的工具链仍能识别普通的 `.gop` 源文件及旧版类文件框架元数据。详见[工具链约定](/zh-CN/docs/toolchain/tooling-conventions#模块与类文件)。
+
+先记下当前的 Go 和 Go+ 版本。安装目标版本的 XGo CLI 后，在同一终端运行 `xgo version` 确认版本，再用项目副本运行平时的构建和测试。验证通过后再更新 CI。
+
 ## 在容器中查看 XGo 版本
 
 安装了 Docker 的环境可以从 GitHub Container Registry 拉取 XGo 的发行镜像。例如，查询 1.8.0 镜像内的工具链版本：
@@ -136,5 +142,3 @@ docker run --rm ghcr.io/goplus/xgo:1.8.0 xgo version
 ```
 
 容器的工作目录是 `/xgo`。要运行本机项目，可将项目目录挂载到该位置，再将命令换为 `xgo run .`。
-
-核对当前 CLI 与项目的 Go 要求时，见[版本与迁移](/zh-CN/docs/versions)。

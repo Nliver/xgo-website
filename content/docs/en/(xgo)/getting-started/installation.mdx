@@ -127,6 +127,12 @@ If your shell cannot find a command, check that its installation directory is on
 
 To set up highlighting and code navigation, see [Edit XGo in Visual Studio Code](/docs/toolchain/vscode).
 
+## Upgrade a Go+ project
+
+Go+ is the former name of XGo. This edition’s toolchain still recognizes ordinary `.gop` source files and legacy class framework metadata. See [tooling conventions](/docs/toolchain/tooling-conventions#modules-and-classfiles).
+
+Record the Go and Go+ versions you currently use. After installing the target XGo CLI, run `xgo version` in the same shell and check the usual build and tests in a copy of the project before updating CI.
+
 ## Check XGo in a container
 
 With Docker installed, use the release image from GitHub Container Registry. To print the version of the toolchain in the 1.8.0 image, run the following command.
@@ -136,5 +142,3 @@ docker run --rm ghcr.io/goplus/xgo:1.8.0 xgo version
 ```
 
 The image sets its working directory to `/xgo`. To run a local project, mount the project directory there and use `xgo run .` as the command.
-
-To compare the active CLI with the Go requirements for your project, see [Versions and migration](/docs/versions).

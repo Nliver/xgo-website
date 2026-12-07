@@ -69,4 +69,33 @@ xgo test -v .
 
 类框架如何根据后缀选择类，见[类文件指南](/zh-CN/docs/toolchain/classfiles)。
 
-升级服务端依赖前，可查阅[MCP 发行说明](/zh-CN/docs/versions/mcp-releases)。
+升级服务端依赖前，请查阅 [MCP 发布说明](/zh-CN/changelog?project=goplus/mcp)。
+
+## 测试工具、提示词和资源
+
+准备 Git 和修订 `c70869bd` 的 XGo CLI，从空目录克隆框架。以下测试通过框架的测试客户端发起请求。
+
+```sh
+git clone https://github.com/goplus/mcp.git
+cd mcp
+git checkout --detach e0f03ac7350af7434cf4c5dbf119e9588ee346c5
+xgo test -count=1 ./demo/calc ./demo/compobj ./demo/hello ./demo/prompt ./demo/resource
+```
+
+| `demo/` 中的包 | 请求与结果 |
+| --- | --- |
+| `calc` | 用 2 和 3 调用 `calculate`，乘法返回文本 `6`，加法返回 `5`。除以零时响应包含 `isError: true`。 |
+| `compobj` | 列出工具，检查 `profile.works` 的模式定义，它是一个工作经历数组。再用嵌套对象调用 `compositeObject`。测试校验模式并打印调用结果。 |
+| `hello` | 列出 `helloWorld`，再传入 `Ken`。结果文本为 `Hello, Ken!`。 |
+| `prompt` | 向 `greeting` 传入姓名，或向 `codeReview` 传入拉取请求编号。后者返回文本消息和包含差异内容的资源。 |
+| `resource` | 依次读取 `docs://readme` 和 `users://123/profile`。后者返回含用户 ID 的数据，MIME 类型为 `application/json`。 |
+
+### 跟踪进度通知
+
+`demo/longruntool/longrun_mtest.gox` 先发起带进度令牌的调用，再发起一次不带令牌的调用。使用 XGo `c70869bd` 对原始案例执行 `xgo test -count=1 ./demo/longruntool`，Go 编译器会报告 `mcp.ProgressToken (type) is not an expression`。要运行测试，打开 `demo/longruntool/longrun_tool.gox`，把 `progressToken := metaProgressToken` 改为 `var token any = metaProgressToken`，把条件改为 `if token != nil`，再把 `"progressToken"` 字段的值改为 `token`。保留原来的 JSON 字段名。
+
+```sh
+xgo test -count=1 -v ./demo/longruntool
+```
+
+第一次调用依次打印三条 `notifications/progress` 通知，进度为 1、2、3，令牌均为 1，总步数均为 3。第二次调用直接完成，没有发送进度通知。
