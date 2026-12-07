@@ -110,4 +110,30 @@ A Field Guide
 
 空白导入会注册 SQLite 引擎，其默认 YDB 数据源位于内存中。`table` 根据 `Book` 的字段创建表结构，`use` 选择当前使用的表。`query` 调用将 `"b1"` 绑定到占位符 `?`，`ret &found` 将返回行读入结构体。
 
-升级框架前，可在[YAP 发行说明](/zh-CN/docs/versions/yap-releases)中核对路由及模板的变化。
+升级 YAP 前，可在 [YAP 发布说明](/zh-CN/changelog?project=goplus/yap)中核对路由和模板相关的变化。
+
+## 运行框架自带的案例
+
+准备 Git 和修订 `c70869bd` 的 XGo，从空目录开始运行上游测试。
+
+```sh
+git clone https://github.com/goplus/yap.git
+cd yap
+git checkout --detach 1caa1d123c9ab24ffec95d0d8cbb472d6c87862d
+xgo test -count=1 ./ytest/demo/basic ./ytest/demo/foo ./ytest/demo/jwtdemo
+xgo run ./ytest/demo/match/hello
+xgo run ./ytest/demo/match/diveinto
+xgo run ./ytest/demo/match/complex
+```
+
+三个测试包都会显示 `ok`。`basic` 用 `runMock` 注册服务，`foo` 内的两个文件分别通过模拟服务和本地 HTTP 监听器请求同一路由，`jwtdemo` 给请求附加本地签发的测试令牌。用于匹配断言的 `_yapt.gox` 脚本使用另一种入口。前两个脚本检查 HTTP 响应后输出 `OK`，`complex` 从嵌套对象中捕获并打印 `hello`。对这三个目录使用 `xgo test` 会显示 `[no test files]`。
+
+单独运行 `xgo run ./ytest/demo/match/simple` 可以观察一次断言失败。脚本先把变量绑定为 3，随后故意与 5 比较，报告 `unmatched value - expected: 3, got: 5` 并退出。
+
+| 任务 | 在同一仓库中打开的案例 |
+| --- | --- |
+| 比较 Go 与 XGo 的路由 | `demo/hello`、`demo/classfile_hello`、`demo/classfile2_hello` 都提供首页 HTML 和带路径参数的 JSON 接口。最后一个案例用文件名 `get_p_#id.yap` 声明路径参数。 |
+| 渲染文章 | `demo/blog`、`demo/classfile_blog`、`demo/classfile2_blog` 将路径中的 ID 传给文章模板。`demo/blog_emb` 嵌入模板文件。`demo/blog_nestetemplate` 和 `demo/classfile_nestetemplate` 让多个模板共享布局。 |
+| 提供静态文件 | `demo/classfile2_static/main.yap` 将 `/foo` 映射到 `public`，将 `/` 映射到默认的静态目录。`demo/classfile2_statichttp` 使用远程 HTTP 文件系统，需要网络。 |
+| 测试已有服务 | `ytest/demo/_example/example_ytest.gox` 将逻辑主机映射到本地监听地址，并演示如何发送带认证的 POST。使用模板前，准备对应的本地服务和测试授权。 |
+| 为文章和用户建模 | `ydb/demo/foo` 的两个 `_ydb.gox` 文件定义数据库操作，`foo.gop` 提供辅助函数。本页前面的 YDB 小节提供可以独立运行的 SQLite 例子。 |

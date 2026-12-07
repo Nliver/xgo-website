@@ -46,4 +46,27 @@ Use `xgo run . --help` to see the registered command. Use `xgo install .` to ins
 
 Write `run args => { ... }` when the handler needs positional arguments. To make `mod init` a nested command, define the parent in `mod_cmd.gox` and its child in `mod_init_cmd.gox`.
 
-For changes to subcommands and flag handling, see the [Cobra xcmd release notes](/docs/versions/cobra-releases).
+Check the [Cobra xcmd release notes](/changelog?project=goplus/cobra) for changes to subcommands and flag handling.
+
+## Follow nested commands and forwarded flags
+
+Run the bundled `godemo` from a fresh checkout using XGo `c70869bd`. Each line invokes a different handler.
+
+```sh
+git clone https://github.com/goplus/cobra.git
+cd cobra
+git checkout --detach 8eb28b24b21808ca3ceef1f9b80a7e03fd5f5647
+xgo run ./xcmd/demo/godemo mod tool list
+xgo run ./xcmd/demo/godemo backward -v
+xgo run ./xcmd/demo/godemo mod init -v example.org/sample
+```
+
+```text
+list tools ...
+args: [-v]
+call go mod init [example.org/sample]: llgo=true, verbose=true
+```
+
+The first two commands write to standard output. The `mod init` command writes its line to standard error.
+
+`mod_cmd.gox`, `mod_tool_cmd.gox`, and `mod_tool_list_cmd.gox` name the three levels of the first command. Running the parent with no child displays its help. In `backward_cmd.gox`, `flagOff` passes `-v` to the handler as a positional argument. In `mod_init_cmd.gox`, the flag parser consumes `-v`, and the `llgo` flag defaults to true. The handler prints its arguments without creating a module.

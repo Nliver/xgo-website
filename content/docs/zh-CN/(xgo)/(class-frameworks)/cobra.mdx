@@ -46,4 +46,27 @@ version 1.0 verbose: true
 
 处理程序需要位置参数时，使用 `run args => { ... }`。要定义嵌套命令 `mod init`，在 `mod_cmd.gox` 中定义父命令，在 `mod_init_cmd.gox` 中定义子命令。
 
-各版本支持的命令和选项见[Cobra xcmd 发行说明](/zh-CN/docs/versions/cobra-releases)。
+Cobra xcmd 子命令和选项的变化可在 [Cobra xcmd 发布说明](/zh-CN/changelog?project=goplus/cobra)中查看。
+
+## 跟踪嵌套命令和参数透传
+
+用 XGo `c70869bd` 从新检出的框架仓库运行 `godemo`。下面三次调用分别进入三个处理函数。
+
+```sh
+git clone https://github.com/goplus/cobra.git
+cd cobra
+git checkout --detach 8eb28b24b21808ca3ceef1f9b80a7e03fd5f5647
+xgo run ./xcmd/demo/godemo mod tool list
+xgo run ./xcmd/demo/godemo backward -v
+xgo run ./xcmd/demo/godemo mod init -v example.org/sample
+```
+
+```text
+list tools ...
+args: [-v]
+call go mod init [example.org/sample]: llgo=true, verbose=true
+```
+
+前两条命令写入标准输出。`mod init` 命令把这一行写入标准错误。
+
+`mod_cmd.gox`、`mod_tool_cmd.gox` 和 `mod_tool_list_cmd.gox` 对应第一条命令的三级结构。单独运行父命令会显示帮助。`backward_cmd.gox` 使用 `flagOff`，所以处理函数收到的位置参数为 `-v`。`mod_init_cmd.gox` 会解析 `-v`，其中 `llgo` 标志默认值为 true。这个处理函数只打印参数，不会创建模块。

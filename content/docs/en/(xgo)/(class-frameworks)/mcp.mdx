@@ -69,4 +69,33 @@ The test runner reports `PASS`. The assertion checks that the tool response cont
 
 See [Classfiles](/docs/toolchain/classfiles) for how suffixes select classes in a framework.
 
-Before upgrading a server dependency, check the [MCP release notes](/docs/versions/mcp-releases).
+Before upgrading a server dependency, check the [MCP release notes](/changelog?project=goplus/mcp).
+
+## Test tools, prompts, and resources
+
+Start in an empty directory with Git and the XGo CLI at revision `c70869bd`. These tests run from the framework checkout and exercise requests through its test client.
+
+```sh
+git clone https://github.com/goplus/mcp.git
+cd mcp
+git checkout --detach e0f03ac7350af7434cf4c5dbf119e9588ee346c5
+xgo test -count=1 ./demo/calc ./demo/compobj ./demo/hello ./demo/prompt ./demo/resource
+```
+
+| Package in `demo/` | Request and result |
+| --- | --- |
+| `calc` | Call `calculate` with 2 and 3. Multiplication returns the text `6` and addition returns `5`. Dividing by zero returns `isError: true`. |
+| `compobj` | List the tools and inspect the schema for `profile.works`, an array of employment records. Call `compositeObject` with a nested profile. The test checks the schema and prints the response. |
+| `hello` | List `helloWorld`, then call it with `Ken`. The returned content contains `Hello, Ken!`. |
+| `prompt` | Request `greeting` with a name or `codeReview` with a pull request number. The latter returns a text message and a resource containing a diff. |
+| `resource` | Read `docs://readme`, then `users://123/profile`. The second response has MIME type `application/json` and contains the user ID. |
+
+### Trace progress notifications
+
+In this checkout `demo/longruntool/longrun_mtest.gox` makes one call with a progress token and one without. With XGo `c70869bd`, running `xgo test -count=1 ./demo/longruntool` on the original source produces the Go compiler diagnostic `mcp.ProgressToken (type) is not an expression`. To run the test, edit `demo/longruntool/longrun_tool.gox`. Replace `progressToken := metaProgressToken` with `var token any = metaProgressToken`. In the handler, also change `if progressToken != nil` to `if token != nil` and the value of the `"progressToken"` entry to `token`. Keep the JSON field name.
+
+```sh
+xgo test -count=1 -v ./demo/longruntool
+```
+
+The first call logs three `notifications/progress` payloads with progress values 1, 2, and 3, all with token 1 and total 3. The second call finishes without emitting a progress notification.
