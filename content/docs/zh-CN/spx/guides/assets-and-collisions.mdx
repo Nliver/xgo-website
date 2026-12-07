@@ -18,6 +18,12 @@ description: 从舞台找到精灵的造型和初始位置，读取玩家输入�
 
 造型也可以使用静态 WebP 图片。上游 `test/CI/assets/sprites/Calf/index.json` 用两个独立的 WebP 文件组成一段动画。将每张图片编码为 WebP，在精灵配置中指定起止帧和帧率。[制作命中动画](/zh-CN/docs/spx/tutorials/clones-and-animation)
 
+## 让多个精灵共用一张图片
+
+在 SPX 开发版本 `8d5aa543` 中，将共用的图片存放在 `assets/shared/image.png`。在 `assets/sprites/Hero/index.json` 中，将造型的 `path` 设为 `"../../shared/image.png"`。如果使用 `assets/index_pack.json`，则在 `sprites.Hero` 的造型条目中填同一个路径。合并索引的条目和单独的精灵索引使用同一个目录作为相对路径的起点。图片必须位于 `assets/` 内。
+
+如果旧项目曾通过 `extasset` 引用素材根目录外的图片，将图片移到 `assets/` 内并更新造型路径。项目索引中的路径统一使用正斜杠。
+
 ## 读取输入和检查接触
 
 | 精灵脚本中的写法 | 适用情形 |

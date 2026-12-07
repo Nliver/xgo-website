@@ -3,6 +3,7 @@
   "pages": [
     "assets-and-collisions",
     "../coordinate-systems",
-    "../animation-audio"
+    "../animation-audio",
+    "geometry"
   ]
 }
