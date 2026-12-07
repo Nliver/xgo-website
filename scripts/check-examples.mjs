@@ -35,8 +35,11 @@ function reportManualExamples(files) {
   for (const file of files) {
     const { text, body, tree } = readPage(file);
     const headerLines = text.slice(0, text.length - body.length).split('\n').length - 1;
+    const examples = [];
+    collectRunnableExamples(tree, file, examples);
+    const executed = new Set(examples.flatMap(({ sources }) => sources.map(({ line }) => line)));
     const unregistered = collectNodes(tree, (block) => block.type === 'code' &&
-      ['go', 'xgo'].includes(block.lang) && !exampleFilename(block));
+      ['go', 'xgo'].includes(block.lang) && !executed.has(block.position.start.line));
     if (unregistered.length) {
       const lines = unregistered.map((block) => headerLines + block.position.start.line);
       console.log(`- \`${file}\` · lines ${lines.join(', ')}`);
@@ -79,7 +82,7 @@ function collectRunnableExamples(tree, page, examples) {
       if (filename && !isManualExample(block)) {
         if (!validExampleFilename(filename)) throw new Error(`${page}: example filename must be a safe relative Go or XGo path`);
         if (sources.some((source) => source.title === filename)) duplicateFilenames.add(filename);
-        sources.push({ title: filename, value: block.value });
+        sources.push({ title: filename, value: block.value, line: block.position.start.line });
       }
       if (block.type !== 'code' || block.lang !== 'text' || !sources.length) continue;
       if (!sources.some((source) => source.title.endsWith('.xgo'))) {
