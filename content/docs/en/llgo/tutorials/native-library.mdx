@@ -26,7 +26,7 @@ The project will have three files.
 
 Save the Go program as `main.go`.
 
-```go title="main.go" verify="manual"
+```go title="main.go" verify="llgo build -o hello . && ./hello"
 package main
 
 import (
@@ -46,7 +46,7 @@ func main() {
 
 Save the native implementation as `_wrap/add.c`.
 
-```c title="_wrap/add.c" verify="manual"
+```c title="_wrap/add.c" verify="llgo build -o hello . && ./hello"
 #include <stdint.h>
 
 int32_t add32(int32_t a, int32_t b) {
@@ -57,6 +57,8 @@ int32_t add32(int32_t a, int32_t b) {
 The bodyless Go declaration refers to the `add32` symbol defined in `add.c`. The `C.` prefix selects the C calling convention. The C function takes two `int32_t` values and returns an `int32_t`, so the Go declaration uses `int32` for both parameters and the return value. Those types are part of the application binary interface (ABI), the rules the two languages follow to pass values at runtime. Go type checking cannot verify the C signature.
 
 ## Build and run
+
+If the linker needs the path to the Boehm garbage collector, set `LDFLAGS` as shown in [Compile your first Go program](/docs/llgo/getting-started/first-program).
 
 ```sh
 llgo build -o hello .
@@ -77,7 +79,7 @@ const LLGoFiles = "_wrap/add.c;_wrap/format.c"
 
 In `main.go`, change the `LLGoFiles` value to `"_wrap/add.cpp"`. Save the following code as `_wrap/add.cpp` and leave the Go declaration as written.
 
-```cpp title="_wrap/add.cpp" verify="manual"
+```cpp title="_wrap/add.cpp" verify="llgo build -o hello . && ./hello"
 #include <stdint.h>
 
 namespace {
@@ -95,16 +97,52 @@ Run `llgo build -o hello .` and `./hello` again. The program still prints `42`. 
 
 ## Add a native dependency
 
-Put options for compiling a wrapper before the colon in `LLGoFiles`. If the wrapper calls an external library, provide linker flags separately. LLGo’s own libffi binding uses `LLGoFiles` for header search paths and `LLGoPackage` for the link options.
+Call the C++ helper through libffi, a library for calling functions from a runtime description of their signature. On macOS or Linux, install libffi's headers and library for your target along with `pkg-config`. Run `pkg-config --cflags --libs libffi` to check that it can find libffi's build metadata.
 
-```go title="main.go" verify="manual"
+Replace the `LLGoFiles` declaration in `main.go` with the following constants. Keep the rest of the Go program unchanged.
+
+```go title="main.go" verify="llgo build -o hello . && ./hello"
 const (
 	LLGoPackage = "link: $(pkg-config --libs libffi); -lffi"
-	LLGoFiles   = "$(pkg-config --cflags libffi): _wrap/libffi.c"
+	LLGoFiles   = "$(pkg-config --cflags libffi): _wrap/addffi.cpp"
 )
 ```
 
-The `LLGoFiles` flags can use literal options or a whitelisted `$(pkg-config ...)` or `$(llvm-config ...)` substitution. In the `LLGoPackage` declaration above, LLGo uses the options from `pkg-config --libs libffi` when the command returns flags and falls back to `-lffi` otherwise.
+Save the new wrapper as `_wrap/addffi.cpp`. It asks libffi to call `sum` with two signed 32-bit integers and stores the result in libffi's register-sized return buffer.
+
+```cpp title="_wrap/addffi.cpp" verify="llgo build -o hello . && ./hello"
+#include <ffi.h>
+#include <stdint.h>
+
+extern "C" {
+static int32_t sum(int32_t a, int32_t b) {
+    return a + b;
+}
+
+int32_t add32(int32_t a, int32_t b) {
+    ffi_cif call;
+    ffi_type *types[] = {&ffi_type_sint32, &ffi_type_sint32};
+    if (ffi_prep_cif(&call, FFI_DEFAULT_ABI, 2, &ffi_type_sint32, types) != FFI_OK) {
+        return -1;
+    }
+    void *values[] = {&a, &b};
+    ffi_sarg result = 0;
+    ffi_call(&call, FFI_FN(sum), &result, values);
+    return static_cast<int32_t>(result);
+}
+}
+```
+
+```sh
+llgo build -o hello .
+./hello
+```
+
+```text
+42
+```
+
+`LLGoFiles` uses `pkg-config --cflags libffi` for compiler options such as header search paths. In `LLGoPackage`, LLGo uses the first alternative that produces link arguments. It uses `-lffi` if `pkg-config --libs libffi` produces no arguments. See [Supply compiler flags](/docs/llgo/reference-and-internals/native-files#supply-compiler-flags).
 
 ## Troubleshoot the build
 
