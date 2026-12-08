@@ -40,6 +40,7 @@ import { getMDXComponents, useMDXComponents } from '@/components/mdx';
 import { ContentPageFooter } from '@/components/docs-page';
 import { SiteProvider } from '@/components/site-provider';
 import manifest from '@/content/sources.json';
+import { homeSceneMotion, homeScenarios } from '@/lib/home-scenarios';
 import { getLayoutTabs } from 'fumadocs-ui/layouts/shared';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { flattenTree } from 'fumadocs-core/page-tree';
@@ -92,6 +93,34 @@ function expectDesktopSidebar(html: string, locale: 'en' | 'zh-CN') {
     .find((tag) => tag.includes(`aria-label="${collapseLabel}"`));
   expect(button).toContain(`aria-controls="${sidebarId}"`);
   expect(button).toContain('aria-expanded="true"');
+}
+
+function expectHomeLinks(html: string, locale: Locale) {
+  const docs = locale === 'en' ? '/docs' : '/zh-CN/docs';
+  const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+  const navigation = [...header.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, contents]) => [
+    attrs.match(/\bhref="([^"]+)"/)?.[1],
+    attrs.match(/\baria-label="([^"]+)"/)?.[1] ?? contents.replace(/<[^>]+>/g, ''),
+  ]);
+  expect(navigation).toEqual(expect.arrayContaining([
+    [homePaths[locale], 'XGo'], [docs, locale === 'en' ? 'Docs' : '文档'],
+    [siteRepositoryUrl, 'GitHub'], ['https://discord.gg/mYjWCJDcAr', 'Discord'], ['https://x.com/xgodev', 'X'],
+  ]));
+  const allowed = new Set([
+    homePaths[locale], locale === 'en' ? '/changelog' : '/zh-CN/changelog',
+    ...source.getPages(locale).map((page) => page.url),
+    'https://play.xgo.dev/', 'https://x.qiniu.com/project/Waiting/xgo-home-demo', 'https://repl.xgo.dev/', 'https://x.com/xgodev',
+    'https://discord.gg/mYjWCJDcAr', upstreamUrl, siteRepositoryUrl,
+  ]);
+  const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(([, href]) => href);
+  expect(links).toEqual(expect.arrayContaining([
+    docs, docs + '/getting-started/installation', docs + '/llgo/tutorials/analyze-measurements',
+    docs + '/xbuilder', 'https://x.qiniu.com/project/Waiting/xgo-home-demo',
+  ]));
+  for (const href of links) {
+    if (href.startsWith('#')) expect(html).toContain(`id="${href.slice(1)}"`);
+    else expect(allowed.has(href), href).toBe(true);
+  }
 }
 
 function expectSiteFooter(html: string, locale: Locale, hasPagination = false) {
@@ -340,55 +369,53 @@ describe('site navigation and metadata', () => {
     expectSiteFooter(await renderPage(page, path, HomeLayout), locale);
   });
 
-  const externalLinks = new Set(['https://play.xgo.dev/', 'https://github.com/goplus/xgo', 'https://discord.gg/mYjWCJDcAr']);
-
-  it('renders the actual home page with a visible program and working documentation links', async () => {
-    const html = renderToStaticMarkup(await HomePage(pageProps('en')));
-    expect(html).toContain('Code for engineering with XGo');
-    expect(html).toContain('Compare with Go');
-    expect(html).toContain('Expected output');
-    expect(html).toContain('strings.ToUpper(name)');
-    const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map((match) => match[1]);
-    expect(links).toContain('/docs/getting-started/installation');
-    expect(links).toContain('/docs');
-    const pages = new Set(source.getPages('en').map((page) => page.url));
-    for (const link of links) {
-      if (link.startsWith("#")) expect(html).toContain('id="' + link.slice(1) + '"');
-      else if (link.startsWith("https://")) expect(externalLinks.has(link)).toBe(true);
-      else expect(pages.has(link), link).toBe(true);
+  it('staggers the letters across frames and leaves each settled headline time to read', () => {
+    const { intervalMs, springMs, enterDelayMs, exitDelayMs } = homeSceneMotion;
+    const frameMs = 1000 / 60;
+    for (const delay of [enterDelayMs, exitDelayMs]) {
+      expect(delay(1) - delay(0)).toBeGreaterThan(frameMs);
     }
-    const homeMetadata = await generateHomeMetadata(pageProps('en'));
-    expect(homeMetadata.alternates?.canonical).toBe('/');
-    expect(homeMetadata.alternates?.languages).toMatchObject({ en: '/', 'zh-CN': '/zh-CN' });
+    for (const scene of homeScenarios) {
+      for (const title of [scene.en.tab, scene['zh-CN'].word]) {
+        const last = Array.from(title).length - 1;
+        // Even the shortest label should still be rolling at the half-second mark.
+        const settledAt = springMs + Math.max(exitDelayMs(last), enterDelayMs(last));
+        expect(settledAt, title).toBeGreaterThan(500);
+        expect(intervalMs - settledAt, title).toBeGreaterThanOrEqual(2_500);
+      }
+    }
   });
 
-  it('renders the Chinese home page with localized metadata and documentation links', async () => {
-    const page = await HomePage(pageProps('zh-CN'));
-    const html = await renderPage(page, '/zh-CN', HomeLayout);
-    expect(html).toContain('<html lang="zh-CN"');
-    expect(html).toContain('安装 XGo');
+  it.each(['en', 'zh-CN'] as const)('renders the localized home page, examples and navigation in %s', async (locale) => {
+    const zh = locale === 'zh-CN';
+    const home = zh ? '/zh-CN' : '/';
+    const html = await renderPage(await HomePage(pageProps(locale)), home, HomeLayout);
+    expectSiteFooter(html, locale);
+    expectHomeLinks(html, locale);
+    expect(html).toContain(`<html lang="${locale}"`);
     expect(html).toContain('href="#main-content"');
-    expectSiteFooter(html, 'zh-CN');
-    expect(html).toContain('aria-label="展开或收起菜单"');
-    const pages = new Set(source.getPages('zh-CN').map((page) => page.url));
-    const links = renderToStaticMarkup(page).matchAll(/<a\b[^>]*\bhref="([^"]+)"/g);
-    for (const [, link] of links) {
-      if (link.startsWith("#")) expect(html).toContain('id="' + link.slice(1) + '"');
-      else if (link.startsWith("https://")) expect(externalLinks.has(link)).toBe(true);
-      else expect(pages.has(link), link).toBe(true);
+    expect(html).toContain(`aria-label="${zh ? '展开或收起菜单' : 'Toggle Menu'}"`);
+    expect(html).toContain(`aria-label="${zh ? '用 XGo 开发工程项目' : 'XGo for Engineering'}"`);
+    expect([...html.matchAll(/<button[^>]*role="tab"[^>]*>([^<]+)<\/button>/g)].map(([, label]) => label))
+      .toEqual(zh ? ['工程项目', '数据科学', 'STEM 与游戏'] : ['Engineering', 'Data Science', 'STEM &amp; Games']);
+    const labels = zh
+      ? ['安装 XGo', '文件名如何决定代码的用途？', '算术平均值', '示例输出', '配置 XGo 与 Python 环境', '角色位移', '查看游戏源码', '预期输出']
+      : ['Install XGo', 'What does the filename do?', 'Arithmetic mean', 'Demo output', 'Set up XGo with Python', 'Sprite movement', 'View game source', 'Expected output'];
+    for (const label of labels) expect(html).toContain(label);
+    expect(html.match(zh ? / 运行<\/button>/g : / Run<\/button>/g)).toHaveLength(2);
+    for (const text of ['XGo := C * Go * Python * JavaScript + Scratch', 'strings.ToUpper(name)', 'statistics.mean(list)', 'sum/float64(len(values))', '/home/game.webp']) {
+      expect(html).toContain(text);
     }
-    const chineseHomeMetadata = await generateHomeMetadata(pageProps('zh-CN'));
-    expect(chineseHomeMetadata.alternates?.canonical).toBe('/zh-CN');
-    expect(chineseHomeMetadata.alternates?.languages).toMatchObject({ en: '/', 'zh-CN': '/zh-CN' });
-  });
-
-  it('renders the root and home layouts with English metadata and the skip link', async () => {
-    const html = await renderPage(await HomePage(pageProps('en')), '/', HomeLayout);
-    expect(html).toContain('<html lang="en"');
-    expect(html).toContain('href="#main-content"');
-    expect(html).toContain('id="main-content"');
-    expectSiteFooter(html, 'en');
-    expect(html).toContain('aria-label="Toggle Menu"');
+    expect(html.match(zh ? /对照 Go 版本/g : /Compare with Go/g)).toHaveLength(2);
+    expect(html.match(/<textarea\b/g)).toHaveLength(1);
+    for (const label of ['Calf.spx', 'get.yap', 'hello_cmd.gox', ...['SPX', 'YAP', 'Cobra'].map(name => name + ' · xgo_autogen.go')]) {
+      const start = html.indexOf(`aria-label="${label}"><code>`);
+      expect(start, label).toBeGreaterThan(-1);
+      expect(html.slice(start, html.indexOf('</code>', start)), label).toContain('data-syntax="token-');
+    }
+    const metadata = await generateHomeMetadata(pageProps(locale));
+    expect(metadata.alternates?.canonical).toBe(home);
+    expect(metadata.alternates?.languages).toMatchObject({ en: '/', 'zh-CN': '/zh-CN' });
   });
 
   it('provides a recovery link on the actual 404 page', () => {
