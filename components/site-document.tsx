@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { i18n } from '@/lib/shared';
+import { SiteStyleScript } from './site-style';
 import { SiteProvider } from './site-provider';
 
 export function SiteDocument({ translatedPaths, children }: {
@@ -14,6 +15,7 @@ export function SiteDocument({ translatedPaths, children }: {
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
+        <SiteStyleScript />
         <SiteProvider locale={locale} translatedPaths={translatedPaths}>{children}</SiteProvider>
       </body>
     </html>

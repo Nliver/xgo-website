@@ -8,11 +8,10 @@ export function baseOptions(locale: 'en' | 'zh-CN' = 'en'): BaseLayoutProps {
   return {
     nav: {
       title: (
-        <span className="brand-mark">
-          <XGoLogo className="shrink-0" />
+        <>
+          <XGoLogo className="brand-mark shrink-0" />
           <span className="sr-only">XGo</span>
-          <span className="brand-mark__suffix">{chinese ? '文档' : 'Documentation'}</span>
-        </span>
+        </>
       ),
       url: chinese ? '/zh-CN' : '/',
     },
