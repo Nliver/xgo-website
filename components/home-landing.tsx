@@ -1,117 +1,100 @@
 'use client';
 
-import { ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, ChartNoAxesColumn, Gamepad2, Pause, Play } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Pause, Play } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
-import { XGoMark } from './xgo-logo';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { gameProject, homeSceneMotion, homeScenarios, type HomeLocale } from '@/lib/home-scenarios';
+import { GameWorkbench } from './home-previews';
 import { HomeWordRoll } from './home-word-roll';
 import { RunnableXGo } from './runnable-xgo';
-import { homeScenarios, type HomeLocale } from '@/lib/home-scenarios';
 
-const icons = [Braces, ChartNoAxesColumn, Gamepad2];
-const motionQuery = '(prefers-reduced-motion: reduce)';
-function watchMotion(changed: () => void) {
-  const media = matchMedia(motionQuery);
-  media.addEventListener('change', changed);
-  return () => media.removeEventListener('change', changed);
-}
-
-export function HomeLanding({ locale, prefix }: { locale: HomeLocale; prefix: string }) {
-  const cn = locale === 'zh-CN';
+export function HomeLanding({ locale, docs }: { locale: HomeLocale; docs: string }) {
+  const zh = locale === 'zh-CN';
   const [active, setActive] = useState(0);
   const [cycling, setCycling] = useState(true);
-  const [hovered, setHovered] = useState(false);
   const hero = useRef<HTMLElement>(null);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const reduced = useSyncExternalStore(watchMotion, () => matchMedia(motionQuery).matches, () => false);
-  const words = homeScenarios.map(scene => scene[locale].word);
-  const scene = homeScenarios[active];
+  const words = homeScenarios.map(scene => ({ id: scene.id, text: zh ? scene['zh-CN'].word : scene.en.tab }));
+  const lead = zh ? '用 XGo' : 'XGo for';
+  const cycleLabel = cycling
+    ? (zh ? '暂停自动切换' : 'Pause rotation')
+    : (zh ? '继续自动切换' : 'Resume rotation');
 
   useEffect(() => {
-    if (!cycling || hovered || reduced) return;
-    const timer = window.setInterval(() => {
-      const bounds = hero.current?.getBoundingClientRect();
-      if (document.hidden || !bounds || bounds.bottom < 140 || bounds.top >= window.innerHeight) return;
-      setActive(value => (value + 1) % homeScenarios.length);
-    }, 8000);
+    if (!cycling) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const timer = setInterval(() => {
+      const section = hero.current;
+      if (document.hidden || motion.matches || !section) return;
+      const bounds = section.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < innerHeight) {
+        setActive(index => (index + 1) % homeScenarios.length);
+      }
+    }, homeSceneMotion.intervalMs);
     return () => clearInterval(timer);
-  }, [cycling, hovered, reduced]);
+  }, [cycling]);
 
-  function keySelect(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const last = homeScenarios.length - 1;
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const tabs = event.currentTarget.parentElement!.querySelectorAll('button');
     const next: Record<string, number> = {
-      ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last,
+      ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length,
+      Home: 0, End: tabs.length - 1,
     };
     if (!(event.key in next)) return;
     event.preventDefault();
-    setCycling(false);
+    tabs[next[event.key]].focus();
     setActive(next[event.key]);
-    tabs.current[next[event.key]]?.focus();
   }
 
   return (
-    <section className="home-hero home-inner" ref={hero} aria-labelledby="home-title" data-scene={scene.id}
-      onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }}
-      onPointerLeave={() => setHovered(false)}
-      onFocusCapture={event => { if (!event.target.closest('[data-cycle]')) setCycling(false); }}>
+    <section className="home-hero home-inner" ref={hero} data-scene={homeScenarios[active].id} aria-labelledby="home-title"
+      onFocusCapture={event => { if (!event.target.closest('.hero-cycle')) setCycling(false); }}>
       <div className="hero-intro">
-        <p className="home-kicker"><span className="language-mark" aria-hidden="true"><XGoMark /></span>
-          {cn ? 'XGo 编程语言' : 'The XGo programming language'}
-        </p>
-        <p className="home-equation" aria-label="XGo equals C times Go times Python times JavaScript and TypeScript plus Scratch">
-          <strong>XGo</strong><span aria-hidden="true"> := </span><span>C</span><b aria-hidden="true"> * </b><span>Go</span><b aria-hidden="true"> * </b><span>Python</span><b aria-hidden="true"> * </b><span>JavaScript</span><b aria-hidden="true"> + </b><span>Scratch</span>
-        </p>
-        <h1 id="home-title" aria-label={cn ? '立刻为' + words[active] + '编程' : 'Code for ' + words[active] + ' with XGo'}>
-          <span>{cn ? '立刻为' : 'Code for'}</span>
-          <span className="hero-word"><HomeWordRoll words={words} active={active} /></span>
-          {cn && <span>编程。</span>}
+        <p className="home-equation"><code>XGo := C * Go * Python * JavaScript + Scratch</code></p>
+        <h1 id="home-title" aria-label={lead + ' ' + words[active].text}>
+          {lead}<br /><HomeWordRoll words={words} active={active} />
         </h1>
-        <p className="hero-lede">{cn
-          ? 'XGo 是一种读起来像日常英语的编程语言，同时可以调用 C/C++、Go、Python 和 JavaScript/TypeScript 的资产。'
-          : 'XGo is a programming language that reads like plain English. It also lets you use assets from C/C++, Go, Python, and JavaScript/TypeScript.'}</p>
-        <p className="hero-vision">{cn ? '让每个人都能成为世界的创造者。' : 'Our vision is to enable everyone to become a builder of the world.'}</p>
+        <p className="hero-lede">{homeScenarios[active][locale].lede}</p>
         <div className="hero-actions">
-          <Link className="home-install" href={prefix + '/docs/getting-started/installation'}>
-            <ArrowDownToLine size={17} aria-hidden="true" />{cn ? '安装 XGo' : 'Install XGo'}
-          </Link>
-          <a className="home-link" href="https://play.xgo.dev/">Playground <ArrowUpRight size={16} aria-hidden="true" /></a>
-          <Link className="home-link" href={prefix + '/docs'}>{cn ? '读文档' : 'Read the docs'} <ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link className="home-install" href={docs + '/getting-started/installation'}><ArrowDownToLine size={17} />{zh ? '安装 XGo' : 'Install XGo'}</Link>
+          <Link className="home-docs" href={docs}>{zh ? '阅读文档' : 'Read the docs'} <ArrowRight size={16} /></Link>
+          <a href="https://play.xgo.dev/">{zh ? '在线试用' : 'Playground'} ↗</a>
         </div>
       </div>
-      <div className="hero-switch">
-        <div className="hero-tabs" role="tablist" aria-label={cn ? '选择应用场景' : 'Choose a scenario'}>
-          {homeScenarios.map((item, index) => {
-            const Icon = icons[index];
-            return <button key={item.id} ref={el => { tabs.current[index] = el; }} id={'tab-' + item.id}
-              type="button" role="tab" aria-controls={'panel-' + item.id} aria-selected={index === active}
-              tabIndex={index === active ? 0 : -1} onKeyDown={event => keySelect(event, index)}
-              onClick={() => { setCycling(false); setActive(index); }}>
-              <Icon size={15} aria-hidden="true" />{item[locale].tab}
-            </button>;
-          })}
+      <div className="hero-demo">
+        <div className="hero-switch">
+          <div role="tablist" aria-label={zh ? '示例场景' : 'Examples'}>
+            {homeScenarios.map((item, index) => (
+              <button key={item.id} id={'tab-' + item.id} role="tab" aria-selected={active === index}
+                aria-controls={'panel-' + item.id} tabIndex={active === index ? 0 : -1}
+                onKeyDown={event => navigate(event, index)} onClick={() => { setCycling(false); setActive(index); }}>
+                {item[locale].tab}
+              </button>
+            ))}
+          </div>
+          <button className="hero-cycle" aria-label={cycleLabel} title={cycleLabel} onClick={() => setCycling(!cycling)}>
+            {cycling ? <Pause size={15} /> : <Play size={15} />}
+          </button>
         </div>
-        {!reduced && <button type="button" data-cycle="" className="hero-cycle" onClick={() => setCycling(!cycling)}
-          aria-label={cycling ? (cn ? '暂停场景轮播' : 'Pause scenario rotation') : (cn ? '播放场景轮播' : 'Play scenario rotation')}
-          title={cycling ? (cn ? '暂停轮播' : 'Pause rotation') : (cn ? '播放轮播' : 'Play rotation')}>
-          {cycling ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-        </button>}
+        {homeScenarios.map((item, index) => (
+          <div className="hero-panel" key={item.id} role="tabpanel" inert={index !== active} id={'panel-' + item.id} aria-labelledby={'tab-' + item.id}
+            onPointerDownCapture={() => setCycling(false)}>
+            <figure className="hero-plate">
+              <Image src={'/home/' + item.id + '.webp'} alt="" width={1280} height={372}
+                loading="eager" fetchPriority={index === 0 ? 'high' : 'auto'} unoptimized />
+              <figcaption>{item[locale].caption}</figcaption>
+            </figure>
+            {item.id === 'game'
+              ? <GameWorkbench locale={locale} selected={index === active} onStart={() => setCycling(false)} />
+              : <RunnableXGo initialSource={item.source} locale={locale} workbench={{ ...item, active: index === active }} />}
+            <div className="lab-caption">
+              <p>{item[locale].hint}</p>
+              <Link href={docs + item.href}>{item[locale].link} →</Link>
+              {item.id === 'game' && <a href={'https://x.qiniu.com/project/' + gameProject}>{zh ? '查看游戏源码' : 'View game source'} ↗</a>}
+            </div>
+          </div>
+        ))}
       </div>
-      {homeScenarios.map((item, index) => (
-        <div key={item.id} className="hero-lab" role="tabpanel" id={'panel-' + item.id} aria-labelledby={'tab-' + item.id} hidden={active !== index}>
-          <div className="hero-plate">
-            <Image src={'/home/' + item.id + '.webp'} alt="" width={640} height={186}
-              loading={index === 0 ? 'eager' : 'lazy'} unoptimized />
-            <div className="plate-caption"><span>{item[locale].plate}</span><strong>{item[locale].symbol}</strong></div>
-          </div>
-          <RunnableXGo initialSource={item.source} locale={locale}
-            workbench={{ filename: item.filename, expected: item.expected, go: item.go, active: index === active }} />
-          <div className="lab-caption">
-            <p>{item[locale].description}</p>
-            <Link href={prefix + item.href}>{item[locale].link}<ArrowRight size={14} aria-hidden="true" /></Link>
-          </div>
-        </div>
-      ))}
     </section>
   );
 }

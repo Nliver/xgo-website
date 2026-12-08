@@ -1,72 +1,92 @@
+import { Cpu, Gamepad2, PencilRuler, Terminal } from 'lucide-react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, AudioLines, Boxes, Braces, Cpu, Gamepad2, PencilRuler, Terminal } from 'lucide-react';
+import { homeClassfiles } from '@/lib/home-classfiles';
 import type { HomeLocale } from '@/lib/home-scenarios';
+import { highlightRunnableXGo } from '@/lib/runnable-xgo-highlight';
+import { SourceBlock } from './syntax-tokens';
+
+const classfileExamples = homeClassfiles.map(example => ({
+  ...example,
+  source: highlightRunnableXGo(example.source),
+  generated: highlightRunnableXGo(example.generated, 'go'),
+}));
 
 const projects = [
-  { name: 'LLGo', slug: 'llgo', icon: Cpu, en: ['LLVM compiler', 'Use C libraries and call Python from Go.'], zh: ['LLVM 编译器', '在 Go 里复用 C 库、调用 Python。'] },
-  { name: 'SPX', slug: 'spx', icon: Gamepad2, en: ['2D game engine', 'Give sprites scripts, events and messages.'], zh: ['2D 游戏引擎', '用脚本、事件和消息驱动精灵。'] },
-  { name: 'XBuilder', slug: 'xbuilder', icon: PencilRuler, en: ['Browser editor', 'Build and preview an SPX game in your browser.'], zh: ['浏览器编辑器', '在网页上搭建和预览 SPX 游戏。'] },
-  { name: 'iXGo', slug: 'ixgo', icon: Terminal, en: ['Go & XGo interpreter', 'Evaluate Go and XGo interactively in a REPL.'], zh: ['Go 与 XGo 解释器', '在交互式命令行里求值和试验。'] },
-] as const;
+  { name: 'LLGo', icon: Cpu, en: 'Compile Go with LLVM and call C or Python libraries.', 'zh-CN': '用 LLVM 编译 Go 程序，调用 C 或 Python 库。' },
+  { name: 'SPX', icon: Gamepad2, en: 'Build 2D games with sprites, events, and messages.', 'zh-CN': '用角色、事件和消息编写 2D 游戏。' },
+  { name: 'XBuilder', icon: PencilRuler, en: 'Edit and play an SPX game in your browser.', 'zh-CN': '在浏览器里编辑并试玩 SPX 游戏。' },
+  { name: 'iXGo', icon: Terminal, en: 'Try Go and XGo expressions in an interactive shell.', 'zh-CN': '在命令行输入 Go 或 XGo 表达式，即可查看结果。' },
+];
 
-export function HomeSections({ locale, prefix }: { locale: HomeLocale; prefix: string }) {
+export function HomeSections({ locale, docs }: { locale: HomeLocale; docs: string }) {
   const zh = locale === 'zh-CN';
-  const docs = prefix + '/docs';
-  const principles = [
-    { icon: Braces, title: zh ? '从一句指令开始' : 'Start with a command', body: zh ? '写下 println "Hello world" 就能运行第一个程序。' : 'A first program can be as short as println "Hello world".', href: '/getting-started/hello-world' },
-    { icon: AudioLines, title: zh ? '用领域的词写代码' : 'Use the words of a field', body: zh ? '在 SPX 里，用 say 让角色说话，用 broadcast 传递消息。' : 'In SPX, say gives a sprite a voice and broadcast sends a message.', href: '/toolchain/classfiles' },
-    { icon: Boxes, title: zh ? '逐步接入 Go' : 'Grow into a Go project', body: zh ? '保留已有的 Go 包，在同一个目录写下第一份 XGo 源码。' : 'Keep your Go packages. Add an XGo file when a task calls for it.', href: '/interoperability/go' },
-  ];
-
   return (
     <>
-      <nav className="home-index home-inner" aria-label={zh ? '首页目录' : 'On this page'}>
-        <span>{zh ? '本页导览' : 'On this page'}</span>
-        <a href="#language">{zh ? '语言设计' : 'Language design'}</a>
-        <a href="#go">{zh ? 'Go 互操作' : 'Go interoperability'}</a>
-        <a href="#ecosystem">{zh ? '生态工具' : 'Ecosystem'}</a>
-      </nav>
-      <section className="home-band" id="language">
-        <div className="home-inner">
-          <div className="section-cap"><p>{zh ? '语言设计' : 'Language design'}</p>
-            <Link href={docs + '/concepts/why-xgo'}>{zh ? '为什么设计 XGo' : 'Why XGo exists'} <ArrowRight size={15} /></Link>
+      <section className="home-inner home-section classfile-section" id="classfiles">
+        <header>
+          <div>
+            <p className="home-section__eyebrow">{zh ? '类文件 · Classfiles' : 'Classfiles'}</p>
+            <h2>{zh ? '文件名如何决定代码的用途？' : 'What does the filename do?'}</h2>
           </div>
-          <h2>{zh ? '代码可以读起来像指令。' : 'Code that reads like instructions.'}</h2>
-          <div className="principles">
-            {principles.map(({ icon: Icon, title, body, href }) => <Link key={href} href={docs + href}>
-              <Icon aria-hidden="true" /><h3>{title}</h3><p>{body}</p>
-            </Link>)}
-          </div>
+          <Link href={docs + '/toolchain/classfiles'}>{zh ? '阅读类文件指南' : 'Read the classfile guide'} →</Link>
+        </header>
+        <p className="classfile-intro">{zh
+          ? '在 XGo 项目中，类框架用文件名来识别角色、路由或命令。你写下它要做的事，XGo 生成对应的 Go 类型和入口，框架负责注册并运行它。'
+          : 'An XGo class framework uses the filename to recognize a sprite, a route, or a command. You write its behavior. XGo generates the Go type and entry point so the framework can register and run it.'}</p>
+        <ol className="classfile-flow" aria-label={zh ? '类文件的工作过程' : 'How a classfile runs'}>
+          {(zh
+            ? ['匹配文件名或后缀', '找到框架和基类', '生成 Go 类型和入口', '框架注册并调用']
+            : ['Match the filename', 'Find the framework and base type', 'Generate the Go type and entry point', 'Register and run']).map(step =>
+            <li key={step}>{step}</li>)}
+        </ol>
+        <div className="classfile-grid">
+          {classfileExamples.map(({ framework, href, file, source, generated, ...translations }) => {
+            const copy = translations[locale];
+            return (
+              <article className="classfile-card" key={file}>
+                <div className="classfile-card__heading">
+                  <Link className="classfile-card__eyebrow" href={docs + href}>{framework} ↗</Link>
+                  <h3>{copy.title}</h3>
+                </div>
+                <dl>
+                  <dt>{zh ? '你写的文件' : 'Your file'}</dt>
+                  <dd className="classfile-card__source">
+                    <code>{file}</code>
+                    <SourceBlock label={file} code={source} />
+                  </dd>
+                  <dt>{zh ? '文件的角色' : 'File role'}</dt>
+                  <dd>{copy.role}</dd>
+                  <dt>{zh ? '框架做什么' : 'Framework behavior'}</dt>
+                  <dd>{copy.wiring}</dd>
+                  <dt>{zh ? '运行结果' : 'Result'}</dt>
+                  <dd>{copy.result}</dd>
+                </dl>
+                <details>
+                  <summary>{zh ? '查看生成的 Go 代码' : 'View generated Go'}</summary>
+                  <SourceBlock label={framework + ' · xgo_autogen.go'} code={generated} />
+                </details>
+              </article>
+            );
+          })}
         </div>
       </section>
-      <section className="home-interop home-inner" id="go">
-        <div className="interop-intro">
-          <p className="home-kicker">{zh ? 'Go 互操作' : 'Go interoperability'}</p>
-          <h2>{zh ? <>两种语言，<br />同一个包。</> : <>Two languages.<br />One package.</>}</h2>
-          <p>{zh ? 'XGo 调用 Go 的 p，p 再调回 XGo 的 sayMix。两个文件放在同一目录，用一条命令运行。' : 'XGo calls p in the Go file. That function calls sayMix back in XGo. Put the files in one directory and run them together.'}</p>
-          <Link className="home-link" href={docs + '/interoperability/go'}>{zh ? '打开完整项目' : 'Open the mixed project'} <ArrowRight size={16} /></Link>
-        </div>
-        <figure className="mixed-package">
-          <figcaption><Boxes size={17} aria-hidden="true" /> mixgo/</figcaption>
-          <div className="mixed-files">
-            <div><h3><i />b.xgo</h3><pre tabIndex={0} aria-label="b.xgo"><code>{'func sayMix() {\n    println "Mix Go and XGo"\n}\n\np "world"'}</code></pre></div>
-            <div><h3><i />a.go</h3><pre tabIndex={0} aria-label="a.go"><code>{'package main\nimport "fmt"\n\nfunc p(a interface{}) {\n    sayMix()\n    fmt.Println("Hello,", a)\n}'}</code></pre></div>
+      <section className="home-inner home-section" id="ecosystem">
+        <header>
+          <div>
+            <p className="home-section__eyebrow">{zh ? '从语言到工具' : 'From language to tools'}</p>
+            <h2>{zh ? 'XGo 生态工具' : 'The XGo ecosystem'}</h2>
           </div>
-          <div className="mixed-result"><code>$ xgo run .</code><samp>{'Mix Go and XGo\nHello, world'}</samp></div>
-        </figure>
-      </section>
-      <section className="home-ecosystem home-inner" id="ecosystem">
-        <div className="section-cap"><p>{zh ? 'XGo 生态' : 'The XGo ecosystem'}</p>
-          <Link href={docs + '/ecosystem'}>{zh ? '生态文档' : 'Ecosystem docs'} <ArrowRight size={15} /></Link>
+          <Link href={docs + '/ecosystem'}>{zh ? '浏览生态文档' : 'Explore the tools'} →</Link>
+        </header>
+        <div className="home-grid project-list">
+          {projects.map(({ name, icon: Icon, ...copy }) => (
+            <Link key={name} href={docs + '/' + name.toLowerCase()}>
+              <Icon size={26} strokeWidth={1.5} />
+              <h3>{name}</h3>
+              <p>{copy[locale]}</p>
+            </Link>
+          ))}
         </div>
-        <h2>{zh ? '选择你的工具。' : 'Choose your tools.'}</h2>
-        <div className="project-list">{projects.map(({ icon: Icon, name, slug, en, zh: chinese }) => {
-          const [kind, description] = zh ? chinese : en;
-          return <Link href={docs + '/' + slug} key={slug} data-tool={slug}>
-            <div className="project-symbol"><Icon size={25} strokeWidth={1.5} aria-hidden="true" /></div>
-            <h3>{name}</h3><span>{kind}</span><p>{description}</p><ArrowUpRight size={18} aria-hidden="true" />
-          </Link>;
-        })}</div>
       </section>
     </>
   );
