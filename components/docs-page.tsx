@@ -44,6 +44,7 @@ export function DocumentationPage({ slug, locale }: { slug?: string[]; locale: '
     <DocsPage
       toc={page.data.toc}
       full={page.data.full}
+      footer={{ role: 'navigation', 'aria-label': chinese ? '文档翻页' : 'Document pagination' }}
       tableOfContent={page.data.toc.length > 0 ? {
         footer: (
           <div className="mt-2 shrink-0 border-t pt-2">

@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, AudioLines, Boxes, Braces, ChevronRight, Cpu, Gamepad2, PencilRuler, Terminal } from 'lucide-react';
-import { XGoMark } from './xgo-logo';
+import { ArrowRight, ArrowUpRight, AudioLines, Boxes, Braces, Cpu, Gamepad2, PencilRuler, Terminal } from 'lucide-react';
 import type { HomeLocale } from '@/lib/home-scenarios';
 
 const projects = [
@@ -69,23 +68,6 @@ export function HomeSections({ locale, prefix }: { locale: HomeLocale; prefix: s
           </Link>;
         })}</div>
       </section>
-      <footer className="home-footer">
-        <div className="home-inner footer-inner">
-          <div><div className="footer-brand"><XGoMark /><span>XGo</span></div><p className="home-kicker">{zh ? '开始使用' : 'Getting started'}</p><h2>{zh ? '写下你的第一个程序。' : 'Write your first program.'}</h2>
-            <Link className="home-install" href={docs + '/getting-started/installation'}>{zh ? '安装 XGo' : 'Install XGo'} <ArrowRight size={16} /></Link>
-            <p className="footer-note">{zh ? 'XGo 让每个人都能成为世界的创造者。' : 'XGo is designed for engineering, STEM education, and data science.'}</p>
-          </div>
-          <nav aria-label={zh ? '更多资源' : 'More resources'}>
-            {[
-              [zh ? '语言教程' : 'Language tour', docs + '/tutorials/language-tour'],
-              [zh ? '语言参考' : 'Language reference', docs + '/reference/language'],
-              [zh ? '发版日志' : 'Release notes', docs + '/versions/changelog'],
-              ['GitHub', 'https://github.com/goplus/xgo'],
-              ['Discord', 'https://discord.gg/mYjWCJDcAr'],
-            ].map(([title, href]) => <Link key={href} href={href}>{title}<ChevronRight size={14} aria-hidden="true" /></Link>)}
-          </nav>
-        </div>
-      </footer>
     </>
   );
 }

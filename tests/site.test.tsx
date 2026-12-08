@@ -3,8 +3,11 @@ import type { ReactNode } from 'react';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { PathnameContext, PathParamsContext, SearchParamsContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
 import RootLayout, { metadata as rootMetadata } from '@/app/layout';
+import LanguageLayout from '@/app/[lang]/layout';
 import HomeLayout from '@/app/[lang]/(home)/layout';
 import DocsLayout from '@/app/[lang]/docs/layout';
+import ChangelogPage from '@/app/[lang]/(home)/changelog/[[...page]]/page';
+import { EcosystemChangelogPage } from '@/components/ecosystem-changelog-page';
 import BlogPage, {
   generateMetadata as generateBlogMetadata,
   generateStaticParams as generateBlogStaticParams,
@@ -27,16 +30,16 @@ import { GET as getChineseImage, generateStaticParams as chineseImageParams } fr
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 import proxy, { config as proxyConfig } from '@/proxy';
+import * as releasePages from '@/lib/changelog-page';
 import { ecosystemRepositories, repositoryKey } from '@/lib/ecosystem-changelog';
 import { getBlogPosts, getDocsPageTree, source } from '@/lib/source';
 import { getPageEditUrl, getPageSources, siteRepositoryUrl, upstreamUrl } from '@/lib/upstream';
-import { appName, getPageImageUrl, siteOrigin } from '@/lib/shared';
+import { appName, getPageImageUrl, homePaths, siteOrigin } from '@/lib/shared';
 import { cn } from '@/lib/cn';
 import { getMDXComponents, useMDXComponents } from '@/components/mdx';
 import { ContentPageFooter } from '@/components/docs-page';
 import { SiteProvider } from '@/components/site-provider';
 import manifest from '@/content/sources.json';
-import { baseOptions } from '@/lib/layout.shared';
 import { getLayoutTabs } from 'fumadocs-ui/layouts/shared';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { flattenTree } from 'fumadocs-core/page-tree';
@@ -71,18 +74,8 @@ function renderSite(children: ReactNode, pathname: string, searchParams = new UR
 
 async function renderPage(children: ReactNode, pathname: string, Layout: typeof HomeLayout | typeof DocsLayout, searchParams?: URLSearchParams) {
   const section = await Layout({ ...pageProps(localeOf(pathname)), children });
-  return renderSite(await RootLayout({ children: section }), pathname, searchParams);
-}
-
-function expectFumadocsLayoutOptions(locale: 'en' | 'zh-CN') {
-  const options = baseOptions(locale);
-  expect(options.githubUrl).toBe(siteRepositoryUrl);
-  expect(options.nav?.url).toBe(locale === 'zh-CN' ? '/zh-CN' : '/');
-  expect(options.links).toEqual(expect.arrayContaining([
-    expect.objectContaining({ text: locale === 'zh-CN' ? '文档' : 'Docs', url: locale === 'zh-CN' ? '/zh-CN/docs' : '/docs' }),
-    expect.objectContaining({ label: 'Discord', url: 'https://discord.gg/mYjWCJDcAr', type: 'icon' }),
-    expect.objectContaining({ label: 'X', url: 'https://x.com/xgodev', type: 'icon' }),
-  ]));
+  const localized = await LanguageLayout({ children: section, params: Promise.resolve({ lang: localeOf(pathname) }) });
+  return renderSite(await RootLayout({ children: localized }), pathname, searchParams);
 }
 
 function expectDesktopSidebar(html: string, locale: 'en' | 'zh-CN') {
@@ -99,6 +92,20 @@ function expectDesktopSidebar(html: string, locale: 'en' | 'zh-CN') {
     .find((tag) => tag.includes(`aria-label="${collapseLabel}"`));
   expect(button).toContain(`aria-controls="${sidebarId}"`);
   expect(button).toContain('aria-expanded="true"');
+}
+
+function expectSiteFooter(html: string, locale: Locale, hasPagination = false) {
+  const chinese = locale === 'zh-CN';
+  const footers = [...html.matchAll(/<footer class="site-footer">([\s\S]*?)<\/footer>/g)];
+  expect(footers).toHaveLength(1);
+  const [footer] = footers;
+  expect(footer.index).toBeGreaterThan(html.lastIndexOf('</main>'));
+  expect(footer[1]).toContain(`href="${homePaths[locale]}"`);
+  expect(footer[1]).toContain(`href="${chinese ? '/zh-CN/changelog' : '/changelog'}"`);
+  expect(footer[1]).toContain(chinese ? '网站样式' : 'Site style');
+  expect(footer[1]).toMatch(/<button\b[^>]*aria-haspopup="dialog"[^>]*>/);
+  expect(footer[1]).toContain(chinese ? '样式 1 · 无衬线' : 'Style 1 · Sans serif');
+  expect(html.includes(`aria-label="${chinese ? '文档翻页' : 'Document pagination'}"`)).toBe(hasPagination);
 }
 
 describe('site navigation and metadata', () => {
@@ -136,20 +143,20 @@ describe('site navigation and metadata', () => {
     expect(push).toHaveBeenCalledExactlyOnceWith(destination);
   });
 
-  it('lists every article at /blog and keeps Blog out of the documentation sidebars', async () => {
-    const html = await renderPage(await BlogPage(pageProps('en')), '/blog', HomeLayout);
+  it.each(['en', 'zh-CN'] as const)('lists every blog article and keeps Blog out of the documentation sidebar in %s', async (locale) => {
+    const path = locale === 'en' ? '/blog' : '/zh-CN/blog';
+    const html = await renderPage(await BlogPage(pageProps(locale)), path, HomeLayout);
+    expectSiteFooter(html, locale);
     expect(html).toContain('<h1');
     expect(html).toContain('id="main-content"');
-    expect(html).not.toContain('aria-label="Collapse Sidebar"');
-    const posts = source.getPages('en').filter((page) => page.slugs[0] === 'blog' && page.slugs.length > 1);
+    expect(html).not.toContain(`aria-label="${locale === 'en' ? 'Collapse Sidebar' : '折叠侧栏'}"`);
+    const posts = source.getPages(locale).filter((page) => page.slugs[0] === 'blog' && page.slugs.length > 1);
     expect(posts.length).toBeGreaterThan(0);
     for (const post of posts) {
-      expect(post.url).toMatch(/^\/blog\//);
+      expect(post.url.startsWith(path + '/')).toBe(true);
       expect(html).toContain(`href="${post.url}"`);
     }
-    for (const locale of ['en', 'zh-CN']) {
-      expect(getDocsPageTree(locale).children.some((node) => node.type === 'folder' && node.$ref?.folder === 'blog')).toBe(false);
-    }
+    expect(getDocsPageTree(locale).children.some((node) => node.type === 'folder' && node.$ref?.folder === 'blog')).toBe(false);
   });
   it.each(['en', 'zh-CN'])('gives each project a sidebar rooted at its own guide in %s', (locale) => {
     const tabs = getLayoutTabs(getDocsPageTree(locale));
@@ -238,7 +245,8 @@ describe('site navigation and metadata', () => {
       expect(dialogs.some(([, contents]) => contents.includes('>' + project + '<'))).toBe(true);
       if (project !== 'XGo') expect(sidebar).not.toContain('href="' + docs + '/tutorials/functions"');
 
-      const footer = html.split('</footer>')[1]?.split('</article>')[0] ?? '';
+      const label = locale === 'en' ? 'Document pagination' : '文档翻页';
+      const footer = html.split(`aria-label="${label}"`)[1]?.split('</article>')[0] ?? '';
       const links = [...footer.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
       expect(links).toEqual([previous, next].filter(Boolean).map((item) => docs + '/' + item));
     }
@@ -269,6 +277,7 @@ describe('site navigation and metadata', () => {
   it.each(['en', 'zh-CN'] as const)('renders the Overview section links in the desktop contents in %s', async (locale) => {
     const overview = source.getPage([], locale)!;
     const html = await renderPage(await DocsPage(pageProps(locale)), overview.url, DocsLayout);
+    expectSiteFooter(html, locale, true);
     const toc = html.split('id="nd-toc"')[1]?.split('</aside>')[0];
     expect(toc).toBeDefined();
     for (const { url } of overview.data.toc) {
@@ -322,6 +331,15 @@ describe('site navigation and metadata', () => {
     }
   });
 
+  it.each(['en', 'zh-CN'] as const)('renders the site footer below the changelog in %s', async (locale) => {
+    using history = vi.spyOn(releasePages, 'getReleasePage');
+    history.mockResolvedValue({ releases: [], failed: false, hasOlder: false });
+    const releasePage = await ChangelogPage({ ...pageProps(locale), searchParams: Promise.resolve({}) });
+    const page = await EcosystemChangelogPage(releasePage.props);
+    const path = locale === 'en' ? '/changelog' : '/zh-CN/changelog';
+    expectSiteFooter(await renderPage(page, path, HomeLayout), locale);
+  });
+
   const externalLinks = new Set(['https://play.xgo.dev/', 'https://github.com/goplus/xgo', 'https://discord.gg/mYjWCJDcAr']);
 
   it('renders the actual home page with a visible program and working documentation links', async () => {
@@ -350,7 +368,7 @@ describe('site navigation and metadata', () => {
     expect(html).toContain('<html lang="zh-CN"');
     expect(html).toContain('安装 XGo');
     expect(html).toContain('href="#main-content"');
-    expectFumadocsLayoutOptions('zh-CN');
+    expectSiteFooter(html, 'zh-CN');
     expect(html).toContain('aria-label="展开或收起菜单"');
     const pages = new Set(source.getPages('zh-CN').map((page) => page.url));
     const links = renderToStaticMarkup(page).matchAll(/<a\b[^>]*\bhref="([^"]+)"/g);
@@ -369,9 +387,8 @@ describe('site navigation and metadata', () => {
     expect(html).toContain('<html lang="en"');
     expect(html).toContain('href="#main-content"');
     expect(html).toContain('id="main-content"');
-    expectFumadocsLayoutOptions('en');
+    expectSiteFooter(html, 'en');
     expect(html).toContain('aria-label="Toggle Menu"');
-    expect(new URL(rootMetadata.metadataBase!).origin).toBe(siteOrigin);
   });
 
   it('provides a recovery link on the actual 404 page', () => {
@@ -397,11 +414,11 @@ describe('site navigation and metadata', () => {
     const html = await renderPage(await DocsPage(pageProps('zh-CN', page.slugs)), page.url, DocsLayout);
     expect(html).toContain('<html lang="zh-CN"');
     expect(html).toContain('你的第一个 XGo 程序');
-    expectFumadocsLayoutOptions('zh-CN');
     expectDesktopSidebar(html, 'zh-CN');
   });
 
   it('lists every real document in the sitemap and the sitemap in robots', () => {
+    expect(new URL(rootMetadata.metadataBase!).origin).toBe(siteOrigin);
     expect(sitemap().map((entry) => entry.url).sort()).toEqual([
       `${siteOrigin}/`,
       `${siteOrigin}/zh-CN`,
@@ -465,7 +482,6 @@ describe('actual documentation content and provenance', () => {
     const page = source.getPage(['getting-started', 'hello-world'])!;
     const html = await renderPage(await DocsPage(pageProps('en', page.slugs)), page.url, DocsLayout);
     expect(html).toContain(page.data.title);
-    expectFumadocsLayoutOptions('en');
     expectDesktopSidebar(html, 'en');
     expect(html).toContain('Sources for this page');
     expect(html).toContain('Hello world');
@@ -541,15 +557,16 @@ describe('actual documentation content and provenance', () => {
     expect(article).toContain(locale === 'en' ? 'Last updated:' : '最后更新：');
   });
 
-  it('puts the blog edit action after the article content', async () => {
+  it.each(['en', 'zh-CN'] as const)('puts the blog edit action after the article content in %s', async (locale) => {
     const slug = 'goodbye-printf';
-    const page = source.getPage(['blog', slug], 'en')!;
-    const html = await renderPage(await BlogPage(pageProps('en', [slug])), page.url, HomeLayout);
-    const editHref = 'href="' + getPageEditUrl(page.path) + '"';
+    const page = source.getPage(['blog', slug], locale)!;
+    const html = await renderPage(await BlogPage(pageProps(locale, [slug])), page.url, HomeLayout);
+    expectSiteFooter(html, locale);
+    const editHref = 'href="' + getPageEditUrl(page.path, locale) + '"';
     expect(html.indexOf(editHref)).toBeGreaterThan(html.indexOf('class="doc-sources"'));
     expect(html.split(editHref)).toHaveLength(2);
-    expect(html).toContain('>Edit this page</a>');
-    expect(html).toContain('Last updated:');
+    expect(html).toContain(locale === 'en' ? '>Edit this page</a>' : '>编辑此页</a>');
+    expect(html).toContain(locale === 'en' ? 'Last updated:' : '最后更新：');
   });
 
   it.each([
