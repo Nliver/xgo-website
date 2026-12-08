@@ -1,4 +1,6 @@
+import { networkInterfaces } from 'node:os';
 import { createMDX } from 'fumadocs-mdx/next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 
 const withMDX = createMDX();
 const pageRoutes = [
@@ -34,4 +36,11 @@ const config = {
   },
 };
 
-export default withMDX(config);
+export default function nextConfig(phase) {
+  if (phase !== PHASE_DEVELOPMENT_SERVER) return withMDX(config);
+
+  const allowedDevOrigins = Object.values(networkInterfaces()).flatMap((addresses) =>
+    (addresses ?? []).filter(({ family, internal }) => family === 'IPv4' && !internal).map(({ address }) => address),
+  );
+  return withMDX({ ...config, allowedDevOrigins });
+}
