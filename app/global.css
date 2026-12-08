@@ -232,25 +232,25 @@ a { text-underline-offset: 0.2em; }
   caret-color: var(--color-fd-foreground);
 }
 .runnable-xgo__editor[data-highlighted] textarea::selection { background: Highlight; color: HighlightText; }
-.runnable-xgo__highlight {
+:root {
   --editor-keyword: #a0182a;
   --editor-function: #6536ac;
   --editor-string: #073775;
   --editor-comment: #535b65;
   --editor-constant: #0057ad;
 }
-.dark .runnable-xgo__highlight {
+.dark {
   --editor-keyword: #ff9390;
   --editor-function: #d2a8ff;
   --editor-string: #a5d6ff;
   --editor-comment: #a1aab5;
   --editor-constant: #79c0ff;
 }
-.runnable-xgo__highlight [data-syntax="token-keyword"] { color: var(--editor-keyword); }
-.runnable-xgo__highlight [data-syntax="token-function"] { color: var(--editor-function); }
-.runnable-xgo__highlight [data-syntax^="token-string"] { color: var(--editor-string); }
-.runnable-xgo__highlight [data-syntax="token-comment"] { color: var(--editor-comment); }
-.runnable-xgo__highlight [data-syntax="token-constant"] { color: var(--editor-constant); }
+[data-syntax="token-keyword"] { color: var(--editor-keyword); }
+[data-syntax="token-function"] { color: var(--editor-function); }
+[data-syntax^="token-string"] { color: var(--editor-string); }
+[data-syntax="token-comment"] { color: var(--editor-comment); }
+[data-syntax="token-constant"] { color: var(--editor-constant); }
 @media (forced-colors: active) {
   .runnable-xgo__highlight { visibility: hidden; }
   .runnable-xgo__editor[data-highlighted] textarea { color: CanvasText; background: Canvas; caret-color: CanvasText; }

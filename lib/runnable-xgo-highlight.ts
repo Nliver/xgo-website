@@ -1,22 +1,21 @@
-import { createCssVariablesTheme, createHighlighterCore, type LanguageRegistration } from 'shiki/core';
+import { createCssVariablesTheme, createHighlighterCoreSync, type LanguageRegistration } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import go from 'shiki/langs/go.mjs';
 import xgoGrammar from './grammars/xgo/grammar.json';
 
 const theme = createCssVariablesTheme({ fontStyle: false });
-const highlighter = createHighlighterCore({
+const highlighter = createHighlighterCoreSync({
   themes: [theme],
   langs: [go, { ...xgoGrammar, name: 'xgo' } as LanguageRegistration],
   engine: createJavaScriptRegexEngine(),
 });
 
-export async function highlightRunnableXGo(source: string) {
-  const shiki = await highlighter;
+export function highlightRunnableXGo(source: string, initialLanguage: 'xgo' | 'go' = 'xgo') {
   const fileMarkers = /^-- [^\r\n]+\.(go|xgo) --$/gm;
   const files = [];
   let start = 0;
-  let language = 'xgo';
-  for (const marker of source.matchAll(fileMarkers)) {
+  let language: string = initialLanguage;
+  for (const marker of initialLanguage === 'xgo' ? source.matchAll(fileMarkers) : []) {
     if (start < marker.index) files.push({ code: source.slice(start, marker.index), language });
     files.push({ code: marker[0], language: 'text' });
     start = marker.index + marker[0].length;
@@ -24,7 +23,7 @@ export async function highlightRunnableXGo(source: string) {
   }
   files.push({ code: source.slice(start), language });
 
-  return files.flatMap(({ code, language }) => shiki.codeToTokensBase(code, {
+  return files.flatMap(({ code, language }) => highlighter.codeToTokensBase(code, {
     lang: language,
     theme,
     tokenizeMaxLineLength: 1500,
