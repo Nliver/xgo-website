@@ -1,0 +1,57 @@
+[
+  {
+    "sha": "767f6633ca6b8baa2a53ba12befeb8579c0140c1",
+    "parents": [
+      "1b62cd5918ff680b0076b6cd6fb8d959f50b8911"
+    ],
+    "date": "2026-11-29T17:32:22+08:00",
+    "subject": "simd: support native vectors as map values",
+    "body": ""
+  },
+  {
+    "sha": "3259f6085ef4ba4b6d51436b0cb5a3c8d0e6a158",
+    "parents": [
+      "767f6633ca6b8baa2a53ba12befeb8579c0140c1"
+    ],
+    "date": "2026-11-29T17:34:45+08:00",
+    "subject": "runtime: preserve mutable indirect keys when cloning maps",
+    "body": ""
+  },
+  {
+    "sha": "1de1558fc6e5d2a443e5bfe7af82242f9e0db122",
+    "parents": [
+      "3259f6085ef4ba4b6d51436b0cb5a3c8d0e6a158"
+    ],
+    "date": "2026-11-30T06:43:11+08:00",
+    "subject": "runtime: align the reflect map layout check with indirect element storage",
+    "body": ""
+  },
+  {
+    "sha": "01850c74d49d337480ca13f17ed949ebb49aae01",
+    "parents": [
+      "1de1558fc6e5d2a443e5bfe7af82242f9e0db122"
+    ],
+    "date": "2026-11-30T12:00:58+08:00",
+    "subject": "reflect: report incomparable SIMD map keys before layout checks",
+    "body": ""
+  },
+  {
+    "sha": "d7018d3ea9af208822f42c3771547369d137ffd1",
+    "parents": [
+      "01850c74d49d337480ca13f17ed949ebb49aae01"
+    ],
+    "date": "2026-12-01T15:02:31+08:00",
+    "subject": "reflect: preserve MapOf panic order for a nil element type",
+    "body": ""
+  },
+  {
+    "sha": "711a1ca2d7b4ed58b486b15877d1fe10dfcd901d",
+    "parents": [
+      "1b62cd5918ff680b0076b6cd6fb8d959f50b8911",
+      "d7018d3ea9af208822f42c3771547369d137ffd1"
+    ],
+    "date": "2026-12-02T15:08:35+08:00",
+    "subject": "Merge pull request #3267 from xgo-dev/codex/simd-map-values-20261129",
+    "body": "simd: support SIMD vectors as map values"
+  }
+]

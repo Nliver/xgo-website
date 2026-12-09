@@ -1,0 +1,207 @@
+{
+  "repository": "goplus/reflectx",
+  "organization": "goplus",
+  "defaultBranch": "main",
+  "fromSha": "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4",
+  "toSha": "431f42452aaad61ae1b0558d4116582b325d5e48",
+  "sourceCommit": "431f42452aaad61ae1b0558d4116582b325d5e48",
+  "previousCommit": "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4",
+  "stableRelease": null,
+  "releaseNotes": "",
+  "commits": [
+    {
+      "sha": "b57c8cd53d715eed9e21c8512ce1a3381587860d",
+      "parents": [
+        "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4"
+      ],
+      "date": "2026-12-02T19:24:42+08:00",
+      "subject": "fix: keep wasm icall entries outside the GC heap address range",
+      "body": ""
+    },
+    {
+      "sha": "83233ae46a73b6ced26ecc53e7564119c3c440f5",
+      "parents": [
+        "b57c8cd53d715eed9e21c8512ce1a3381587860d"
+      ],
+      "date": "2026-12-02T19:45:04+08:00",
+      "subject": "docs: clarify icall entry usage and preserve generated output",
+      "body": ""
+    },
+    {
+      "sha": "431f42452aaad61ae1b0558d4116582b325d5e48",
+      "parents": [
+        "b3e2d4d2ff82ac990c2c362f42972d9b0e2f3fb4",
+        "83233ae46a73b6ced26ecc53e7564119c3c440f5"
+      ],
+      "date": "2026-12-02T20:34:00+08:00",
+      "subject": "Merge pull request #133 from visualfc/fix/wasm-icall-gc",
+      "body": "fix: prevent wasm icall entries from being scanned as heap pointers"
+    }
+  ],
+  "changes": [
+    {
+      "status": "M",
+      "path": "cmd/icall_gen/_data/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/doc.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall1024/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall10240/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall2048/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall20480/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall4096/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall512/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall8192/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "icall/pc_other.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "icall/pc_wasm.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/icall512/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "methodof_icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "methodof_icall_wasm_test.go",
+      "affectedPages": []
+    }
+  ],
+  "files": [
+    {
+      "status": "M",
+      "path": "cmd/icall_gen/_data/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/doc.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall1024/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall10240/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall2048/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall20480/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall4096/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall512/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "icall/icall8192/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "icall/pc_other.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "icall/pc_wasm.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "internal/icall512/icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "M",
+      "path": "methodof_icall.go",
+      "affectedPages": []
+    },
+    {
+      "status": "A",
+      "path": "methodof_icall_wasm_test.go",
+      "affectedPages": []
+    }
+  ],
+  "affectedPages": [],
+  "unmappedChanges": [
+    "cmd/icall_gen/_data/icall.go",
+    "icall/doc.go",
+    "icall/icall1024/icall.go",
+    "icall/icall10240/icall.go",
+    "icall/icall2048/icall.go",
+    "icall/icall20480/icall.go",
+    "icall/icall4096/icall.go",
+    "icall/icall512/icall.go",
+    "icall/icall8192/icall.go",
+    "icall/pc_other.go",
+    "icall/pc_wasm.go",
+    "internal/icall512/icall.go",
+    "methodof_icall.go",
+    "methodof_icall_wasm_test.go"
+  ],
+  "patchBytes": 9069,
+  "patchHash": "77ee9b139081cc69f37f4a90555a4d735b76da9fe8304321f135bd191aec424e",
+  "truncated": false,
+  "patchPath": "upstream-sync/nightly/evidence/goplus/reflectx/431f42452aaad61ae1b0558d4116582b325d5e48/diff.patch",
+  "candidateId": "bcf794ecfafd977a"
+}

@@ -1,0 +1,824 @@
+diff --git a/internal/build/simd_layout_test.go b/internal/build/simd_layout_test.go
+index 71c3a9ff..94713e3c 100644
+--- a/internal/build/simd_layout_test.go
++++ b/internal/build/simd_layout_test.go
+@@ -5,65 +5,46 @@ package build
+ import (
+ 	"os"
+ 	"path/filepath"
+-	"strings"
+ 	"testing"
+ )
+ 
+-func TestSIMDMapStorageDiagnostic(t *testing.T) {
+-	for _, source := range []string{
+-		"type Unused map[int]archsimd.Float32x4",
+-		"type V = archsimd.Float32x4; type Unused map[int]V",
+-		"type V archsimd.Float32x4; type Unused map[int]V",
+-		"type Unused map[int]struct { X [0]archsimd.Float32x4 }",
+-		"type M[T any] map[int]T; type Unused M[archsimd.Float32x4]",
+-	} {
+-		t.Run(source, func(t *testing.T) {
+-			dir := t.TempDir()
+-			for name, text := range map[string]string{"go.mod": "module layouttest\n\ngo 1.27\n", "main.go": "package main\nimport \"simd/archsimd\"\n" + source + "\nfunc main(){}\n"} {
+-				if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0600); err != nil {
+-					t.Fatal(err)
+-				}
+-			}
+-			conf := NewDefaultConf(ModeGen)
+-			conf.Goos, conf.Goarch, conf.GOAMD64, conf.GOEXPERIMENT = "linux", "amd64", "v1", "simd"
+-			_, err := Build(Invocation{Args: []string{"."}, Config: conf, Dir: dir})
+-			if err == nil || !strings.Contains(err.Error(), "vector storage is not supported in map value") || !strings.Contains(err.Error(), "main.go:3:") {
+-				t.Fatalf("positioned diagnostic: %v", err)
+-			}
+-		})
+-	}
++func TestSIMDMapValues(t *testing.T) {
++	const source = `package main
++import "simd/archsimd"
++
++type Alias = archsimd.Float32x4
++type Defined archsimd.Float32x4
++type M[T any] map[int]T
++type Unused M[struct { X [0]Alias }]
++
++func lookup[T any](v T) T {
++	m := map[int]T{1: v}
++	return m[1]
+ }
+ 
+-func TestSIMDGenericMapStorageDiagnostic(t *testing.T) {
+-	for _, tc := range []struct{ name, declarations, call, diagnostic string }{
+-		{"body", "func f[T any]() { m := make(map[int]T); m[0] = *new(T); println(len(m)) }", "f[archsimd.Float32x4]()", "value"},
+-		{"nested", "func f[T any]() { m := make(map[int]struct{ V [0]T }); println(len(m)) }", "f[archsimd.Float32x4]()", "value"},
+-		{"method", "type Box[T any] struct{}; func (Box[T]) f() { m := make(map[int]T); println(len(m)) }", "Box[archsimd.Float32x4]{}.f()", "value"},
+-		{"closure", "func f[T any]() { g := func() { m := make(map[int]T); println(len(m)) }; g() }", "f[archsimd.Float32x4]()", "value"},
+-		{"scalar", "func f[T any]() { m := make(map[int]T); println(len(m)) }", "f[int]()", ""},
+-		{"scalar-array", "func f[T any]() { m := make(map[int]T); println(len(m)) }", "f[[4]float32]()", ""},
+-		{"vector-pointer", "func f[T any]() { m := make(map[int]T); println(len(m)) }", "f[*archsimd.Float32x4]()", ""},
+-	} {
+-		t.Run(tc.name, func(t *testing.T) {
+-			dir := t.TempDir()
+-			source := "package main\nimport \"simd/archsimd\"\nvar _ archsimd.Float32x4\n" + tc.declarations + "\nfunc main(){" + tc.call + "}\n"
+-			for name, data := range map[string]string{"go.mod": "module genericlayouttest\n\ngo 1.27\n", "main.go": source} {
+-				if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
+-					t.Fatal(err)
+-				}
+-			}
+-			conf := NewDefaultConf(ModeGen)
+-			conf.Goos, conf.Goarch, conf.GOAMD64, conf.GOEXPERIMENT = "linux", "amd64", "v1", "simd"
+-			_, err := Build(Invocation{Args: []string{"."}, Config: conf, Dir: dir})
+-			if tc.diagnostic == "" {
+-				if err != nil {
+-					t.Fatal(err)
+-				}
+-				return
+-			}
+-			if err == nil || !strings.Contains(err.Error(), "vector storage is not supported in map "+tc.diagnostic) || !strings.Contains(err.Error(), "main.go:4:") {
+-				t.Fatalf("positioned diagnostic: %v", err)
+-			}
+-		})
++type Box[T any] struct{}
++func (Box[T]) values() {
++	f := func() { m := make(map[int]struct { X [0]T }); println(len(m)) }
++	f()
++}
++
++func main() {
++	lookup(Alias{})
++	lookup(Defined{})
++	lookup([4]float32{})
++	lookup((*Alias)(nil))
++	Box[archsimd.Float32x4]{}.values()
++}
++`
++	dir := t.TempDir()
++	for name, data := range map[string]string{"go.mod": "module layouttest\n\ngo 1.27\n", "main.go": source} {
++		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	conf := NewDefaultConf(ModeGen)
++	conf.Goos, conf.Goarch, conf.GOAMD64, conf.GOEXPERIMENT = "linux", "amd64", "v1", "simd"
++	if _, err := Build(Invocation{Args: []string{"."}, Config: conf, Dir: dir}); err != nil {
++		t.Fatal(err)
+ 	}
+ }
+diff --git a/runtime/abi/map.go b/runtime/abi/map.go
+index ebc769dd..66c9bb32 100644
+--- a/runtime/abi/map.go
++++ b/runtime/abi/map.go
+@@ -11,4 +11,10 @@ const (
+ 	MapBucketCount     = 1 << MapBucketCountBits
+ 	MapMaxKeyBytes     = 128 // Must fit in a uint8.
+ 	MapMaxElemBytes    = 128 // Must fit in a uint8.
++	MapMaxInlineAlign  = 8   // Alignment guaranteed by the bucket's data offset.
+ )
++
++// MapIndirectElem reports whether a bucket stores a pointer to the element.
++func MapIndirectElem(size, align uint64) bool {
++	return size > MapMaxElemBytes || align > MapMaxInlineAlign
++}
+diff --git a/runtime/internal/lib/reflect/type.go b/runtime/internal/lib/reflect/type.go
+index eaabcda5..29e1f54b 100644
+--- a/runtime/internal/lib/reflect/type.go
++++ b/runtime/internal/lib/reflect/type.go
+@@ -1541,18 +1541,15 @@ func funcStr(ft *funcType) string {
+ // If the key type is not a valid map key type (that is, if it does
+ // not implement Go's == operator), MapOf panics.
+ func MapOf(key, elem Type) Type {
+-	// Map buckets support at most 8-byte alignment, independently of pointer
+-	// width. SIMD storage needs more; pointers to it remain valid map entries.
+-	if key.Align() > 8 || elem.Align() > 8 {
+-		panic("reflect.MapOf: vector storage is not supported in map key/value; use an array of scalars or a pointer")
+-	}
+ 	ktyp := key.common()
+ 	publicElem := elem.common()
+-	etyp := physicalType(publicElem)
+-
+ 	if ktyp.Equal == nil {
+ 		panic("reflect.MapOf: invalid key type " + stringFor(ktyp))
+ 	}
++	if key.Align() > abi.MapMaxInlineAlign {
++		panic("reflect.MapOf: vector storage is not supported in map key; use an array of scalars or a pointer")
++	}
++	etyp := physicalType(publicElem)
+ 
+ 	// Look in cache.
+ 	ckey := cacheKey{Map, ktyp, publicElem, 0}
+@@ -1588,7 +1585,7 @@ func MapOf(key, elem Type) Type {
+ 	} else {
+ 		mt.KeySize = uint8(ktyp.Size_)
+ 	}
+-	if etyp.Size_ > maxValSize {
++	if abi.MapIndirectElem(uint64(etyp.Size_), uint64(etyp.Align_)) {
+ 		mt.ValueSize = uint8(goarch.PtrSize)
+ 		mt.Flags |= 2 // indirect value
+ 	} else {
+@@ -1690,19 +1687,18 @@ func hashMightPanic(t *abi.Type) bool {
+ const (
+ 	bucketSize uintptr = abi.MapBucketCount
+ 	maxKeySize uintptr = abi.MapMaxKeyBytes
+-	maxValSize uintptr = abi.MapMaxElemBytes
+ )
+ 
+ func bucketOf(ktyp, etyp *abi.Type) *abi.Type {
+ 	if ktyp.Size_ > maxKeySize {
+ 		ktyp = ptrTo(ktyp)
+ 	}
+-	if etyp.Size_ > maxValSize {
++	if abi.MapIndirectElem(uint64(etyp.Size_), uint64(etyp.Align_)) {
+ 		etyp = ptrTo(etyp)
+ 	}
+ 
+ 	// Prepare GC data if any.
+-	// A bucket is at most bucketSize*(1+maxKeySize+maxValSize)+ptrSize bytes,
++	// A bucket is at most bucketSize*(1+abi.MapMaxKeyBytes+abi.MapMaxElemBytes)+ptrSize bytes,
+ 	// or 2064 bytes, or 258 pointer-size words, or 33 bytes of pointer bitmap.
+ 	// Note that since the key and value are known to be <= 128 bytes,
+ 	// they're guaranteed to have bitmaps instead of GC programs.
+diff --git a/runtime/internal/runtime/map.go b/runtime/internal/runtime/map.go
+index d0d18f8f..01636167 100644
+--- a/runtime/internal/runtime/map.go
++++ b/runtime/internal/runtime/map.go
+@@ -1325,16 +1325,14 @@ func reflect_makemap(t *maptype, cap int) *hmap {
+ 		t.Key.Size_ <= maxKeySize && (t.IndirectKey() || t.KeySize != uint8(t.Key.Size_)) {
+ 		throw("key size wrong")
+ 	}
+-	if t.Elem.Size_ > maxElemSize && (!t.IndirectElem() || t.ValueSize != uint8(goarch.PtrSize)) ||
+-		t.Elem.Size_ <= maxElemSize && (t.IndirectElem() || t.ValueSize != uint8(t.Elem.Size_)) {
++	indirectElem := abi.MapIndirectElem(uint64(t.Elem.Size_), uint64(t.Elem.Align_))
++	if indirectElem && (!t.IndirectElem() || t.ValueSize != uint8(goarch.PtrSize)) ||
++		!indirectElem && (t.IndirectElem() || t.ValueSize != uint8(t.Elem.Size_)) {
+ 		throw("elem size wrong")
+ 	}
+ 	if t.Key.Align_ > bucketCnt {
+ 		throw("key align too big")
+ 	}
+-	if t.Elem.Align_ > bucketCnt {
+-		throw("elem align too big")
+-	}
+ 	if t.Key.Size_%uintptr(t.Key.Align_) != 0 {
+ 		throw("key size not a multiple of key align")
+ 	}
+@@ -1347,7 +1345,7 @@ func reflect_makemap(t *maptype, cap int) *hmap {
+ 	if dataOffset%uintptr(t.Key.Align_) != 0 {
+ 		throw("need padding in bucket (key)")
+ 	}
+-	if dataOffset%uintptr(t.Elem.Align_) != 0 {
++	if !indirectElem && dataOffset%uintptr(t.Elem.Align_) != 0 {
+ 		throw("need padding in bucket (elem)")
+ 	}
+ 
+@@ -1466,6 +1464,12 @@ func mapclone(m any) any {
+ 	return m
+ }
+ 
++func cloneMapObject(t *_type, src unsafe.Pointer) unsafe.Pointer {
++	dst := newobject(t)
++	typedmemmove(t, dst, src)
++	return dst
++}
++
+ // moveToBmap moves a bucket from src to dst. It returns the destination bucket or new destination bucket if it overflows
+ // and the pos that the next key/value will be written, if pos == bucketCnt means needs to written in overflow bucket.
+ func moveToBmap(t *maptype, h *hmap, dst *bmap, pos int, src *bmap) (*bmap, int) {
+@@ -1492,12 +1496,19 @@ func moveToBmap(t *maptype, h *hmap, dst *bmap, pos int, src *bmap) (*bmap, int)
+ 
+ 		dst.tophash[pos] = src.tophash[i]
+ 		if t.IndirectKey() {
+-			*(*unsafe.Pointer)(dstK) = *(*unsafe.Pointer)(srcK)
++			key := *(*unsafe.Pointer)(srcK)
++			// Equal keys can have different representations, such as +0 and -0.
++			if t.NeedKeyUpdate() {
++				key = cloneMapObject(t.Key, key)
++			}
++			*(*unsafe.Pointer)(dstK) = key
+ 		} else {
+ 			typedmemmove(t.Key, dstK, srcK)
+ 		}
+ 		if t.IndirectElem() {
+-			*(*unsafe.Pointer)(dstEle) = *(*unsafe.Pointer)(srcEle)
++			// Each map owns its element storage. Assigning to an existing
++			// key writes into that storage without replacing the pointer.
++			*(*unsafe.Pointer)(dstEle) = cloneMapObject(t.Elem, *(*unsafe.Pointer)(srcEle))
+ 		} else {
+ 			typedmemmove(t.Elem, dstEle, srcEle)
+ 		}
+@@ -1521,7 +1532,7 @@ func mapclone2(t *maptype, src *hmap) *hmap {
+ 		fatal("concurrent map clone and map write")
+ 	}
+ 
+-	if src.B == 0 {
++	if src.B == 0 && !t.IndirectElem() && !(t.IndirectKey() && t.NeedKeyUpdate()) {
+ 		dst.buckets = newobject(t.Bucket)
+ 		dst.count = src.count
+ 		// Bucket descriptors can omit struct fields. Clone the existing key
+@@ -1530,7 +1541,6 @@ func mapclone2(t *maptype, src *hmap) *hmap {
+ 		return dst
+ 	}
+ 
+-	//src.B != 0
+ 	if dst.B == 0 {
+ 		dst.buckets = newobject(t.Bucket)
+ 	}
+diff --git a/ssa/abi/map.go b/ssa/abi/map.go
+index 71bdfa9b..d7c49a52 100644
+--- a/ssa/abi/map.go
++++ b/ssa/abi/map.go
+@@ -42,7 +42,7 @@ func MapBucketType(t *types.Map, sizes types.Sizes) types.Type {
+ 	if sizes.Sizeof(keytype) > MAXKEYSIZE {
+ 		keytype = types.NewPointer(keytype)
+ 	}
+-	if sizes.Sizeof(elemtype) > MAXELEMSIZE {
++	if mapIndirectElem(elemtype, sizes) {
+ 		elemtype = types.NewPointer(elemtype)
+ 	}
+ 
+@@ -94,15 +94,12 @@ func MapBucketType(t *types.Map, sizes types.Sizes) types.Type {
+ 	if sizes.Alignof(keytype) > MAXKEYSIZE {
+ 		log.Fatalf("key size too large for %v", t)
+ 	}
+-	if sizes.Alignof(elemtype) > MAXELEMSIZE {
++	if sizes.Sizeof(elemtype) > MAXELEMSIZE {
+ 		log.Fatalf("elem size too large for %v", t)
+ 	}
+ 	if sizes.Alignof(t.Key()) > MAXKEYSIZE && !isPointer(keytype) {
+ 		log.Fatalf("key indirect incorrect for %v", t)
+ 	}
+-	if sizes.Alignof(t.Elem()) > MAXELEMSIZE && !isPointer(elemtype) {
+-		log.Fatalf("elem indirect incorrect for %v", t)
+-	}
+ 	if sizes.Sizeof(keytype)%sizes.Alignof(keytype) != 0 {
+ 		log.Fatalf("key size not a multiple of key align for %v", t)
+ 	}
+@@ -137,11 +134,15 @@ func isPointer(t types.Type) (ok bool) {
+ 	return
+ }
+ 
++func mapIndirectElem(elem types.Type, sizes types.Sizes) bool {
++	return abi.MapIndirectElem(uint64(sizes.Sizeof(elem)), uint64(sizes.Alignof(elem)))
++}
++
+ func MapTypeFlags(t *types.Map, sizes types.Sizes) (flags int) {
+ 	if sizes.Sizeof(t.Key()) > MAXKEYSIZE {
+ 		flags |= 1 // indirect key
+ 	}
+-	if sizes.Sizeof(t.Elem()) > MAXELEMSIZE {
++	if mapIndirectElem(t.Elem(), sizes) {
+ 		flags |= 2 // indirect value
+ 	}
+ 	if IsReflexive(t.Key()) {
+diff --git a/ssa/datastruct.go b/ssa/datastruct.go
+index ff966038..6403fa22 100644
+--- a/ssa/datastruct.go
++++ b/ssa/datastruct.go
+@@ -24,7 +24,7 @@ import (
+ 	"go/types"
+ 
+ 	llabi "github.com/xgo-dev/llgo/internal/abi"
+-	"github.com/xgo-dev/llgo/ssa/abi"
++	"github.com/xgo-dev/llgo/runtime/abi"
+ 	"github.com/xgo-dev/llvm"
+ )
+ 
+@@ -703,7 +703,7 @@ func (p Program) MapStackStorage(t Type) (header, bucket Type) {
+ 	header = p.rtType("Map")
+ 	mt := t.RawType().Underlying().(*types.Map)
+ 	if p.AlignOf(p.rawType(mt.Key())) <= uint64(p.GoWordSize()) && p.AlignOf(p.rawType(mt.Elem())) <= uint64(p.GoWordSize()) {
+-		bt := p.Type(abi.MapBucketType(mt, p.sizes), GoDecl)
++		bt := p.Type(p.abi.MapBucket(mt), GoDecl)
+ 		if p.SizeOf(bt) <= llabi.MaxImplicitStackVarSize {
+ 			bucket = bt
+ 		}
+@@ -732,13 +732,15 @@ func (b Builder) Lookup(x, key Expr, commaOk bool) (ret Expr) {
+ 	arg := b.mapKeyAccessArg(x, key, kind)
+ 	name := kind.accessName(commaOk)
+ 	args := []Expr{typ, x, arg}
+-	if vsize > abi.ZeroValSize {
++	// A miss must supply enough zero bytes at the alignment used by the load.
++	valign := prog.AlignOf(vtyp)
++	if vsize > abi.ZeroValSize || valign > abi.MapMaxInlineAlign {
+ 		if commaOk {
+ 			name = "MapAccess2Fat"
+ 		} else {
+ 			name = "MapAccess1Fat"
+ 		}
+-		args = append(args, b.Pkg.mapZeroAddr(vsize, int(prog.AlignOf(vtyp))))
++		args = append(args, b.Pkg.mapZeroAddr(vsize, int(valign)))
+ 	}
+ 	fn := b.Pkg.rtFunc(RuntimeSymbol(name,
+ 		"MapAccess1", "MapAccess2", "MapAccess1Fat", "MapAccess2Fat", "MapAccess1Fast32",
+@@ -887,10 +889,9 @@ func mapKeyFastKind(prog Program, mapType types.Type) mapFastKind {
+ 	if !ok {
+ 		return mapFastNone
+ 	}
+-	// The specialized runtime map operations return direct bucket storage.
+-	// Large values are stored indirectly by the map implementation, so use
+-	// the generic operations to preserve their pointer indirection semantics.
+-	if prog.SizeOf(prog.rawType(m.Elem())) > abi.MAXELEMSIZE {
++	// The specialized runtime operations require values stored inline in the bucket.
++	elem := prog.rawType(m.Elem())
++	if abi.MapIndirectElem(prog.SizeOf(elem), prog.AlignOf(elem)) {
+ 		return mapFastNone
+ 	}
+ 	ptrSize := prog.GoWordSize()
+diff --git a/ssa/decl.go b/ssa/decl.go
+index 96dd58bd..0abd61a6 100644
+--- a/ssa/decl.go
++++ b/ssa/decl.go
+@@ -140,11 +140,10 @@ func (p Package) moduleZeroSizedAlloc(elem Type) Expr {
+ 	return Expr{zerobase, p.Prog.Pointer(elem)}
+ }
+ 
+-// mapZeroAddr returns the address of a module-local symbol containing at
+-// least size zero bytes. The Go compiler passes an equivalent package-local
+-// symbol to mapaccess1_fat and mapaccess2_fat for elements larger than
+-// runtime.zeroVal.
++// mapZeroAddr provides a module-local zero for map misses that need more
++// space or a stricter alignment than runtime.zeroVal.
+ func (p Package) mapZeroAddr(size uint64, alignment int) Expr {
++	size = max(size, 1) // Keep the address materialized for zero-sized values.
+ 	if size >= 1<<31 {
+ 		panic(fmt.Sprintf("map elem too big %d", size))
+ 	}
+diff --git a/ssa/di.go b/ssa/di.go
+index 1cbd79b6..ac9cc5cf 100644
+--- a/ssa/di.go
++++ b/ssa/di.go
+@@ -522,7 +522,7 @@ func (b diBuilder) createMapType(name string, ty Type, mapType *types.Map) DITyp
+ 
+ func (b diBuilder) createMapBucketType(mapType *types.Map, key, elem Type,
+ 	pos token.Position) DIType {
+-	bucketStorage := b.prog.rawType(ssaabi.MapBucketType(mapType, b.prog.sizes))
++	bucketStorage := b.prog.rawType(b.prog.abi.MapBucket(mapType))
+ 	bucketStruct := bucketStorage.RawType().Underlying().(*types.Struct)
+ 	name := fmt.Sprintf("bucket<%s,%s>", diTypeName(key.RawType()), diTypeName(elem.RawType()))
+ 	bucket := b.createSyntheticStructPlaceholder(name, bucketStorage, pos)
+@@ -537,12 +537,12 @@ func (b diBuilder) createMapBucketType(mapType *types.Map, key, elem Type,
+ 		case "topbits":
+ 			fieldName = "tophash"
+ 		case "keys":
+-			if b.prog.SizeOf(key) > ssaabi.MAXKEYSIZE {
++			if !types.Identical(field.Type().(*types.Array).Elem(), mapType.Key()) {
+ 				fieldName = "indirectkeys"
+ 			}
+ 		case "elems":
+ 			fieldName = "values"
+-			if b.prog.SizeOf(elem) > ssaabi.MAXELEMSIZE {
++			if !types.Identical(field.Type().(*types.Array).Elem(), mapType.Elem()) {
+ 				fieldName = "indirectvalues"
+ 			}
+ 		case "overflow":
+diff --git a/ssa/simd_test.go b/ssa/simd_test.go
+index 6bf114f6..5b8b5b49 100644
+--- a/ssa/simd_test.go
++++ b/ssa/simd_test.go
+@@ -59,8 +59,8 @@ func TestSIMDValueAndStorageLayout(t *testing.T) {
+ 			if sizes.Offsetsof([]*types.Var{zeroTail.Field(0), zeroTail.Field(1)})[1] != 16 {
+ 				t.Fatal("source SIMD field offset before LLVM construction")
+ 			}
+-			if err := prog.ValidateVectorMaps(types.NewMap(types.Typ[types.Int], defined)); err == nil {
+-				t.Fatal("source SIMD map storage accepted before LLVM construction")
++			if err := prog.ValidateVectorMaps(types.NewMap(types.Typ[types.Int], defined)); err != nil {
++				t.Fatal(err)
+ 			}
+ 			typ := prog.rawType(raw)
+ 			if typ.ll.TypeKind() != llvm.VectorTypeKind || prog.SizeOf(typ) != 16 || prog.AlignOf(typ) != 16 || prog.OffsetOf(typ, 1) != 0 {
+@@ -75,8 +75,8 @@ func TestSIMDValueAndStorageLayout(t *testing.T) {
+ 			if prog.SizeOf(tailType) != 32 || prog.AlignOf(tailType) != 16 || prog.OffsetOf(tailType, 1) != 16 {
+ 				t.Fatal("zero-sized vector tail LLVM layout", tailType.ll.String())
+ 			}
+-			if err := prog.ValidateVectorMaps(types.NewMap(types.Typ[types.Int], defined)); err == nil {
+-				t.Fatal("defined SIMD map value accepted")
++			if err := prog.ValidateVectorMaps(types.NewMap(defined, types.Typ[types.Int])); err == nil {
++				t.Fatal("defined SIMD map key accepted")
+ 			}
+ 			setTestRuntime(t, prog)
+ 			pkg := prog.NewPackage("p", "p")
+diff --git a/ssa/vector_layout_test.go b/ssa/vector_layout_test.go
+index eacf6cda..31416f19 100644
+--- a/ssa/vector_layout_test.go
++++ b/ssa/vector_layout_test.go
+@@ -4,6 +4,7 @@ package ssa
+ 
+ import (
+ 	"fmt"
++	"go/importer"
+ 	"go/token"
+ 	"go/types"
+ 	"math"
+@@ -274,7 +275,54 @@ func TestAlignedStorageHelpers(t *testing.T) {
+ 	}
+ }
+ 
+-func TestVectorMapLoweringRejectsStorage(t *testing.T) {
++func TestVectorMapBucketAndMiss(t *testing.T) {
++	prog := NewProgram(&Target{GOOS: "linux", GOARCH: "amd64"})
++	defer prog.Dispose()
++	prog.TypeSizes(types.SizesFor("gc", "amd64"))
++	runtimePkg, err := importer.For("source", nil).Import(PkgRuntime)
++	if err != nil {
++		t.Fatal(err)
++	}
++	prog.SetRuntime(runtimePkg)
++	_, vector := layoutTestVector()
++	for _, elem := range []types.Type{vector, types.NewArray(vector, 0)} {
++		mt := types.NewMap(types.Typ[types.String], elem)
++		if got := mapKeyFastKind(prog, mt); got != mapFastNone {
++			t.Fatalf("%v fast path = %v, want generic", mt, got)
++		}
++		if flags := prog.abi.MapFlags(mt); flags&2 == 0 {
++			t.Fatalf("%v flags = %#x, want indirect element", mt, flags)
++		}
++		bucket := prog.abi.MapBucket(mt).(*types.Struct)
++		slot := bucket.Field(2).Type().(*types.Array).Elem()
++		if !types.Identical(slot, types.NewPointer(elem)) {
++			t.Fatalf("%v bucket element = %v, want *%v", mt, slot, elem)
++		}
++		size := prog.SizeOf(prog.rawType(elem))
++		pkg := prog.NewPackage("test", fmt.Sprintf("example.org/test%d", size))
++		params := types.NewTuple(types.NewParam(token.NoPos, nil, "m", mt), types.NewParam(token.NoPos, nil, "k", mt.Key()))
++		fn := pkg.NewFunc("lookup", types.NewSignatureType(nil, nil, nil, params, nil, false), GoDecl)
++		b := fn.MakeBody(1)
++		b.Lookup(fn.Param(0), fn.Param(1), false)
++		b.Lookup(fn.Param(0), fn.Param(1), true)
++		b.Return()
++		zero := pkg.mod.NamedGlobal(moduleMapZeroName)
++		if zero.IsNil() || zero.Alignment() != 16 || zero.GlobalValueType().ArrayLength() != int(max(size, 1)) {
++			t.Fatalf("%v missing an addressable 16-byte-aligned zero", mt)
++		}
++		ir := fn.impl.String()
++		for _, name := range []string{"MapAccess1Fat", "MapAccess2Fat"} {
++			if !strings.Contains(ir, PkgRuntime+"."+name) {
++				t.Fatalf("%v lookup does not call %s:\n%s", mt, name, ir)
++			}
++		}
++		if err := llvm.VerifyModule(pkg.Module(), llvm.ReturnStatusAction); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
++
++func TestVectorMapLoweringRejectsVectorKey(t *testing.T) {
+ 	prog := NewProgram(&Target{GOOS: "linux", GOARCH: "amd64"})
+ 	defer prog.Dispose()
+ 	_, vector := layoutTestVector()
+@@ -283,7 +331,7 @@ func TestVectorMapLoweringRejectsStorage(t *testing.T) {
+ 			t.Fatalf("vector map lowering panic = %v", got)
+ 		}
+ 	}()
+-	prog.rawType(types.NewMap(types.Typ[types.Int], vector))
++	prog.rawType(types.NewMap(vector, types.Typ[types.Int]))
+ }
+ 
+ func TestSIMDTagRejectsMalformedMarker(t *testing.T) {
+diff --git a/ssa/vector_map.go b/ssa/vector_map.go
+index 9a706252..219c3183 100644
+--- a/ssa/vector_map.go
++++ b/ssa/vector_map.go
+@@ -5,10 +5,8 @@ import (
+ 	"go/types"
+ )
+ 
+-// ValidateVectorMaps rejects map storage requiring native vector alignment.
+-// Follow containers to find maps, but check each key/value's by-value layout:
+-// a pointer to a vector is allowed, while arrays and structs containing one
+-// are not. Keep the runtime's bucket layout and indirection policy unchanged.
++// ValidateVectorMaps rejects native vector storage in map keys, including
++// arrays and structs that embed it. Pointers to vectors are ordinary keys.
+ func (p Program) ValidateVectorMaps(t types.Type) error {
+ 	return p.VectorMapValidator()(t)
+ }
+@@ -68,13 +66,8 @@ func (p Program) VectorMapValidator() func(types.Type) error {
+ }
+ 
+ func (p Program) validateVectorMap(t *types.Map) error {
+-	for _, part := range []struct {
+-		name string
+-		typ  types.Type
+-	}{{"key", t.Key()}, {"value", t.Elem()}} {
+-		if p.containsVectorStorage(part.typ) {
+-			return fmt.Errorf("vector storage is not supported in map %s type %s; use an array of scalars or a pointer", part.name, part.typ)
+-		}
++	if p.containsVectorStorage(t.Key()) {
++		return fmt.Errorf("vector storage is not supported in map key type %s; use an array of scalars or a pointer", t.Key())
+ 	}
+ 	return nil
+ }
+diff --git a/test/simd/README.md b/test/simd/README.md
+index 65d00703..e3990e2d 100644
+--- a/test/simd/README.md
++++ b/test/simd/README.md
+@@ -80,16 +80,18 @@ offset 16 and total size 32. Source `unsafe.Sizeof`/`Alignof`/`Offsetof`, LLVM
+ storage and reflection agree. Stack/global storage, heap allocation, slice
+ growth, channel buffers and reflection allocations honor this alignment.
+ Zero-sized SIMD arrays retain their alignment; a final zero-sized field still
+-receives Go's in-object-address padding.
++receives Go's in-object-address padding. Layout is recognized directly from type
++identity, without import-order prerequisites.
+ 
+ Array Load/Store APIs retain the scalar array's alignment requirements; an
+ aligned vector result does not require aligned input. This storage rule does
+ not change the Go/C calling convention or add support for new native aggregate
+ signatures.
+ 
+-Vector storage cannot appear by value in map keys or values, including inside
+-arrays or structs. Use an array of scalars or a pointer instead. Layout is
+-recognized directly from type identity, without import-order prerequisites.
++Map values can hold vectors directly or inside arrays and structs. When a value
++needs more than 8-byte alignment, the bucket stores a pointer to an aligned
++copy. The same rule applies to maps created with `reflect.MapOf`. Go 1.27 SIMD
++vectors are not comparable and cannot be map keys.
+ 
+ On native targets, `reflect.Call`, `CallSlice`, and `MakeFunc` reject signatures
+ that pass or return vector storage by value through libffi. This includes arrays,
+diff --git a/test/simd/map_test.go b/test/simd/map_test.go
+new file mode 100644
+index 00000000..fda55b10
+--- /dev/null
++++ b/test/simd/map_test.go
+@@ -0,0 +1,183 @@
++//go:build goexperiment.simd && (amd64 || arm64 || wasm)
++
++package simd_test
++
++import (
++	"maps"
++	"math"
++	"reflect"
++	"runtime"
++	"simd/archsimd"
++	"testing"
++)
++
++func mapVectorLanes(i int) [4]int32 {
++	x := int32(i)
++	return [4]int32{x + 1, -x, x * 7, 99 - x}
++}
++
++func checkMapVector(t *testing.T, v archsimd.Int32x4, want [4]int32) {
++	t.Helper()
++	var got [4]int32
++	v.StoreArray(&got)
++	if got != want {
++		t.Fatalf("map value = %v, want %v", got, want)
++	}
++}
++
++func TestSIMDMapValues(t *testing.T) {
++	for _, size := range []int{1, 100} {
++		m := make(map[int]archsimd.Int32x4)
++		for i := range size {
++			lanes := mapVectorLanes(i)
++			m[i] = archsimd.LoadInt32x4Array(&lanes)
++		}
++		clone := maps.Clone(m)
++		runtime.GC()
++		for i, v := range clone {
++			checkMapVector(t, v, mapVectorLanes(i))
++		}
++		if len(clone) != size {
++			t.Fatalf("clone length = %d, want %d", len(clone), size)
++		}
++		// Cloning copies the value even when an implementation stores it indirectly.
++		lanes := mapVectorLanes(size)
++		m[0] = archsimd.LoadInt32x4Array(&lanes)
++		checkMapVector(t, clone[0], mapVectorLanes(0))
++		clone[0] = archsimd.Int32x4{}
++		checkMapVector(t, m[0], lanes)
++		delete(m, 0)
++		v, ok := m[0]
++		if ok {
++			t.Fatal("deleted key found")
++		}
++		checkMapVector(t, v, [4]int32{})
++	}
++}
++
++func TestSIMDMapCloneIndirectKeys(t *testing.T) {
++	type key [17]float64 // Exceeds the inline key size.
++	for _, size := range []int{1, 100} {
++		m := make(map[key]archsimd.Int32x4)
++		for i := range size {
++			m[key{float64(i)}] = archsimd.Int32x4{}
++		}
++		clone := maps.Clone(m)
++		for k, v := range m {
++			// Equal keys with different bits replace the stored key in the clone.
++			k[1] = math.Copysign(0, -1)
++			clone[k] = v
++		}
++		for k := range m {
++			if math.Signbit(k[1]) {
++				t.Fatalf("updating clone changed original key %g (size %d)", k[0], size)
++			}
++		}
++		for k := range clone {
++			if !math.Signbit(k[1]) {
++				t.Fatalf("clone retained original key %g (size %d)", k[0], size)
++			}
++		}
++	}
++}
++
++func TestSIMDMapZeroSizeValue(t *testing.T) {
++	m := make(map[string][0]archsimd.Int32x4)
++	m["key"] = [0]archsimd.Int32x4{}
++	if _, ok := m["key"]; !ok {
++		t.Fatal("missing zero-size vector array")
++	}
++	delete(m, "key")
++	if _, ok := m["key"]; ok {
++		t.Fatal("deleted zero-size value found")
++	}
++}
++
++func TestSIMDMapAggregateValue(t *testing.T) {
++	type record struct {
++		Tag     byte
++		Vectors [2]archsimd.Int32x4
++	}
++	want := [2][4]int32{mapVectorLanes(5), mapVectorLanes(7)}
++	m := map[string]record{"key": {
++		Tag: 42,
++		Vectors: [2]archsimd.Int32x4{
++			archsimd.LoadInt32x4Array(&want[0]),
++			archsimd.LoadInt32x4Array(&want[1]),
++		},
++	}}
++	got := m["key"]
++	if got.Tag != 42 {
++		t.Fatal("map value lost its tag", got.Tag)
++	}
++	for i, v := range got.Vectors {
++		checkMapVector(t, v, want[i])
++	}
++}
++
++func TestSIMDMapKeyComparability(t *testing.T) {
++	key := reflect.TypeFor[archsimd.Int32x4]()
++	if key.Comparable() {
++		t.Skip("this toolchain supports comparable vectors")
++	}
++	defer func() {
++		if got, want := recover(), "reflect.MapOf: invalid key type "+key.String(); got != want {
++			t.Fatalf("reflect.MapOf panic = %v, want %q", got, want)
++		}
++	}()
++	reflect.MapOf(key, reflect.TypeFor[int]())
++}
++
++func TestSIMDReflectMapNilElem(t *testing.T) {
++	for _, key := range []reflect.Type{reflect.TypeFor[[]int](), reflect.TypeFor[archsimd.Int32x4]()} {
++		t.Run(key.String(), func(t *testing.T) {
++			defer func() {
++				got := recover()
++				if _, ok := got.(runtime.Error); !ok {
++					t.Fatalf("MapOf panic = %T (%v), want runtime.Error", got, got)
++				}
++			}()
++			reflect.MapOf(key, nil)
++		})
++	}
++}
++
++func TestSIMDReflectMapValues(t *testing.T) {
++	// Construct the element type at run time to exercise reflect's bucket layout.
++	elem := reflect.StructOf([]reflect.StructField{
++		{Name: "Vector", Type: reflect.TypeFor[archsimd.Int32x4]()},
++		{Name: "Pointer", Type: reflect.TypeFor[*int]()},
++	})
++	m := reflect.MakeMap(reflect.MapOf(reflect.TypeFor[int](), elem))
++	for i := range 100 {
++		v := reflect.New(elem).Elem()
++		lanes := mapVectorLanes(i)
++		v.Field(0).Set(reflect.ValueOf(archsimd.LoadInt32x4Array(&lanes)))
++		v.Field(1).Set(reflect.ValueOf(&i))
++		m.SetMapIndex(reflect.ValueOf(i), v)
++	}
++	runtime.GC()
++	iter := m.MapRange()
++	count := 0
++	for iter.Next() {
++		i := int(iter.Key().Int())
++		v := iter.Value()
++		checkMapVector(t, v.Field(0).Interface().(archsimd.Int32x4), mapVectorLanes(i))
++		if v.Field(1).Elem().Int() != int64(i) {
++			t.Fatalf("map entry %d lost its pointer", i)
++		}
++		count++
++	}
++	if count != 100 {
++		t.Fatalf("iterated %d map entries, want 100", count)
++	}
++	key := reflect.ValueOf(0)
++	old := m.MapIndex(key)
++	m.SetMapIndex(key, reflect.Zero(elem))
++	checkMapVector(t, old.Field(0).Interface().(archsimd.Int32x4), mapVectorLanes(0))
++	checkMapVector(t, m.MapIndex(key).Field(0).Interface().(archsimd.Int32x4), [4]int32{})
++	m.SetMapIndex(key, reflect.Value{})
++	if m.MapIndex(key).IsValid() {
++		t.Fatal("deleted key found through reflection")
++	}
++}
+diff --git a/test/simd/native_layout_llgo_test.go b/test/simd/native_layout_llgo_test.go
+index ffebdb60..85d1c654 100644
+--- a/test/simd/native_layout_llgo_test.go
++++ b/test/simd/native_layout_llgo_test.go
+@@ -159,16 +159,6 @@ func TestSIMDNativeContainers(t *testing.T) {
+ 	if dyn.Align() != 16 || dyn.Field(1).Offset != 16 || dyn.Size() != 32 || reflect.New(dyn).Pointer()&15 != 0 {
+ 		t.Fatal("reflect.StructOf layout")
+ 	}
+-	for _, element := range []reflect.Type{typ, reflect.TypeFor[nativeVectorBox](), reflect.ArrayOf(0, typ)} {
+-		func() {
+-			defer func() {
+-				if recover() == nil {
+-					t.Error("reflect.MapOf accepted SIMD storage", element)
+-				}
+-			}()
+-			reflect.MapOf(reflect.TypeFor[int](), element)
+-		}()
+-	}
+ 	m := map[int]*archsimd.Float32x4{1: &xs[0]}
+ 	check(*m[1])
+ }
+diff --git a/test/simd/wide_amd64_test.go b/test/simd/wide_amd64_test.go
+index 93b2cd13..79168bfc 100644
+--- a/test/simd/wide_amd64_test.go
++++ b/test/simd/wide_amd64_test.go
+@@ -17,6 +17,34 @@ func requireSIMD256(t *testing.T) {
+ 	}
+ }
+ 
++func TestSIMD256MapValue(t *testing.T) {
++	requireSIMD256(t)
++	want := [8]int32{0, 1, 2, 3, -4, -5, -6, -7}
++	m := map[uint32]archsimd.Int32x8{1: archsimd.LoadInt32x8Array(&want)}
++	var got [8]int32
++	m[1].StoreArray(&got)
++	if got != want {
++		t.Fatal("256-bit map value", got)
++	}
++}
++
++func TestSIMD512MapValue(t *testing.T) {
++	if !archsimd.X86.AVX512() {
++		t.Skip("requires AVX512")
++	}
++	want := [16]int32{0, 1, 2, 3, -4, -5, -6, -7, 8, 9, 10, 11, -12, -13, -14, -15}
++	m := map[string]archsimd.Int32x16{"key": archsimd.LoadInt32x16Array(&want)}
++	var got [16]int32
++	m["key"].StoreArray(&got)
++	if got != want {
++		t.Fatal("512-bit map value", got)
++	}
++	m["absent"].StoreArray(&got)
++	if got != [16]int32{} {
++		t.Fatal("missing 512-bit map value", got)
++	}
++}
++
+ // Distinct upper/lower halves catch accidental 128-bit truncation. Exercise
+ // every power-of-two boundary at every lane width, as well as a random stream.
+ func testSIMD256Integer[T resizeInteger](t *testing.T, apply func([]T, []T, [][]T) (uint32, uint32)) {
