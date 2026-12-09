@@ -11,6 +11,7 @@ const docs = defineDocs({
   dir: 'content/docs',
   docs: {
     schema: pageSchema.extend({ sidebarTitle: pageSchema.shape.title.optional() }),
+    async: false,
     lastModified: true,
     postprocess: {
       includeProcessedMarkdown: {

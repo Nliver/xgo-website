@@ -5,7 +5,6 @@ import { fumadocsMdx } from 'fumadocs-mdx/vite';
 export default defineConfig({
   plugins: [fumadocsMdx({
     outDir: '.source/vitest',
-    index: false,
     macro: { include: ['lib/source.ts'] },
   })],
   resolve: {

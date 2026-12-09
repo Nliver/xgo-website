@@ -21,9 +21,9 @@
   "dependencies": {
     "@fumadocs/changelog": "^0.1.0",
     "cn": "^0.5.2",
-    "fumadocs-core": "16.19.7",
-    "fumadocs-mdx": "15.6.4",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.7",
+    "fumadocs-core": "16.20.1",
+    "fumadocs-mdx": "16.0.1",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.1",
     "lucide-react": "^1.71.0",
     "next": "16.4.6",
     "react": "^19.3.1",
