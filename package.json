@@ -21,42 +21,43 @@
   "dependencies": {
     "@fumadocs/changelog": "^0.1.0",
     "cn": "^0.5.2",
-    "fumadocs-core": "16.19.7",
-    "fumadocs-mdx": "15.6.4",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.7",
-    "lucide-react": "^1.71.0",
-    "next": "16.4.6",
+    "fumadocs-core": "16.20.1",
+    "fumadocs-mdx": "16.0.1",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.1",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/mdx": "^2.0.14",
-    "@types/node": "^26.6.7",
-    "@types/react": "^19.3.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "@vitest/coverage-v8": "5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
     "c8": "12.0.0",
-    "eslint": "^10.15.0",
-    "eslint-config-next": "16.4.6",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "16.5.1",
     "github-slugger": "2.0.0",
     "istanbul-lib-coverage": "3.2.2",
     "istanbul-lib-report": "3.0.1",
     "istanbul-reports": "3.2.0",
-    "postcss": "^8.5.32",
+    "postcss": "^8.5.34",
     "remark-mdx": "3.1.1",
     "remark-parse": "11.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "unified": "11.0.5",
-    "vitest": "5.1.1",
+    "vitest": "5.1.2",
     "yaml": "2.9.1"
   },
   "overrides": {
+    "cross-spawn": "7.1.2",
     "test-exclude": {
-      "glob": "14.0.6",
-      "minimatch": "11.0.9"
+      "glob": "15.0.3",
+      "minimatch": "11.0.12"
     }
   }
 }
